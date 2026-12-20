@@ -1,0 +1,16 @@
+import { exporter, importer, Settings } from "@coderline/alphatab";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
+const fixture = new URL("../fixtures/ornament-study.alphatex", import.meta.url);
+const outDir = new URL("../../../.generated/", import.meta.url);
+const target = new URL("ornament-study.gp", outDir);
+const settings = new Settings();
+const score = importer.ScoreLoader.loadAlphaTex(
+  await readFile(fixture, "utf8"),
+  settings,
+);
+const bytes = new exporter.Gp7Exporter().export(score, settings);
+await mkdir(outDir, { recursive: true });
+await writeFile(target, bytes);
+console.log(fileURLToPath(target));

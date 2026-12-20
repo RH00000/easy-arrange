@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.generated/
+apps/web/public/font/
+apps/web/public/soundfont/
+.env*
+*.gp
+*.gp3
+*.gp4
+*.gp5
+*.gpx
+*.musicxml
+*.mxl

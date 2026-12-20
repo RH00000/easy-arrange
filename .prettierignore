@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+**/dist/
+**/.generated/
+apps/web/public/font/
+apps/web/public/soundfont/

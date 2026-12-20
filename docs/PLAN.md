@@ -1,0 +1,35 @@
+# Four-week v1 plan
+
+Budget about two hours per working day starting January 2027, with public v1 targeted for the end of week four. Work down the checklist one task at a time. “Needs Richard” items are sign-off gates for their applicable criteria.
+
+## Bootstrap · first working slice
+
+- [x] **F1–F6** Scaffold the workspaces, acceptance contract, handoff and GitHub workflows.
+- [x] **F1, F2, F3, F4** Verify the ornament-only upload, compare and playback slice with an original GP7 file generated from alphaTex.
+- [ ] **F3 · needs Richard** Listen to Original and Beginner for Ornament Study to check whether removing turns and mordents preserves the phrase.
+
+## Week 1 · import and level foundations
+
+- [ ] **F1** Build an original alphaTex-derived import verification matrix for GP3, GP4, GP5, GPX, GP and MusicXML. Cover malformed, oversized and no-tab inputs, and inspect network requests.
+- [ ] **F2, F3 · needs Richard** Approve and encode level thresholds and track eligibility in SPEC. Add passage metrics with tests.
+- [ ] **F3** Extend timing fixtures with pickups, tuplets, multiple voices and repeats.
+
+## Week 2 · first arrangement rules
+
+- [ ] **F3** Preserve timing while removing grace notes and annotate candidate melody notes.
+- [ ] **F3** Implement chord reduction and wide-stretch handling with pitch and timing assertions.
+- [ ] **F3 · needs Richard** Listen to the grace-note, chord and stretch fixtures recorded by the implementing task.
+
+## Week 3 · re-fingering and practice
+
+- [ ] **F3** Evaluate capo positions and dynamic-programming re-fingering over valid positions.
+- [ ] **F3** Simplify rhythm and apply the final melody-on-top and difficulty validation.
+- [ ] **F3 · needs Richard** Listen to the capo, re-fingering, rhythm and melody fixtures recorded by the implementing task.
+- [ ] **F2, F4** Benchmark level switching on the agreed four-minute score, then add selectable loop bounds and test comparison and playback.
+
+## Week 4 · export and public release
+
+- [ ] **F5** Add a local GP7 download and round-trip tests, then verify in the agreed external editor.
+- [ ] **F1, F4, F5** Run the browser acceptance matrix and resolve remaining import, comparison and export failures.
+- [ ] **F6** Verify Pages deployment under the project path and confirm zero score data leaves the browser.
+- [ ] **F3, F6 · needs Richard** Confirm remaining listening checks and the release decision.

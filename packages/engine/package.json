@@ -1,0 +1,12 @@
+{
+  "name": "@easy-arrange/engine",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "fixture:gp": "node scripts/generate-fixture.mjs"
+  },
+  "dependencies": {
+    "@coderline/alphatab": "1.9.0"
+  }
+}
