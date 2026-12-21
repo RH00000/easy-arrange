@@ -8,7 +8,7 @@ The engine is a framework-free TypeScript package with alphaTab as a model depen
 
 The pass measures overlapping musical intervals across tablature voices and staves, including tied continuations and let-ring holds. It counts the attack only at the beginning of a tie. A grace beat before a bar is assigned to its playback window. A grace beat before the score begins counts in the first window. A position is the lowest positive fret sounding at a fretted attack. The shortest subdivision uses notated ticks adjusted for tuplets and excludes the extension from dots. Grace subdivisions use their playback duration. Barre width comes from full or half markings and chord diagrams. Unmarked fingerings have no declared barre width.
 
-`measurePassage(track, 1)` counts each approved open-chord strum as one Beginner attack. The reported chord size still counts all sounding notes. Beginner chord-size checks exempt an approved open shape sounding by itself, including tied continuations. Its strings and frets stay fixed if another voice overlaps.
+`measurePassage(track, 1)` counts each approved open-chord strum as one Beginner attack. Intermediate counts each attacked tone. The reported chord size counts all sounding notes. Both arranged levels exempt an approved open shape sounding by itself from the chord-size limit, including tied continuations. Its strings and frets stay fixed if another voice overlaps.
 
 ## Rule order
 
@@ -16,7 +16,7 @@ The pass measures overlapping musical intervals across tablature voices and stav
 | ----- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | Drop ornaments and grace notes                      | Levels 1 and 2 clear turns and mordents and remove grace notes. Silent slots preserve the original beat positions and borrowed playback time.                          |
 | 2     | Search capo and fingerings                          | Try a full-pitch arrangement first so a capo can preserve an entire chord by replacing a barre. |
-| 3     | Reduce chords and wide stretches                    | If the search finds no feasible path, try equivalent pitches locally and prefer root, fifth and octave when trimming accompaniment. Preserve melody candidates and approved Beginner open shapes. Retry the search after a local edit. |
+| 3     | Reduce chords and wide stretches                    | If the search finds no feasible path, try equivalent pitches locally and prefer root, fifth and octave when trimming accompaniment. Preserve melody candidates and approved open shapes. Retry the search after a local edit. |
 | 4     | Simplify rhythm from sixteenths to eighths          | Planned. Replace or merge events on-grid while preserving each bar and voice duration. |
 | 5     | Keep melody on top                                  | Candidate annotation is implemented. Final melody and voicing validation is planned. |
 

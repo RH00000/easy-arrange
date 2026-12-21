@@ -20,7 +20,7 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 | ----------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
 | Simultaneous positive fret span (highest minus lowest, ignoring open strings) | ≤ 3                                                     | ≤ 4                                                                | As imported  |
 | Attacks per quarter-note beat, including grace attacks                        | ≤ 3. An approved open-chord strum counts as one attack. | ≤ 8, counting each chord tone                                      | As imported  |
-| Chord size (simultaneous sounding notes across voices)                        | ≤ 3, except an approved open chord sounding alone       | ≤ 4                                                                | As imported  |
+| Chord size (simultaneous sounding notes across voices)                        | ≤ 3, except an approved open chord sounding alone       | ≤ 4, except an approved open chord sounding alone                   | As imported  |
 | Fretting position shifts per bar                                              | ≤ 1                                                     | ≤ 3                                                                | As imported  |
 | Barres                                                                        | None                                                    | Partial, covering ≤ 3 strings                                      | As imported  |
 | Techniques                                                                    | Ordinary fretted/open notes, chords, rests and ties     | Beginner techniques plus hammer-ons, pull-offs, slides and vibrato | As imported  |
@@ -28,7 +28,7 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 
 Measure attack density in half-open quarter-note windows from the start of each bar using all voices. Ties count only at the initial attack. Measure changes between consecutive fretted positions in each bar, ignoring open-only events. The player reports the simplification it applies. Full difficulty certification requires final validation.
 
-Beginner preserves these common open shapes in standard six-string tuning, read from low E to high E: A `x02220`, Am `x02210`, C `x32010`, D `xx0232`, Dm `xx0231`, E `022100`, Em `022000`, and G `320003` or `320033`. Match the attacked strings and frets in one beat, with no marked barre. Open strings are `0`; strings skipped in a shape are `x`. Apply the regular chord-size limit when any additional notes overlap the shape. Preserve the chord and flag the bar if the overlap still exceeds the level's chord size or fret span.
+Both arranged levels preserve the same common open shapes in standard six-string tuning. Read from low E to high E, they are A `x02220`, Am `x02210`, C `x32010`, D `xx0232`, Dm `xx0231`, E `022100`, Em `022000`, and G `320003` or `320033`. Match the attacked strings and frets in one beat with no marked barre, including shapes formed by replacing a barre with a capo. Open strings are `0` and skipped strings are `x`. Count an approved strum as one attack in Beginner and count each tone in Intermediate. Apply the regular chord-size limit when additional notes overlap the shape. Preserve the chord and flag the bar if the overlap still exceeds the level's chord size or fret span.
 
 ## F3 · Simplification engine
 
@@ -61,7 +61,6 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Intermediate open chords.** Proposal to apply the approved open-chord size exception at both arranged levels. Preserve the full shape, including when the capo replaces a barre. Keep counting each chord tone toward Intermediate's attack limit and apply its regular four-note chord-size limit when other notes overlap. Awaiting Richard's approval.
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
 - **Publishing.** Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?

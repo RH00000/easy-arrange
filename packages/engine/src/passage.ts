@@ -3,7 +3,7 @@ import { model } from "@coderline/alphatab";
 const quarterTicks = 960;
 
 // Shapes are written from the low E string to the high E string.
-const beginnerOpenShapes = new Set([
+const approvedOpenShapes = new Set([
   "x02220", // A
   "x02210", // Am
   "x32010", // C
@@ -101,7 +101,7 @@ export function barreWidth(beat: model.Beat) {
   return width;
 }
 
-export function matchesBeginnerOpenShape(
+export function matchesApprovedOpenShape(
   staff: model.Staff,
   positions: readonly { string: number; fret: number }[],
 ) {
@@ -114,15 +114,15 @@ export function matchesBeginnerOpenShape(
     if (shape[index] !== "x" || fret < 0 || fret > 3) return false;
     shape[index] = String(fret);
   }
-  return beginnerOpenShapes.has(shape.join(""));
+  return approvedOpenShapes.has(shape.join(""));
 }
 
-export function isBeginnerOpenChord(beat: model.Beat) {
+export function isApprovedOpenChord(beat: model.Beat) {
   return (
     beat.graceType === model.GraceType.None &&
     barreWidth(beat) === 0 &&
     beat.notes.every((note) => !note.isDead && !note.isTieDestination) &&
-    matchesBeginnerOpenShape(beat.voice.bar.staff, beat.notes)
+    matchesApprovedOpenShape(beat.voice.bar.staff, beat.notes)
   );
 }
 
@@ -226,8 +226,9 @@ function measureTrack(track: model.Track, beginner = false) {
     }
     let frettedAttack = false;
     for (const beat of beats) {
-      const openChord = beginner && isBeginnerOpenChord(beat);
-      if (openChord) quarterAttacks++;
+      const openChord = isApprovedOpenChord(beat);
+      const countAsStrum = beginner && openChord;
+      if (countAsStrum) quarterAttacks++;
       recordTechniques(beatTechniques(beat), barIndex + 1);
       const width = barreWidth(beat);
       bar.barreWidth = Math.max(bar.barreWidth, width);
@@ -242,7 +243,7 @@ function measureTrack(track: model.Track, beginner = false) {
         const end = noteEnd(note);
         if (end > tick) sounding.set(note, end);
         if (note.isTieDestination) continue;
-        if (!openChord) quarterAttacks++;
+        if (!countAsStrum) quarterAttacks++;
         bar.shortestAttackTicks = Math.min(
           bar.shortestAttackTicks,
           attackTicks(beat),
@@ -252,7 +253,7 @@ function measureTrack(track: model.Track, beginner = false) {
     }
     bar.attacksPerQuarter = Math.max(bar.attacksPerQuarter, quarterAttacks);
     bar.chordSize = Math.max(bar.chordSize, sounding.size);
-    if (beginner && sounding.size > bar.chordSizeOutsideOpenShape) {
+    if (sounding.size > bar.chordSizeOutsideOpenShape) {
       const notes = [...sounding.keys()];
       const chord = openChordOrigins.get(notes[0]);
       if (
@@ -285,10 +286,8 @@ function measureTrack(track: model.Track, beginner = false) {
 
 export function difficultChordBars(track: model.Track, level: 1 | 2) {
   const limits = difficultyProfiles[level];
-  return measureTrack(track, level === 1).bars.flatMap((bar, index) => {
-    const chordSize =
-      level === 1 ? bar.chordSizeOutsideOpenShape : bar.chordSize;
-    return chordSize > limits.chordSize ||
+  return measureTrack(track).bars.flatMap((bar, index) => {
+    return bar.chordSizeOutsideOpenShape > limits.chordSize ||
       bar.fretSpan > limits.fretSpan ||
       bar.positionShifts > limits.positionShifts ||
       bar.barreWidth > limits.barreWidth ||

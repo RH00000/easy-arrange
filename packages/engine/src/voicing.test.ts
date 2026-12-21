@@ -28,29 +28,21 @@ function midiAttacks(score: model.Score) {
     );
 }
 
-it.each([
-  { level: 1, pitchesToKeep: [40, 47, 52, 56, 59, 64] },
-  { level: 2, pitchesToKeep: [40, 47, 52, 64] },
-] as const)(
-  "applies the open E chord policy while preserving melody and timing at level $level",
-  ({ level, pitchesToKeep }) => {
+it.each([1, 2] as const)(
+  "applies the open E chord policy while preserving melody and timing at level %i",
+  (level) => {
     const original = study();
     const result = arrange(original, 0, level);
     const chord = result.score.tracks[0].staves[0].bars[0].voices[0].beats[0];
-    expect(pitches(chord.notes)).toEqual(pitchesToKeep);
-    expect(chord.chord).toMatchObject({ name: "E", showDiagram: level === 1 });
-    expect(result.chordNotesRemoved).toBe(6 - pitchesToKeep.length);
+    expect(pitches(chord.notes)).toEqual([40, 47, 52, 56, 59, 64]);
+    expect(chord.chord).toMatchObject({ name: "E", showDiagram: true });
+    expect(result.chordNotesRemoved).toBe(0);
     expect(result.difficultChordBars).toEqual([3]);
 
     const firstChord = original.tracks[0].staves[0].bars[0].voices[0].beats[0];
     expect(pitches(firstChord.notes)).toEqual([40, 47, 52, 56, 59, 64]);
     expect(firstChord.chord?.showDiagram).toBe(true);
-    expect(midiAttacks(result.score)).toEqual(
-      midiAttacks(original).filter(
-        ([tick, pitch]) =>
-          tick !== 0 || pitchesToKeep.some((kept) => kept === pitch),
-      ),
-    );
+    expect(midiAttacks(result.score)).toEqual(midiAttacks(original));
     expect(() => validateTiming(original, result.score)).not.toThrow();
   },
 );
@@ -166,29 +158,77 @@ it("moves tied notes together when re-fingering a wide stretch", () => {
   expect(midiAttacks(score)).toEqual(midiAttacks(original));
 });
 
-it("uses the capo in place of a barre and preserves every MIDI attack and tie", () => {
-  const original = importer.ScoreLoader.loadAlphaTex(
-    readFileSync(
-      new URL("../fixtures/capo-study.alphatex", import.meta.url),
-      "utf8",
-    ),
+it.each([
+  { level: 1, attacks: 1 },
+  { level: 2, attacks: 6 },
+] as const)(
+  "uses the capo in place of a barre and preserves every MIDI attack and tie at level $level",
+  ({ level, attacks }) => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      readFileSync(
+        new URL("../fixtures/capo-study.alphatex", import.meta.url),
+        "utf8",
+      ),
+    );
+    const { score, chordNotesRemoved, difficultChordBars } = arrange(
+      original,
+      0,
+      level,
+    );
+    const staff = score.tracks[0].staves[0];
+    const [chord, tied] = staff.bars[0].voices[0].beats;
+    expect(staff.capo).toBe(1);
+    expect(chordNotesRemoved).toBe(0);
+    expect(difficultChordBars).toEqual([]);
+    expect(chord.notes.map(({ fret }) => fret)).toEqual([0, 2, 2, 1, 0, 0]);
+    expect(tied.notes.map(({ tieOrigin }) => tieOrigin)).toEqual(chord.notes);
+    expect(chord.isBarre).toBe(false);
+    expect(measurePassage(score.tracks[0], level).attacksPerQuarter.value).toBe(
+      attacks,
+    );
+    expect(midiAttacks(score)).toEqual(midiAttacks(original));
+    validateTiming(original, score);
+    expect(original.tracks[0].staves[0].capo).toBe(0);
+    expect(
+      original.tracks[0].staves[0].bars[0].voices[0].beats[0].isBarre,
+    ).toBe(true);
+    expect(arrange(original, 0, 3).score).toBe(original);
+  },
+);
+
+it("flags Intermediate chord size when another voice overlaps a tied open chord", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
+    :4 (3.5 2.4 0.3 1.2 0.1) (-.5 -.4 -.3 -.2 -.1) |
+    (3.5 2.4 0.3 1.2 0.1) (-.5 -.4 -.3 -.2 -.1)
+    \voice :2 r | :4 r 1.6`);
+  const { score, difficultChordBars, chordNotesRemoved } = arrange(
+    original,
+    0,
+    2,
   );
-  const { score, chordNotesRemoved } = arrange(original, 0, 1);
-  const staff = score.tracks[0].staves[0];
-  const [chord, tied] = staff.bars[0].voices[0].beats;
-  expect(staff.capo).toBe(1);
   expect(chordNotesRemoved).toBe(0);
-  expect(chord.notes.map(({ fret }) => fret)).toEqual([0, 2, 2, 1, 0, 0]);
-  expect(tied.notes.map(({ tieOrigin }) => tieOrigin)).toEqual(chord.notes);
-  expect(chord.isBarre).toBe(false);
-  expect(measurePassage(score.tracks[0], 1).attacksPerQuarter.value).toBe(1);
+  expect(measurePassage(score.tracks[0], 2)).toMatchObject({
+    chordSize: { value: 6 },
+    fretSpan: { value: 2 },
+    attacksPerQuarter: { value: 5 },
+  });
+  expect(difficultChordBars).toEqual([2]);
   expect(midiAttacks(score)).toEqual(midiAttacks(original));
   validateTiming(original, score);
-  expect(original.tracks[0].staves[0].capo).toBe(0);
-  expect(original.tracks[0].staves[0].bars[0].voices[0].beats[0].isBarre).toBe(
-    true,
+});
+
+it("still limits an unapproved six-note shape to four tones in Intermediate", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    ":1 (0.6 0.5 0.4 0.3 0.2 0.1)",
   );
-  expect(arrange(original, 0, 3).score).toBe(original);
+  const { score, chordNotesRemoved, difficultChordBars } = arrange(
+    original,
+    0,
+    2,
+  );
+  expect(chordNotesRemoved).toBe(2);
+  expect(difficultChordBars).toEqual([]);
+  expect(measurePassage(score.tracks[0], 2).chordSize.value).toBe(4);
 });
 
 it.each([5, 7])(

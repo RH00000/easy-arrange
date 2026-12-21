@@ -1,5 +1,5 @@
 import { model } from "@coderline/alphatab";
-import { difficultyProfiles, isBeginnerOpenChord, noteEnd } from "./passage";
+import { difficultyProfiles, isApprovedOpenChord, noteEnd } from "./passage";
 
 export type Position = { string: number; fret: number; key: string };
 
@@ -38,7 +38,6 @@ function fixedFingering(note: model.Note) {
 export function readAttacks(
   notes: Iterable<model.Note>,
   melody: ReadonlySet<model.Note>,
-  level: 1 | 2,
 ) {
   const attacks: Attack[] = [];
   for (const note of notes) {
@@ -52,8 +51,7 @@ export function readAttacks(
     }
     const end = Math.max(...chain.map(noteEnd));
     if (end <= start) continue;
-    const openChord =
-      level === 1 && isBeginnerOpenChord(note.beat) ? note.beat : undefined;
+    const openChord = isApprovedOpenChord(note.beat) ? note.beat : undefined;
     const fixed =
       openChord !== undefined ||
       chain.some(
@@ -218,7 +216,7 @@ export function planVoicings(
   level: 1 | 2,
 ) {
   const limits = difficultyProfiles[level];
-  const attacks = readAttacks(notes, melody, level);
+  const attacks = readAttacks(notes, melody);
   protectLetRingCutoffs(attacks);
   const stringStarts = new Map<string, number[]>();
   const highestFret = new Map<model.Staff, number>();

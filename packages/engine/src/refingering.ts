@@ -2,7 +2,7 @@ import { model } from "@coderline/alphatab";
 import {
   barreWidth,
   difficultyProfiles,
-  matchesBeginnerOpenShape,
+  matchesApprovedOpenShape,
 } from "./passage";
 import {
   protectLetRingCutoffs,
@@ -126,7 +126,10 @@ function search(
       return (
         shape.length === origin.notes.length &&
         shape.every(({ attack }) => attack.notes[0].beat === origin) &&
-        matchesBeginnerOpenShape(
+        origin.notes.every((note) => !note.isDead && !note.isTieDestination) &&
+        (barreWidth(origin) === 0 ||
+          (capo !== undefined && barreReplaced(origin, capo))) &&
+        matchesApprovedOpenShape(
           origin.voice.bar.staff,
           shape.map(({ position }) => position),
         )
@@ -160,10 +163,7 @@ function search(
         }
 
         const sounding = [...held, ...fresh];
-        if (
-          sounding.length > limits.chordSize &&
-          !(level === 1 && isOpenChord(sounding))
-        )
+        if (sounding.length > limits.chordSize && !isOpenChord(sounding))
           return;
         const previousHand = bar === previousBar ? previous.hand : 0;
         const frettedAttack = fresh.some(({ position }) => position.fret > 0);
@@ -246,7 +246,7 @@ function search(
 }
 
 export function planRefingering(notes: model.Note[], level: 1 | 2) {
-  const attacks = readAttacks(notes, new Set(), level);
+  const attacks = readAttacks(notes, new Set());
   if (!attacks.length) return;
   protectLetRingCutoffs(attacks);
   const staffFrets = new Map<model.Staff, number>();
