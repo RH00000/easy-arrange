@@ -25,14 +25,14 @@ async function verifyImportMatrix(page) {
     await network.send("Network.setCacheDisabled", { cacheDisabled: true });
     await page.reload();
     await page
-      .getByRole("heading", { name: "Guitar tabs, made easier." })
+      .getByRole("heading", { name: "Open a tab that’s too hard for you." })
       .waitFor();
     await page.waitForLoadState("networkidle");
     const startupAssets = new Set(requests.map((request) => request.url));
     const startupSocketCount = sockets.length;
     const allowedAssets = new Set([
       ...startupAssets,
-      new URL("/favicon.ico", url).href,
+      new URL("favicon.svg", url).href,
       new URL("font/Bravura.woff2", url).href,
       new URL("soundfont/sonivox.sf2", url).href,
     ]);
@@ -97,12 +97,12 @@ async function verifyImportMatrix(page) {
       await page.getByText(name, { exact: true }).waitFor();
       await title.waitFor();
       await page
-        .getByText("4 bars · 96 BPM · No capo", { exact: true })
+        .getByText("4 bars, 96 BPM, no capo", { exact: true })
         .waitFor();
       const originalPosition = await verifyScore(original);
       let arrangementPosition = null;
       if (beginner.includes(extension)) {
-        await page.getByText("All bars meet the Beginner limits.").waitFor();
+        await page.getByText(/already within the Beginner limits/).waitFor();
         if (await arrangement.isEnabled())
           throw new Error(`${name} offered a target for a Beginner score`);
       } else {

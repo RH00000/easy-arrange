@@ -3,7 +3,7 @@
 async function benchmarkLevelSwitch(page, fixturePath) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByLabel("Upload guitar tab").setInputFiles(fixturePath);
-  const target = page.getByLabel("Arrangement target");
+  const target = page.getByLabel("Arrange it for");
   const notationSelector = '.notation[aria-label="Guitar score"]';
   const notation = page.locator(notationSelector);
   const timer = page.locator(".timer");

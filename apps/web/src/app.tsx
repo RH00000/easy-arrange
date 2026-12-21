@@ -15,22 +15,62 @@ type Imported = Awaited<ReturnType<typeof importScore>> & { id: number };
 type View = "original" | "arrangement";
 const levelNames = { 1: "Beginner", 2: "Intermediate", 3: "Advanced" };
 
-function EmptyScore() {
+// Each beat lists frets from the high E string down. Both bars are the engine's
+// own output for Capo Study, without the tied repeat of the chord.
+const barreBar = [
+  ["1", "1", "2", "3", "3", "1"],
+  ["", "", "2", "", "", ""],
+  ["", "1", "", "", "", ""],
+];
+const openBar = [
+  ["0", "0", "1", "2", "2", "0"],
+  ["", "", "1", "", "", ""],
+  ["", "0", "", "", "", ""],
+];
+
+function TabBar({ beats, label }: { beats: string[][]; label: string }) {
   return (
-    <div class="empty-score">
-      <div class="staff-art" aria-hidden="true">
-        <div class="staff-lines" />
-        <div class="tab-mark">
-          T<br />A<br />B
+    <div class="tab-bar" role="img" aria-label={label}>
+      {beats.map((frets, beat) => (
+        <div class="tab-beat" key={beat}>
+          {frets.map((fret, string) => (
+            <span key={string}>{fret && <b>{fret}</b>}</span>
+          ))}
         </div>
-        <span class="fret fret-one">0</span>
-        <span class="fret fret-two">2</span>
-        <span class="fret fret-three">4</span>
-        <span class="fret fret-four">2</span>
-      </div>
-      <p>Open a tab to see your score here.</p>
+      ))}
     </div>
   );
+}
+
+function Example() {
+  return (
+    <div class="sheet example">
+      <figure>
+        <figcaption>
+          <strong>What the tab says</strong>
+          An F barre chord, with one finger across all six strings.
+        </figcaption>
+        <TabBar
+          beats={barreBar}
+          label="Tab for an F barre chord, 1 3 3 2 1 1 from low to high, then two single notes."
+        />
+      </figure>
+      <figure>
+        <figcaption>
+          <strong>What you play instead</strong>
+          An open E shape with a capo on fret 1. It sounds the same.
+        </figcaption>
+        <TabBar
+          beats={openBar}
+          label="Tab for an open E shape, 0 2 2 1 0 0 from low to high, then the same two notes, with a capo on fret 1."
+        />
+      </figure>
+    </div>
+  );
+}
+
+function count(amount: number, noun: string) {
+  return `${amount} ${noun}${amount === 1 ? "" : "s"}`;
 }
 
 export function App() {
@@ -159,219 +199,212 @@ export function App() {
   const difficultyWarnings = arrangement?.difficultyWarnings ?? [];
   const sourceTitle =
     loaded?.score.title.trim() || loaded?.fileName.replace(/\.[^.]+$/, "");
+  const removed = [
+    ornaments > 0 && count(ornaments, "ornament"),
+    graceNotes > 0 && count(graceNotes, "grace note"),
+  ].filter(Boolean);
+
+  const filePanel = (
+    <section
+      class={`drop-zone${dragging ? " dragging" : ""}`}
+      aria-label="Guitar tab file"
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          setDragging(false);
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        const file = event.dataTransfer?.files[0];
+        if (file) void openFile(file);
+      }}
+    >
+      <p class="file-name">{loaded?.fileName ?? "Drop a tab here"}</p>
+      {!loaded && (
+        <p class="note">Guitar Pro (.gp3 to .gp) or MusicXML, up to 10 MB</p>
+      )}
+      <button
+        class={loaded ? "button" : "button primary"}
+        type="button"
+        onClick={() => input.current?.click()}
+      >
+        {loaded ? "Open another file" : "Choose a file"}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept={extensions.join(",")}
+        aria-label="Upload guitar tab"
+        hidden
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (file) void openFile(file);
+        }}
+      />
+      {busy && <p role="status">Opening file…</p>}
+      {error && (
+        <p class="error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
 
   return (
     <>
       <header class="masthead">
-        <div class="wrap masthead-inner">
-          <a class="brand" href="./">
-            <span class="brand-mark" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
-            Easy Arrange
-          </a>
-          <span class="header-note">
-            <span aria-hidden="true" /> Files stay on this device
-          </span>
-        </div>
+        <a class="brand" href="./">
+          <img
+            src={`${import.meta.env.BASE_URL}favicon.svg`}
+            alt=""
+            width="26"
+            height="26"
+          />
+          Easy Arrange
+        </a>
+        <p>Your files stay on this computer</p>
       </header>
-      <main class="wrap">
-        <section class="intro" aria-labelledby="heading">
-          <h1 id="heading">
-            Guitar tabs, <em>made easier.</em>
-          </h1>
-          <p>Open a score, simplify the part, and practice at your own pace.</p>
-        </section>
 
-        <div class="workspace">
-          <aside class="sidebar" aria-label="Arrangement settings">
-            <section class="side-panel">
-              <h2>Source file</h2>
-              <div
-                class={`drop-zone${dragging ? " dragging" : ""}`}
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={(event) => {
-                  if (
-                    !event.currentTarget.contains(
-                      event.relatedTarget as Node | null,
-                    )
-                  )
-                    setDragging(false);
-                }}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  setDragging(false);
-                  const file = event.dataTransfer?.files[0];
-                  if (file) void openFile(file);
-                }}
-              >
-                <span class="upload-icon" aria-hidden="true">
-                  ↑
-                </span>
-                <p class="file-name">
-                  {loaded?.fileName ?? "Drop a guitar tab here"}
-                </p>
-                <p class="file-types">Guitar Pro or MusicXML</p>
-                <button
-                  class="upload-button"
-                  type="button"
-                  onClick={() => input.current?.click()}
-                >
-                  {loaded ? "Replace file" : "Choose file"}
-                </button>
-                <input
-                  ref={input}
-                  type="file"
-                  accept={extensions.join(",")}
-                  aria-label="Upload guitar tab"
-                  hidden
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0];
-                    event.currentTarget.value = "";
-                    if (file) void openFile(file);
-                  }}
-                />
-              </div>
-              {busy && <p role="status">Opening file…</p>}
-              {error && (
-                <p class="import-error" role="alert">
-                  {error}
-                </p>
-              )}
-            </section>
-
-            <section class="side-panel settings">
-              <h2>Arrange</h2>
+      {!loaded || !plan ? (
+        <main class="start">
+          <div class="pitch">
+            <h1>Open a tab that’s too hard for you.</h1>
+            <p>
+              Easy Arrange writes a simpler version of the guitar part and keeps
+              the timing. Play both, slow them down, and loop the bars you’re
+              stuck on.
+            </p>
+            <div class="pickguard">{filePanel}</div>
+          </div>
+          <Example />
+        </main>
+      ) : (
+        <main class="workspace">
+          <aside class="pickguard" aria-label="Arrangement settings">
+            {filePanel}
+            <section class="settings" aria-label="Arrange">
               <label for="track">Track</label>
               <select
                 id="track"
                 value={trackIndex}
-                disabled={!loaded}
                 onChange={(event) => {
                   setTrackIndex(Number(event.currentTarget.value));
                   setView("original");
                   setPreferredTarget(1);
                 }}
               >
-                {loaded ? (
-                  loaded.tracks.map((track) => (
-                    <option key={track.index} value={track.index}>
-                      {track.index + 1}. {track.name || "Untitled track"}
-                    </option>
-                  ))
-                ) : (
-                  <option>Choose a file first</option>
-                )}
+                {loaded.tracks.map((track) => (
+                  <option key={track.index} value={track.index}>
+                    {track.index + 1}. {track.name || "Untitled track"}
+                  </option>
+                ))}
               </select>
-              {plan && (
+
+              <p class="grade">
+                Your tab is <strong>{levelNames[plan.grade.level]}</strong>
+              </p>
+              {plan.grade.reasons.length > 0 && (
+                <details>
+                  <summary>Why this grade?</summary>
+                  <ul>
+                    {plan.grade.reasons.map(({ bar, reasons }) => (
+                      <li key={bar}>
+                        <b>Bar {bar}:</b> {reasons.join(". ")}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+
+              {level ? (
                 <>
-                  <p class="rule-note">
-                    Original difficulty · {levelNames[plan.grade.level]}
-                  </p>
-                  {plan.grade.reasons.length > 0 && (
-                    <details class="rule-note">
-                      <summary>Why this grade?</summary>
-                      <ul>
-                        {plan.grade.reasons.map(({ bar, reasons }) => (
-                          <li key={bar}>
-                            Bar {bar} · {reasons.join(" · ")}
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                  {level ? (
-                    <>
-                      <label for="level">Arrangement target</label>
-                      <select
-                        id="level"
-                        value={level}
-                        onChange={(event) => {
-                          setPreferredTarget(Number(event.currentTarget.value));
-                          setView("arrangement");
-                        }}
-                      >
-                        {plan.targets.map((target) => (
-                          <option key={target} value={target}>
-                            {levelNames[target]}
-                          </option>
-                        ))}
-                      </select>
-                    </>
-                  ) : (
-                    <p class="rule-note">All bars meet the Beginner limits.</p>
-                  )}
-                  <label for="picking-style">Picking style</label>
+                  <label for="level">Arrange it for</label>
                   <select
-                    id="picking-style"
-                    value={pickingStyle}
-                    aria-describedby="picking-advice"
-                    onChange={(event) =>
-                      setPickingByTrack({
-                        ...pickingByTrack,
-                        [trackIndex]: event.currentTarget.value as PickingStyle,
-                      })
-                    }
+                    id="level"
+                    value={level}
+                    onChange={(event) => {
+                      setPreferredTarget(Number(event.currentTarget.value));
+                      setView("arrangement");
+                    }}
                   >
-                    {Object.entries(pickingStyles).map(([value, name]) => (
-                      <option key={value} value={value}>
-                        {name}
+                    {plan.targets.map((target) => (
+                      <option key={target} value={target}>
+                        {levelNames[target]}
                       </option>
                     ))}
                   </select>
-                  <p class="rule-note" id="picking-advice" aria-live="polite">
-                    {pickingAdvice[pickingStyle]} Style is advisory. Grades use
-                    the score.
-                  </p>
-                  {visibleScore && separatedBars.length > 0 && (
-                    <details class="rule-note">
-                      <summary>
-                        Simultaneous notes on separated strings ·{" "}
-                        {separatedBars.length}{" "}
-                        {separatedBars.length === 1 ? "bar" : "bars"}
-                      </summary>
-                      <p>
-                        {separatedBars
-                          .map((index) => {
-                            const bar = visibleScore.masterBars[index];
-                            return bar.isAnacrusis
-                              ? "Pickup"
-                              : bar.barNumberText || index + 1;
-                          })
-                          .join(", ")}
-                      </p>
-                    </details>
-                  )}
                 </>
+              ) : (
+                <p class="note">
+                  Every bar is already within the Beginner limits, so there’s
+                  nothing to simplify.
+                </p>
+              )}
+
+              <label for="picking-style">Picking style</label>
+              <select
+                id="picking-style"
+                value={pickingStyle}
+                aria-describedby="picking-advice"
+                onChange={(event) =>
+                  setPickingByTrack({
+                    ...pickingByTrack,
+                    [trackIndex]: event.currentTarget.value as PickingStyle,
+                  })
+                }
+              >
+                {Object.entries(pickingStyles).map(([value, name]) => (
+                  <option key={value} value={value}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <p class="note" id="picking-advice" aria-live="polite">
+                {pickingAdvice[pickingStyle]} This doesn’t change the grade or
+                the arrangement.
+              </p>
+              {visibleScore && separatedBars.length > 0 && (
+                <details>
+                  <summary>
+                    Notes together on separated strings in{" "}
+                    {count(separatedBars.length, "bar")}
+                  </summary>
+                  <p>
+                    {separatedBars
+                      .map((index) => {
+                        const bar = visibleScore.masterBars[index];
+                        return bar.isAnacrusis
+                          ? "Pickup"
+                          : bar.barNumberText || index + 1;
+                      })
+                      .join(", ")}
+                  </p>
+                </details>
               )}
             </section>
           </aside>
 
-          <section class="score-panel" aria-labelledby="score-title">
+          <section class="sheet" aria-labelledby="score-title">
             <div class="score-header">
               <div>
-                <h2 id="score-title">{sourceTitle || "Practice score"}</h2>
-                {loaded && (
-                  <p>
-                    {loaded.score.masterBars.length} bars · {loaded.score.tempo}{" "}
-                    BPM
-                    {visibleCapos.length === 1 &&
-                      (visibleCapos[0] > 0
-                        ? ` · Capo at fret ${visibleCapos[0]}`
-                        : " · No capo")}
-                  </p>
-                )}
+                <h1 id="score-title">{sourceTitle}</h1>
+                <p>
+                  {count(loaded.score.masterBars.length, "bar")},{" "}
+                  {loaded.score.tempo} BPM
+                  {visibleCapos.length === 1 &&
+                    (visibleCapos[0] > 0
+                      ? `, capo on fret ${visibleCapos[0]}`
+                      : ", no capo")}
+                </p>
               </div>
-              <div class="view-switch" aria-label="Score version">
+              <div class="view-switch" role="group" aria-label="Score version">
                 <button
                   type="button"
-                  disabled={!loaded}
                   aria-pressed={view === "original"}
                   onClick={() => setView("original")}
                 >
@@ -387,10 +420,93 @@ export function App() {
                 </button>
               </div>
             </div>
-            {loaded && (
-              <div class="practice-settings">
+
+            {view === "arrangement" && result?.error && (
+              <p class="score-alert" role="alert">
+                {result.error}
+              </p>
+            )}
+            {view === "arrangement" && arrangement && arrangementScore && (
+              <div class="outcome">
+                <p role="status">
+                  Graded <strong>{levelNames[arrangement.grade.level]}</strong>
+                  {!difficultyWarnings.length &&
+                    ", and every target and fidelity check passed"}
+                  .{removed.length > 0 && ` Removed ${removed.join(" and ")}.`}
+                  {rhythmCells > 0 &&
+                    ` Simplified ${count(rhythmCells, "accompaniment rhythm")}.`}
+                </p>
+                <div class="downloads">
+                  <button
+                    class="button"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => downloadArrangement()}
+                  >
+                    Download GP7
+                  </button>
+                  {pickupMeter && (
+                    <button
+                      class="button"
+                      type="button"
+                      disabled={busy}
+                      onClick={() => downloadArrangement("tuxguitar")}
+                    >
+                      Download for TuxGuitar
+                    </button>
+                  )}
+                </div>
+                <p class="note">
+                  Downloads contain the selected track only. Layout and some
+                  notation may change.
+                  {pickupMeter
+                    ? ` The TuxGuitar copy writes the pickup as ${pickupMeter.numerator}/${pickupMeter.denominator} to preserve its length.`
+                    : hasPickup &&
+                      " A timing-compatible TuxGuitar download is unavailable for this pickup."}
+                </p>
+                {failedExport === arrangementScore && (
+                  <p class="error" role="alert">
+                    This arrangement couldn’t be exported. Try another target or
+                    score.
+                  </p>
+                )}
+                {difficultyWarnings.length > 0 && (
+                  <details class="difficulty-warning" open>
+                    <summary>
+                      {count(difficultyWarnings.length, "bar")} still above{" "}
+                      {level === 1 ? "Beginner" : "Intermediate"}
+                    </summary>
+                    <ul aria-label="Difficulty reasons by bar" tabIndex={0}>
+                      {difficultyWarnings.map(({ bar, reasons }) => {
+                        const measure = arrangement.score.masterBars[bar - 1];
+                        return (
+                          <li key={bar}>
+                            <b>
+                              {measure.isAnacrusis
+                                ? "Pickup"
+                                : `Bar ${measure.barNumberText || bar}`}
+                              :
+                            </b>{" "}
+                            {reasons.join(". ")}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            )}
+
+            {visibleScore && (
+              <ScorePlayer
+                score={visibleScore}
+                trackIndex={trackIndex}
+                speed={speed}
+                loopBars={loop ? loopBars : null}
+                key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? level : 3}`}
+              >
                 <label>
-                  Speed{" "}
+                  Speed
                   <select
                     value={speed}
                     onChange={(event) =>
@@ -408,7 +524,7 @@ export function App() {
                     type="checkbox"
                     checked={loop}
                     onChange={(event) => setLoop(event.currentTarget.checked)}
-                  />{" "}
+                  />
                   Loop
                 </label>
                 {loop &&
@@ -442,99 +558,11 @@ export function App() {
                       </select>
                     </label>
                   ))}
-                {view === "arrangement" && arrangement && (
-                  <span class="rule-result" role="status">
-                    {levelNames[arrangement.grade.level]} grade
-                    {!difficultyWarnings.length &&
-                      " · Target and fidelity checks passed"}
-                    {` · ${ornaments} ornament${ornaments === 1 ? "" : "s"} and ${graceNotes} grace note${graceNotes === 1 ? "" : "s"} removed`}
-                    {rhythmCells > 0 &&
-                      ` · ${rhythmCells} accompaniment ${rhythmCells === 1 ? "rhythm" : "rhythms"} simplified`}
-                  </span>
-                )}
-              </div>
-            )}
-            {view === "arrangement" && arrangementScore && (
-              <div class="practice-settings">
-                <button
-                  class="play-button"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => downloadArrangement()}
-                >
-                  Download GP7
-                </button>
-                {pickupMeter && (
-                  <button
-                    class="play-button"
-                    type="button"
-                    disabled={busy}
-                    onClick={() => downloadArrangement("tuxguitar")}
-                  >
-                    Download for TuxGuitar
-                  </button>
-                )}
-                <span class="rule-note">
-                  Selected track only. Layout and some notation may change.
-                  {pickupMeter
-                    ? ` The TuxGuitar copy writes the pickup as ${pickupMeter.numerator}/${pickupMeter.denominator} to preserve its length.`
-                    : hasPickup &&
-                      " A timing-compatible TuxGuitar download is unavailable for this pickup."}
-                </span>
-                {failedExport === arrangementScore && (
-                  <span class="import-error" role="alert">
-                    This arrangement couldn’t be exported. Try another target or
-                    score.
-                  </span>
-                )}
-              </div>
-            )}
-            {view === "arrangement" && result?.error && (
-              <p class="score-alert" role="alert">
-                {result.error}
-              </p>
-            )}
-            {view === "arrangement" &&
-              arrangement &&
-              difficultyWarnings.length > 0 && (
-                <div class="score-alert difficulty-warning" role="status">
-                  <strong>Arrangement needs review</strong>
-                  <span>
-                    Checks flagged for the{" "}
-                    {level === 1 ? "Beginner" : "Intermediate"} target
-                  </span>
-                  <ul aria-label="Difficulty reasons by bar" tabIndex={0}>
-                    {difficultyWarnings.map(({ bar, reasons }) => {
-                      const measure = arrangement.score.masterBars[bar - 1];
-                      return (
-                        <li key={bar}>
-                          <b>
-                            {measure.isAnacrusis
-                              ? "Pickup"
-                              : `Bar ${measure.barNumberText || bar}`}
-                          </b>
-                          {" · "}
-                          {reasons.join(" · ")}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-            {visibleScore ? (
-              <ScorePlayer
-                score={visibleScore}
-                trackIndex={trackIndex}
-                speed={speed}
-                loopBars={loop ? loopBars : null}
-                key={`${loaded?.id}:${view}:${trackIndex}:${view === "arrangement" ? level : 3}`}
-              />
-            ) : (
-              !loaded && <EmptyScore />
+              </ScorePlayer>
             )}
           </section>
-        </div>
-      </main>
+        </main>
+      )}
     </>
   );
 }

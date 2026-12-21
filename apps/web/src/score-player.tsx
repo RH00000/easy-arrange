@@ -6,6 +6,7 @@ import {
   synth,
   type model,
 } from "@coderline/alphatab";
+import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
   trackIndex: number;
   speed: number;
   loopBars: { start: number; end: number } | null;
+  children: ComponentChildren;
 };
 
 function clockTime(milliseconds: number): string {
@@ -20,7 +22,13 @@ function clockTime(milliseconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-export function ScorePlayer({ score, trackIndex, speed, loopBars }: Props) {
+export function ScorePlayer({
+  score,
+  trackIndex,
+  speed,
+  loopBars,
+  children,
+}: Props) {
   const surface = useRef<HTMLDivElement>(null);
   const apiRef = useRef<AlphaTabApi | null>(null);
   const [ready, setReady] = useState(false);
@@ -114,7 +122,7 @@ export function ScorePlayer({ score, trackIndex, speed, loopBars }: Props) {
     <>
       <div class="transport">
         <button
-          class="play-button"
+          class="button primary play-button"
           type="button"
           disabled={!ready}
           onClick={() => apiRef.current?.playPause()}
@@ -123,7 +131,7 @@ export function ScorePlayer({ score, trackIndex, speed, loopBars }: Props) {
           {playing ? "Pause" : "Play"}
         </button>
         <button
-          class="stop-button"
+          class="button stop-button"
           type="button"
           disabled={!ready}
           onClick={() => apiRef.current?.stop()}
@@ -133,6 +141,7 @@ export function ScorePlayer({ score, trackIndex, speed, loopBars }: Props) {
         <output class="timer" aria-label="Playback position">
           {clockTime(time.current)} / {clockTime(time.end)}
         </output>
+        {children}
         {!ready && !error && (
           <span class="audio-status" role="status">
             Loading playback…
