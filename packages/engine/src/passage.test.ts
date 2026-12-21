@@ -1,0 +1,141 @@
+import { importer, model } from "@coderline/alphatab";
+import { expect, it } from "vitest";
+import { arrange, difficultyProfiles, measurePassage } from "./index";
+
+function measure(tex: string) {
+  return measurePassage(importer.ScoreLoader.loadAlphaTex(tex).tracks[0]);
+}
+
+it("measures overlapping voices, half-open attack windows and tied notes", () => {
+  const result =
+    measure(String.raw`\ts 2 4 :4 (2.6 4.5) -.6 | :8 2.6 0.5 3.6 3.6
+\voice
+:8 r 7.3 :4 5.2 | :4 r r`);
+
+  expect(result).toMatchObject({
+    fretSpan: { value: 5, bars: [1] },
+    attacksPerQuarter: { value: 3, bars: [1] },
+    chordSize: { value: 3, bars: [1] },
+    positionShifts: { value: 1, bars: [2] },
+    shortestAttackTicks: { value: 480, bars: [1, 2] },
+  });
+});
+
+it("counts a leading grace attack and measures tuplet and dotted subdivisions", () => {
+  expect(measure(":4 3.6 {gr bb} (5.6 5.5 5.4) r r r")).toMatchObject({
+    attacksPerQuarter: { value: 4, bars: [1] },
+    chordSize: { value: 3, bars: [1] },
+    shortestAttackTicks: { value: 120, bars: [1] },
+    techniques: { grace: [1] },
+  });
+  expect(measure(":8 2.6{tu 3}*3 | :16 2.6{d} r r r")).toMatchObject({
+    attacksPerQuarter: { value: 3, bars: [1] },
+    shortestAttackTicks: { value: 240, bars: [2] },
+  });
+  expect(measure(":8 2.6{tu 3}*3").shortestAttackTicks).toEqual({
+    value: 320,
+    bars: [1],
+  });
+});
+
+it("includes a held tie in chord size and counts only its initial attack", () => {
+  expect(measure(":4 2.6 (-.6 3.5 4.4) r r")).toMatchObject({
+    chordSize: { value: 3, bars: [1] },
+    attacksPerQuarter: { value: 2, bars: [1] },
+  });
+});
+
+it("counts a note marked let ring through another string but stops at a rest", () => {
+  expect(measure(":4 2.6{lr} 3.5 r 9.4")).toMatchObject({
+    chordSize: { value: 2, bars: [1] },
+    fretSpan: { value: 1, bars: [1] },
+    techniques: { "let ring": [1] },
+  });
+});
+
+it("resets fretting position at each bar and ignores open-only events", () => {
+  expect(measure(":4 2.6 0.5 2.6 r | 8.6 r 0.4 8.6")).toMatchObject({
+    fretSpan: { value: 0, bars: [] },
+    positionShifts: { value: 0, bars: [] },
+  });
+});
+
+it("reports techniques on the original and measures the arrangement separately", () => {
+  const score = importer.ScoreLoader.loadAlphaTex(
+    ":4 2.6{h} 4.6{h} 2.6{sl} 4.6{v} | 2.6{umordent} r r r",
+  );
+  expect(measurePassage(score.tracks[0]).techniques).toEqual({
+    "hammer-on": [1],
+    "pull-off": [1],
+    slide: [1],
+    vibrato: [1],
+    ornament: [2],
+  });
+  const { score: arrangement } = arrange(score, 0, 1);
+  expect(measurePassage(arrangement.tracks[0]).techniques).toEqual({
+    "hammer-on": [1],
+    "pull-off": [1],
+    slide: [1],
+    vibrato: [1],
+  });
+});
+
+it("reports partial and full barres by the number of strings they cover", () => {
+  const score = importer.ScoreLoader.loadAlphaTex(
+    ":4 (2.6 2.5 2.4){barre 2 half} r r r | (2.6 2.5 2.4){barre 2 full} r r r",
+  );
+  const track = score.tracks[0];
+  expect(measurePassage(track)).toMatchObject({
+    barreWidth: { value: 6, bars: [2] },
+    fullBarreBars: [2],
+  });
+  const beat = track.staves[0].bars[1].voices[0].beats[0];
+  beat.barreShape = model.BarreShape.None;
+  const chord = new model.Chord();
+  chord.strings = [-1, 3, 5, 3, -1, -1];
+  chord.barreFrets = [3];
+  track.staves[0].addChord("test", chord);
+  beat.chordId = "test";
+  expect(measurePassage(track)).toMatchObject({
+    barreWidth: { value: 3, bars: [1, 2] },
+    fullBarreBars: [],
+  });
+});
+
+it("has no shortest attack or occupied metric bars for a rest-only track", () => {
+  expect(measure(":1 r")).toEqual({
+    fretSpan: { value: 0, bars: [] },
+    attacksPerQuarter: { value: 0, bars: [] },
+    chordSize: { value: 0, bars: [] },
+    positionShifts: { value: 0, bars: [] },
+    barreWidth: { value: 0, bars: [] },
+    fullBarreBars: [],
+    shortestAttackTicks: { value: null, bars: [] },
+    techniques: {},
+  });
+});
+
+it("encodes both approved difficulty profiles in musical ticks", () => {
+  expect(difficultyProfiles).toEqual({
+    1: {
+      fretSpan: 3,
+      attacksPerQuarter: 3,
+      chordSize: 3,
+      positionShifts: 1,
+      barreWidth: 0,
+      allowFullBarres: false,
+      shortestAttackTicks: 480,
+      techniques: [],
+    },
+    2: {
+      fretSpan: 4,
+      attacksPerQuarter: 8,
+      chordSize: 4,
+      positionShifts: 3,
+      barreWidth: 3,
+      allowFullBarres: false,
+      shortestAttackTicks: 240,
+      techniques: ["hammer-on", "pull-off", "slide", "vibrato"],
+    },
+  });
+});

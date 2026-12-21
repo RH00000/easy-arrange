@@ -1,5 +1,7 @@
 import { model } from "@coderline/alphatab";
 
+export { difficultyProfiles, measurePassage } from "./passage";
+
 export type Level = 1 | 2 | 3;
 type TrackRule = (track: model.Track) => number;
 

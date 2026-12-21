@@ -4,7 +4,9 @@ The engine is a framework-free TypeScript package with alphaTab as a model depen
 
 ## Passage scoring
 
-Planned inputs are per-event fret span and chord size, attacks per quarter-note window, fretting position shifts per bar, barre width, and techniques used. Use SPEC definitions. Report the maximum for each metric as well as the bars responsible. Evaluate both the original and the final arrangement. Keep difficulty profiles separate from score statistics so a failed limit is explainable.
+`measurePassage(track)` reports peak fret span, chord size, attacks per quarter-note window, position shifts and barre width, plus the shortest attacked subdivision and the bars where each technique appears. Locations use one-based printed bar order. Measure the original and arrangement with the same function. The approved difficulty profiles are separate from the measurements. The player still reports the ornament-only result.
+
+The pass measures overlapping musical intervals across tablature voices and staves, including tied continuations and let-ring holds. It counts the attack only at the beginning of a tie. A grace beat before a bar is assigned to its playback window. A grace beat before the score begins counts in the first window. A position is the lowest positive fret sounding at a fretted attack. The shortest subdivision uses notated ticks adjusted for tuplets and excludes the extension from dots. Grace subdivisions use their playback duration. Barre width comes from full or half markings and chord diagrams. Unmarked fingerings have no declared barre width.
 
 ## Rule order
 
@@ -17,7 +19,7 @@ Planned inputs are per-event fret span and chord size, attacks per quarter-note 
 | 5     | Simplify rhythm from sixteenths to eighths          | Planned. Replace or merge events on-grid while preserving each bar and voice duration.                                                                 |
 | 6     | Keep melody on top                                  | Planned. Tag candidate melody notes before running destructive rules and check the resulting voicing at the end.                                       |
 
-Activation beyond the ornament slice depends on the approved difficulty and melody decisions. Prefer small rules with original alphaTex fixtures for both ordinary cases and edge cases. After a rule changes duration fields, recompute derived timing before validation using alphaTab's documented finalization semantics.
+Rules that alter the melody depend on the open melody decision. Prefer small rules with original alphaTex fixtures for both ordinary cases and edge cases. After a rule changes duration fields, recompute derived timing before validation using alphaTab's documented finalization semantics.
 
 ## Re-fingering
 

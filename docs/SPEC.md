@@ -5,16 +5,16 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 ## F1 · Import
 
 - **Flow:** Choose or drop a local Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp) or MusicXML (.musicxml, .xml, .mxl) score. Read and parse it in the browser, then show the first eligible track.
-- **Limits and edge cases:** Proposed v1 caps are 10 MiB on disk, 1,000 master bars, and 64 tracks. Reject empty files, unsupported extensions, malformed scores and scores with no usable guitar tablature with actionable messages. Keep the previous score if a replacement fails. Candidate selection for music without string assignments is open below.
+- **Limits and edge cases:** V1 caps are 10 MiB on disk, 1,000 master bars, and 64 tracks. A track is eligible if it has a non-percussion tablature staff with at least one playable string/fret assignment. Alternate tunings and different string counts are allowed. MusicXML needs tablature with explicit tuning and string/fret assignments. Reject empty files, unsupported extensions, malformed scores and scores with no usable guitar tablature with actionable messages. Keep the previous score if a replacement fails.
 - **Acceptance:** Each listed format opens from a known-good file. Corrupt, oversized and unsupported files display errors. DevTools shows zero requests carrying the filename, file contents or parsed score.
 
 ## F2 · Track and difficulty
 
 - **Flow:** Select a guitar track and switch between beginner (1), intermediate (2) and original (3). Use the same selected track in both views.
 - **Edge cases:** Duplicate or empty names remain distinguishable. Percussion and tracks without playable guitar notation follow F1. Switches always arrange from the imported score.
-- **Acceptance:** Level 3 uses the identical imported model with no transformations. A warm level change renders in under 2 seconds on the agreed desktop benchmark with a representative four-minute song. Use the limits below as the Level 1 and 2 test contract once approved.
+- **Acceptance:** Level 3 uses the identical imported model with no transformations. A warm level change renders in under 2 seconds on the agreed desktop benchmark with a representative four-minute song. Use the limits below as the Level 1 and 2 test contract.
 
-### Difficulty definitions (proposed for Richard's approval)
+### Difficulty definitions
 
 | Metric                                                                        | 1 · Beginner                                        | 2 · Intermediate                                                   | 3 · Original |
 | ----------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
@@ -58,10 +58,8 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-1. Approve the proposed numeric limits, technique lists and measurement conventions for Levels 1 and 2, including the import caps.
-2. Should MusicXML parts with guitar pitches but no string/fret notation be auto-fingered in v1? Which instruments, alternate tunings and string counts are eligible guitar tracks?
-3. When preserving the melody conflicts with a target limit, may the engine omit or octave-shift melody notes, or should it report that it cannot meet that level?
-4. What maximum capo fret and transposition policy are acceptable?
-5. Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
-6. Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
-7. Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?
+- **Melody preservation.** When preserving the melody conflicts with a target limit, may the engine omit or octave-shift melody notes, or should it report that it cannot meet that level?
+- **Capo and transposition.** What maximum capo fret and transposition policy are acceptable?
+- **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
+- **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
+- **Publishing.** Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?
