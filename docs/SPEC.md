@@ -64,7 +64,7 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Difficulty calibration.** Keep the strict profiles, pilot additional advisory metrics with a teacher, or revise the thresholds after teacher-labelled calibration. The [difficulty audit](DIFFICULTY.md#teacher-review) recommends an advisory pilot and lists the decisions that need approval before any thresholds or techniques change.
+- **Difficulty calibration.** The [whole-piece pilot](DIFFICULTY.md#whole-piece-calibration-pilot) recommends counting distinct Beginner onsets and allowing a four-note overlap only on distinct strings of one staff with at most two fretted. [Approve the proposal, keep the current rules, or extend the pilot](DIFFICULTY.md#teacher-review). Keep the current profiles until Richard approves a change.
 
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
