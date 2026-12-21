@@ -10,7 +10,7 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 
 ## Week 1 · import and level foundations
 
-- [ ] **F1** Build an original alphaTex-derived import verification matrix for GP3, GP4, GP5, GPX, GP and MusicXML. Cover malformed, oversized and no-tab inputs, and inspect network requests.
+- [x] **F1** Build an original alphaTex-derived import verification matrix for GP3, GP4, GP5, GPX, GP and MusicXML. Cover malformed, oversized and no-tab inputs, and inspect network requests.
 - [ ] **F2, F3 · needs Richard** Approve and encode level thresholds and track eligibility in SPEC. Add passage metrics with tests.
 - [ ] **F3** Extend timing fixtures with pickups, tuplets, multiple voices and repeats.
 
