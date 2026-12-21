@@ -61,6 +61,7 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
+- **Intermediate open chords.** Proposal to apply the approved open-chord size exception at both arranged levels. Preserve the full shape, including when the capo replaces a barre. Keep counting each chord tone toward Intermediate's attack limit and apply its regular four-note chord-size limit when other notes overlap. Awaiting Richard's approval.
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
 - **Publishing.** Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?

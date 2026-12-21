@@ -25,7 +25,8 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 
 - [x] **F3** Evaluate capo positions and dynamic-programming re-fingering over valid positions.
 - [ ] **F3** Simplify rhythm and apply the final melody-on-top and difficulty validation.
-- [ ] **F3 · needs Richard** Listen to the capo, re-fingering, rhythm and melody fixtures recorded by the implementing task.
+- [x] **F3 · Richard verified** Listen to Original and Beginner in Capo Study to check the F chord, sustained tie and following melody after capo search and re-fingering.
+- [ ] **F3 · needs Richard** Listen to the rhythm and melody fixtures recorded by the implementing task.
 - [ ] **F2, F4** Benchmark level switching on the agreed four-minute score, then add selectable loop bounds and test comparison and playback.
 
 ## Week 4 · export and public release
