@@ -51,9 +51,9 @@ Both arranged levels preserve the same common open shapes in standard six-string
 
 ## F5 · Export
 
-- **Flow:** Download the selected arrangement track as Guitar Pro 7 (.gp) using alphaTab's documented exporter. Keep the source in memory for comparison. See the [alphaTab exporter documentation](https://www.alphatab.net/docs/features/export/export-to-guitar-pro-7).
-- **Edge cases:** Use the source filename when the score has no title. Show an error if export fails. The single-track file omits embedded backing audio, and GP7 export can change layout and some notation. TuxGuitar 1.6.6 and 2.1.1 pad the Timing Study pickup to a full bar. Easy Arrange preserves its written length.
-- **Acceptance:** An exported arrangement reopens in Easy Arrange and TuxGuitar without errors. Compare bar count and timing after re-import.
+- **Flow:** Download the selected arrangement track as Guitar Pro 7 (.gp) using alphaTab's documented exporter. When the score starts with a pickup that fits a standard short meter, also offer a TuxGuitar copy that writes the first bar's meter at the pickup's actual length. Keep the source in memory for comparison. See the [alphaTab exporter documentation](https://www.alphatab.net/docs/features/export/export-to-guitar-pro-7).
+- **Edge cases:** Use the source filename when the score has no title. Show an error if export fails. The single-track file omits embedded backing audio, and GP7 export can change layout and some notation. TuxGuitar 1.6.6 and 2.1.1 pad the Timing Study pickup to a full bar in the regular GP7, which keeps the original meter. Easy Arrange preserves its written length. If the pickup doesn't fit a standard short meter, offer only the regular GP7 and explain that a timing-compatible TuxGuitar copy is unavailable.
+- **Acceptance:** An exported arrangement reopens in Easy Arrange and TuxGuitar without errors. Compare bar count and timing after re-import. The TuxGuitar copy keeps the pickup length and note timing in both apps.
 
 ## F6 · Privacy and hosting
 
@@ -68,7 +68,5 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 ## Open questions
 
 - **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check could undergrade both Brouwer No. 3 files when slowed. The [picking selector pilot](DIFFICULTY.md#advisory-picking-selector-pilot) uses the chosen style for practice guidance. [Fixed-tempo player checks](DIFFICULTY.md#player-check-without-a-teacher) can document which bars and techniques cause trouble. Gather independent evidence across players and held-out pieces before scoring those demands.
-
-- **TuxGuitar pickup download.** Should F5 include a second "Download for TuxGuitar" button on scores with a pickup? The copy writes the pickup's meter at its actual length, such as 1/8 for Timing Study, so TuxGuitar keeps the timing. The regular GP7 keeps the original meter. Options are to keep both downloads (recommended), always export the rewritten meter, or keep only the regular GP7 with the padding notice.
 
 - **Publishing.** Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?
