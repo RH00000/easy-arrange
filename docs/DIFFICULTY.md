@@ -21,8 +21,8 @@ These are comparisons to assess the rubric. Imported scores are graded from thei
 
 | Demand | Current measurement and limit |
 | --- | --- |
-| Rhythm and speed | Peak attacks in any half-open quarter-note window anchored at the bar start. Beginner allows 3, Intermediate 8. Ties count at the initial attack. Beginner counts an approved open-chord strum as one attack and Intermediate counts its individual tones. The shortest attacked subdivision is an eighth or sixteenth respectively, accounting for tuplets. Grace attacks use their playback subdivision. Tempo, accents between beats and irregular meter do not have separate limits. |
-| Voicing and coordination | Peak simultaneously sounding notes across tab voices, including held notes. Beginner allows 3 and Intermediate 4. Both allow a listed open shape when it sounds alone. This estimates left-hand and voice demands. Independent thumb work, cross-string picking and right-hand patterns need separate evidence. |
+| Rhythm and speed | Peak attacks in any half-open quarter-note window anchored at the bar start. Beginner allows 3 distinct playback onsets across voices, and Intermediate allows 8 attacks counting each tone. Ties count at the initial attack. The shortest attacked subdivision is an eighth or sixteenth respectively, accounting for tuplets. Grace attacks use their playback subdivision. Tempo, accents between beats and irregular meter do not have separate limits. |
+| Voicing and coordination | Peak simultaneously sounding notes across tab voices, including held notes. Beginner allows 3 notes, or 4 on distinct strings of one staff with at most 2 fretted. Intermediate allows 4. Both allow a listed open shape when it sounds alone. This estimates left-hand and voice demands. Independent thumb work, cross-string picking and right-hand patterns need separate evidence. |
 | Reach and movement | Peak simultaneous positive-fret span of 3 or 4 frets and at most 1 or 3 changes of lowest sounding positive fret per bar. Open-only attacks leave the position unchanged. Range, distance and speed of a leap, and cross-bar jumps have no independent penalty. A large pitch interval may play easily across open strings. |
 | Techniques and reading | Beginner permits basic attacks and ties. Intermediate adds hammer-ons, pull-offs, slides and vibrato, and allows a partial barre across at most 3 strings. Full barres exceed both profiles. Barre checks rely on tab markings or chord diagrams. Key signatures, accidentals, changing meters and navigational complexity receive no standalone score. |
 
@@ -30,7 +30,7 @@ The [SPEC](SPEC.md#difficulty-definitions) defines the thresholds and exceptions
 
 ## Published repertoire checks
 
-I transcribed the indicated bars from the Mutopia editions into local alphaTex in standard tuning, merging duplicate attacks where two written voices indicate the same sounding note. I ran the engine grade and measured the reasons. Only the Carulli test included all written bars. These are edition- and fingering-dependent comparisons using the reference bands above. The calibration transcriptions stay outside the checked-in fixtures.
+Before the Beginner calibration change, I transcribed the indicated bars from the Mutopia editions into local alphaTex in standard tuning, merging duplicate attacks where two written voices indicate the same sounding note. I ran the engine grade and measured the reasons. Only the Carulli test included all written bars. These are edition- and fingering-dependent comparisons using the reference bands above. The calibration transcriptions stay outside the checked-in fixtures.
 
 | Piece and score source | Published level | Measured grade |
 | --- | --- | --- |
@@ -44,8 +44,8 @@ The pilot graded seven complete classical-guitar works. The reference bands use 
 
 ### Start with the waltz
 
-- **Bars 1 and 5.** Two open G3/B3 dyads begin at ticks 0 and 480, followed by a third dyad at tick 960. The first two onsets fall in one quarter-note window and the current rule counts four tones. Counting onset times gives two events in that window.
-- **Bar 24.** Three open strings (G3, B3 and E4) sound at one onset with E3 at fret 2 on the D string. The current rule sees four attacks and four sounding notes. Grouping the onset clears the rhythm check. A four-note voicing rule still determines the grade.
+- **Bars 1 and 5.** Two open G3/B3 dyads begin at ticks 0 and 480, followed by a third dyad at tick 960. The first two onsets fall in one quarter-note window and the old rule counted four tones. Counting onset times gives two events in that window.
+- **Bar 24.** Three open strings (G3, B3 and E4) sound at one onset with E3 at fret 2 on the D string. The old rule counted four attacks and four sounding notes. Grouping the onset clears the rhythm check, and the four-string allowance clears the chord-size check.
 
 ### Candidate rules
 
@@ -53,7 +53,7 @@ The pilot graded seven complete classical-guitar works. The reference bands use 
 - **Count onsets and allow a limited four-note voicing.** Keep the Beginner ceiling of three events per quarter. Count each distinct playback onset once across voices, with one event for coincident notes and with ties excluded after the initial attack. Keep the Beginner three-note default and allow exactly four sounding notes on four distinct strings of one staff when at most two strings are fretted. Existing reach, technique and barre checks still apply. Intermediate keeps its attack and chord limits in this trial.
 - **Add a hand-position model.** Combine the preceding change with counting moves only when the fretted notes no longer fit in a shared four-fret hand position within the bar. Track the range of feasible hand anchors, narrow it as notes arrive, and count a move when the range runs out. For a wider shape use its lowest fretted note as its anchor and apply the existing stretch check. The trial resets at every bar and ignores open-only attacks.
 
-| Complete work | Published grade | Written bars | Current | Raise both limits | Count onsets and allow limited voicing | Add hand-position model |
+| Complete work | Published grade | Written bars | Before calibration | Raise both limits | Approved onset and voicing rules | Add hand-position model |
 | --- | --- | ---: | --- | --- | --- | --- |
 | Carulli, Waltz in G, Op. 241 No. 4. [Score](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1660) | [RCM 1 · Beginner](https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=14) | 32 | Intermediate | Beginner | Beginner | Beginner |
 | Carulli, Andantino, Op. 241 No. 5. [Score](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1662) | [RCM 1 · Beginner](https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=14) | 16 | Advanced | Advanced | Advanced | Intermediate |
@@ -72,6 +72,8 @@ I ran the same grades on the collection's GP5 files as an encoding check. The or
 
 The pilot used the production grader as the baseline and edited copies of the measurement code under `.generated/`. A focused Vitest run graded the seven complete scores and five controls. The controls included four independently fretted notes, a lightly fretted four-note shape, a full barre, a short thirty-second-note melody and alternating frets 1 and 13. This sample covers classical repertoire and a limited set of tab editions. Acoustic strumming and electric repertoire still need their own comparisons.
 
+After Richard approved onset counting and the four-string allowance, the production grader matched the pilot candidate on all seven works, all five controls, and all four alternate GP5 imports. The waltz passed Beginner with no flagged bars. Agreement with the published reference bands was 4/7.
+
 ## Fidelity and workflow checks
 
 The engine protects the highest pitched non-grace attack at each onset and follows its ties. It compares the protected notes directly with the import for sounding pitch, written and playback onset and duration, release, tie links, dynamics and accents. It checks every retained attack for a matching source pitch, onset, voice, dynamics and accent. It also compares bar start and duration, meter, swing, pickups, repeats, endings and per-voice tick totals. These checks can detect wrong pitches, displaced attacks and measures that still have the right total duration but a different meter.
@@ -81,7 +83,7 @@ Ornament and grace removal, same-pitch re-fingering and capo changes, dropping l
 | Engine workflow test | Original | Targets and measured results | Fidelity checks exercised |
 | --- | --- | --- | --- |
 | First-position quarter-note melody | Beginner | None | No arrangement runs. |
-| Four-note sustained chord | Intermediate | Beginner → Beginner | Lower tones may be removed. The melody pitch, onset, release and bar length are checked. |
+| Sustained chord on four fretted strings | Intermediate | Beginner → Beginner | Lower tones may be removed. The melody pitch, onset, release and bar length are checked. |
 | Capo Study | Advanced | Beginner → Beginner. Intermediate → Beginner. | Same sounding pitch and attack timing after re-fingering, including the six-note chord and its tie. The existing Capo Study tests compare MIDI attacks. |
 | One short burst of thirty-second-note melody in four otherwise simple measures | Advanced | Beginner → Advanced. Intermediate → Advanced. Both flag bar 3. | The fast melody retains its pitches and timing. The requested targets remain out of reach under the approved rules. |
 
@@ -89,8 +91,6 @@ Grace Study and Rhythm Study separately check MIDI attacks and rhythm changes. T
 
 ## Teacher review
 
-1. **Keep the approved rules.** Use the waltz and Andantino as documented mismatches.
-2. **Approve onset counting with the limited four-note rule for Beginner. Recommended.** It addresses both waltz triggers and retains the four-fretted-note and fast-melody controls. Apply the same definition when grading the import and validating an arrangement. Check re-fingering and chord reduction against the new recognition rule before shipping. Keep the position estimate available for teacher comparison.
-3. **Extend the pilot before changing grading.** Collect independent full-piece teacher labels and tempo guidance, including strummed acoustic and electric examples. Use Brouwer Nos. 3 and 6 and Carulli's Andantino to check right-hand speed, independent voices and cross-bar movement before letting estimated hand positions determine grades.
+Collect independent full-piece teacher labels and tempo guidance, including strummed acoustic and electric examples. Use Brouwer Nos. 3 and 6 and Carulli's Andantino to check right-hand speed, independent voices and cross-bar movement before letting estimated hand positions determine grades.
 
 A teacher should also listen for melody recognition, bass and phrase balance, and accents in the arranged versions. The highest attack heuristic can mistake an arpeggio note for the tune or miss a melody carried in a lower voice. The timing and pitch checks verify the chosen notes and structure. Musical identity still needs listening.

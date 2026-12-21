@@ -19,8 +19,8 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 | Metric                                                                        | 1 · Beginner                                            | 2 · Intermediate                                                   | 3 · Advanced |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
 | Simultaneous positive fret span (highest minus lowest, ignoring open strings) | ≤ 3                                                     | ≤ 4                                                                | As imported  |
-| Attacks per quarter-note beat, including grace attacks                        | ≤ 3. An approved open-chord strum counts as one attack. | ≤ 8, counting each chord tone                                      | As imported  |
-| Chord size (simultaneous sounding notes across voices)                        | ≤ 3, except an approved open chord sounding alone       | ≤ 4, except an approved open chord sounding alone                   | As imported  |
+| Attacks per quarter-note beat, including grace attacks                        | ≤ 3 distinct playback onsets                                      | ≤ 8, counting each chord tone                                      | As imported  |
+| Chord size (simultaneous sounding notes across voices)                        | ≤ 3, or 4 on distinct strings of one staff with ≤ 2 fretted, or an approved open chord sounding alone | ≤ 4, except an approved open chord sounding alone                   | As imported  |
 | Fretting position shifts per bar                                              | ≤ 1                                                     | ≤ 3                                                                | As imported  |
 | Barres                                                                        | None                                                    | Partial, covering ≤ 3 strings                                      | As imported  |
 | Techniques                                                                    | Ordinary fretted/open notes, chords, rests and ties     | Beginner techniques plus hammer-ons, pull-offs, slides and vibrato | As imported  |
@@ -30,7 +30,7 @@ Measure attack density in half-open quarter-note windows from the start of each 
 
 Assign Beginner if every bar passes Beginner. Otherwise assign Intermediate if every bar passes Intermediate, or Advanced if any Intermediate limit fails. Use the same profiles to regrade arrangements. A target is a ceiling. An arrangement also has to pass the requested profile's own checks. See the [difficulty audit](DIFFICULTY.md) for the sources, interpretation, and calibration results.
 
-Both arranged levels preserve the same common open shapes in standard six-string tuning. Read from low E to high E, they are A `x02220`, Am `x02210`, C `x32010`, D `xx0232`, Dm `xx0231`, E `022100`, Em `022000`, and G `320003` or `320033`. Match the attacked strings and frets in one beat with no marked barre, including shapes formed by replacing a barre with a capo. Open strings are `0` and skipped strings are `x`. Count an approved strum as one attack in Beginner and count each tone in Intermediate. Apply the regular chord-size limit when additional notes overlap the shape. Preserve the chord and flag the bar if the overlap still exceeds the level's chord size or fret span.
+Both arranged levels preserve the same common open shapes in standard six-string tuning. Read from low E to high E, they are A `x02220`, Am `x02210`, C `x32010`, D `xx0232`, Dm `xx0231`, E `022100`, Em `022000`, and G `320003` or `320033`. Match the attacked strings and frets in one beat with no marked barre, including shapes formed by replacing a barre with a capo. Open strings are `0` and skipped strings are `x`. When another note overlaps the shape, check all sounding notes against the target profile, including Beginner's four-string allowance. Preserve the approved open shape and flag the bar if the overlap still exceeds the level's chord size or fret span.
 
 ## F3 · Simplification engine
 
@@ -64,7 +64,7 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Difficulty calibration.** The [whole-piece pilot](DIFFICULTY.md#whole-piece-calibration-pilot) recommends counting distinct Beginner onsets and allowing a four-note overlap only on distinct strings of one staff with at most two fretted. [Approve the proposal, keep the current rules, or extend the pilot](DIFFICULTY.md#teacher-review). Keep the current profiles until Richard approves a change.
+- **Difficulty calibration.** The [whole-piece pilot](DIFFICULTY.md#whole-piece-calibration-pilot) informed the approved Beginner onset and four-string rules. Gather teacher labels for tempo, picking, and hand-position demands before revising those checks. See the [remaining comparisons](DIFFICULTY.md#teacher-review).
 
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?

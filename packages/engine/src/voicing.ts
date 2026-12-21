@@ -1,5 +1,10 @@
 import { model } from "@coderline/alphatab";
-import { difficultyProfiles, isApprovedOpenChord, noteEnd } from "./passage";
+import {
+  difficultyProfiles,
+  isApprovedOpenChord,
+  isLightFourNoteVoicing,
+  noteEnd,
+} from "./passage";
 
 export type Position = { string: number; fret: number; key: string };
 
@@ -273,7 +278,15 @@ export function planVoicings(
     if (
       (active.length <= limits.chordSize ||
         (openChord &&
-          active.every((attack) => attack.openChord === openChord))) &&
+          active.every((attack) => attack.openChord === openChord)) ||
+        (level === 1 &&
+          active.length === 4 &&
+          isLightFourNoteVoicing(
+            active.map(({ notes, position }) => ({
+              staff: notes[0].beat.voice.bar.staff,
+              ...position,
+            })),
+          ))) &&
       span(active.map((attack) => attack.position)) <= limits.fretSpan
     )
       continue;

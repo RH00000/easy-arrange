@@ -126,6 +126,23 @@ export function isApprovedOpenChord(beat: model.Beat) {
   );
 }
 
+export function isLightFourNoteVoicing(
+  notes: readonly { staff: model.Staff; string: number; fret: number }[],
+) {
+  return (
+    notes.length === 4 &&
+    notes.every(
+      ({ staff, string, fret }) =>
+        staff === notes[0].staff &&
+        string > 0 &&
+        string <= staff.tuning.length &&
+        fret >= 0,
+    ) &&
+    new Set(notes.map(({ string }) => string)).size === 4 &&
+    notes.filter(({ fret }) => fret > 0).length <= 2
+  );
+}
+
 function attackTicks(beat: model.Beat) {
   if (beat.graceType !== model.GraceType.None) return beat.playbackDuration;
   // Strip dots to measure the subdivision while retaining any tuplet ratio.
@@ -231,10 +248,9 @@ function measureTrack(
       if (end <= tick) sounding.delete(note);
     }
     let frettedAttack = false;
+    let hasAttack = false;
     for (const beat of beats) {
       const openChord = isApprovedOpenChord(beat);
-      const countAsStrum = beginner && openChord;
-      if (countAsStrum) quarterAttacks++;
       recordTechniques(beatTechniques(beat), barIndex + 1);
       const width = barreWidth(beat);
       bar.barreWidth = Math.max(bar.barreWidth, width);
@@ -249,7 +265,8 @@ function measureTrack(
         const end = noteEnd(note);
         if (end > tick) sounding.set(note, end);
         if (note.isTieDestination) continue;
-        if (!countAsStrum) quarterAttacks++;
+        hasAttack = true;
+        if (!beginner) quarterAttacks++;
         const ticks = attackTicks(beat);
         bar.shortestAttackTicks = Math.min(bar.shortestAttackTicks, ticks);
         if (melody?.has(note)) {
@@ -261,14 +278,25 @@ function measureTrack(
         frettedAttack ||= note.isStringed && note.fret > 0;
       }
     }
+    if (beginner && hasAttack) quarterAttacks++;
     bar.attacksPerQuarter = Math.max(bar.attacksPerQuarter, quarterAttacks);
     bar.chordSize = Math.max(bar.chordSize, sounding.size);
     if (sounding.size > bar.chordSizeOutsideOpenShape) {
       const notes = [...sounding.keys()];
       const chord = openChordOrigins.get(notes[0]);
+      const lightFour =
+        beginner &&
+        notes.length === 4 &&
+        isLightFourNoteVoicing(
+          notes.map((note) => ({
+            staff: note.beat.voice.bar.staff,
+            string: note.string,
+            fret: note.fret,
+          })),
+        );
       if (
-        !chord ||
-        notes.some((note) => openChordOrigins.get(note) !== chord)
+        !lightFour &&
+        (!chord || notes.some((note) => openChordOrigins.get(note) !== chord))
       ) {
         bar.chordSizeOutsideOpenShape = sounding.size;
       }
@@ -356,7 +384,7 @@ export function difficultyWarnings(
     }
     if (bar.attacksPerQuarter > limits.attacksPerQuarter) {
       reasons.push(
-        `${bar.attacksPerQuarter} attacks in one quarter-note beat (limit ${limits.attacksPerQuarter})`,
+        `${bar.attacksPerQuarter} ${level === 1 ? "onsets" : "attacks"} in one quarter-note beat (limit ${limits.attacksPerQuarter})`,
       );
     }
     if (bar.melodyCovered)

@@ -1,6 +1,11 @@
 import { importer, model } from "@coderline/alphatab";
 import { expect, it } from "vitest";
-import { arrange, difficultyProfiles, measurePassage } from "./index";
+import {
+  arrange,
+  difficultyProfiles,
+  gradeTrack,
+  measurePassage,
+} from "./index";
 
 function measure(tex: string) {
   return measurePassage(importer.ScoreLoader.loadAlphaTex(tex).tracks[0]);
@@ -38,7 +43,17 @@ it("counts a leading grace attack and measures tuplet and dotted subdivisions", 
   });
 });
 
-it("counts one attack per Beginner open chord and still counts other attacks", () => {
+it("counts one Beginner onset across voices and counts each Intermediate attack", () => {
+  const score = importer.ScoreLoader.loadAlphaTex(String.raw`
+    \ts (2 4) :8 (0.6 2.5) (0.6 2.5) :4 r | :2 r
+    \voice
+    :8 (0.2 0.1) (0.2 0.1) :4 r | :2 r`);
+  expect(measurePassage(score.tracks[0], 1).attacksPerQuarter.value).toBe(2);
+  expect(measurePassage(score.tracks[0], 2).attacksPerQuarter.value).toBe(8);
+  expect(gradeTrack(score.tracks[0]).level).toBe(1);
+});
+
+it("counts separate onset times for Beginner regardless of the chord shape or tuning", () => {
   const score = importer.ScoreLoader.loadAlphaTex(
     ":16 (0.6 2.5 2.4 1.3 0.2 0.1)*3 0.1",
   );
@@ -51,8 +66,9 @@ it("counts one attack per Beginner open chord and still counts other attacks", (
     String.raw`\tuning e4 b3 g3 d3 a2 d2 :1 (0.6 2.5 2.4 1.3 0.2 0.1)`,
   );
   expect(measurePassage(alternate.tracks[0], 1).attacksPerQuarter.value).toBe(
-    6,
+    1,
   );
+  expect(gradeTrack(alternate.tracks[0]).level).toBe(3);
 });
 
 it("includes a held tie in chord size and counts only its initial attack", () => {
@@ -60,6 +76,25 @@ it("includes a held tie in chord size and counts only its initial attack", () =>
     chordSize: { value: 3, bars: [1] },
     attacksPerQuarter: { value: 2, bars: [1] },
   });
+  const tied = importer.ScoreLoader.loadAlphaTex(":8 0.1 -.1 :4 r r r");
+  expect(measurePassage(tied.tracks[0], 1).attacksPerQuarter.value).toBe(1);
+});
+
+it.each([
+  ["two fretted strings", "(0.1 0.2 2.3 2.5).1", 1],
+  ["three fretted strings", "(0.1 1.2 2.3 3.4).1", 2],
+  [
+    "duplicate string across voices",
+    String.raw`(0.1 0.2 2.3).1 | r.1
+    \voice
+    2.3.1 | r.1`,
+    2,
+  ],
+  ["four strings with a wide span", "(0.1 0.2 1.3 5.4).1", 2],
+  ["five strings", "(0.1 0.2 0.3 2.4 2.5).1", 3],
+] as const)("grades four-note allowance with %s", (_name, tab, level) => {
+  const score = importer.ScoreLoader.loadAlphaTex(tab);
+  expect(gradeTrack(score.tracks[0]).level).toBe(level);
 });
 
 it("counts a note marked let ring through another string but stops at a rest", () => {

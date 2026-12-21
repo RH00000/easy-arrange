@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { importer, midi, model, Settings } from "@coderline/alphatab";
 import { expect, it } from "vitest";
-import { arrange, measurePassage, validateTiming } from "./index";
+import { arrange, measurePassage, trackNotes, validateTiming } from "./index";
+import { planVoicings } from "./voicing";
 
 function study() {
   return importer.ScoreLoader.loadAlphaTex(
@@ -122,25 +123,24 @@ it("preserves two overlapping melody candidates in a difficult bar", () => {
   expect(upperMelody.beat.playbackStart).toBe(960);
 });
 
-it("reduces accompaniment held across a later attack in another voice", () => {
+it("preserves a lightly fretted four-string overlap across Beginner voices", () => {
   const original = importer.ScoreLoader.loadAlphaTex(
     String.raw`\ts (2 4) :2 (0.6 2.5 2.4) | r
 \voice
 :4 r 0.1 | r.2`,
   );
+  expect(
+    planVoicings(trackNotes(original.tracks[0]), new Set(), 1).removed,
+  ).toEqual([]);
   const { score, difficultChordBars, chordNotesRemoved } = arrange(
     original,
     0,
     1,
   );
-  expect(chordNotesRemoved).toBe(1);
+  expect(chordNotesRemoved).toBe(0);
   expect(difficultChordBars).toEqual([]);
-  expect(measurePassage(score.tracks[0]).chordSize.value).toBe(3);
-  expect(midiAttacks(score)).toEqual([
-    [0, 40],
-    [0, 52],
-    [960, 64],
-  ]);
+  expect(measurePassage(score.tracks[0]).chordSize.value).toBe(4);
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
   expect(() => validateTiming(original, score)).not.toThrow();
 });
 

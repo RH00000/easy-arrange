@@ -2,6 +2,7 @@ import { model } from "@coderline/alphatab";
 import {
   barreWidth,
   difficultyProfiles,
+  isLightFourNoteVoicing,
   matchesApprovedOpenShape,
 } from "./passage";
 import {
@@ -163,7 +164,20 @@ function search(
         }
 
         const sounding = [...held, ...fresh];
-        if (sounding.length > limits.chordSize && !isOpenChord(sounding))
+        if (
+          sounding.length > limits.chordSize &&
+          !isOpenChord(sounding) &&
+          !(
+            level === 1 &&
+            sounding.length === 4 &&
+            isLightFourNoteVoicing(
+              sounding.map(({ attack, position }) => ({
+                staff: staffOf(attack),
+                ...position,
+              })),
+            )
+          )
+        )
           return;
         const previousHand = bar === previousBar ? previous.hand : 0;
         const frettedAttack = fresh.some(({ position }) => position.fret > 0);

@@ -10,7 +10,7 @@ The engine is a framework-free TypeScript package with alphaTab as a model depen
 
 The pass measures overlapping musical intervals across tablature voices and staves, including tied continuations and let-ring holds. It counts the attack only at the beginning of a tie. A grace beat before a bar is assigned to its playback window. A grace beat before the score begins counts in the first window. A position is the lowest positive fret sounding at a fretted attack. The shortest subdivision uses notated ticks adjusted for tuplets and excludes the extension from dots. Grace subdivisions use their playback duration. Barre width comes from full or half markings and chord diagrams. Unmarked fingerings have no declared barre width.
 
-`measurePassage(track, 1)` counts each approved open-chord strum as one Beginner attack. Intermediate counts each attacked tone. The reported chord size counts all sounding notes. Both arranged levels exempt an approved open shape sounding by itself from the chord-size limit, including tied continuations. Its strings and frets stay fixed if another voice overlaps.
+`measurePassage(track, 1)` counts one Beginner attack per distinct playback onset across voices. Intermediate counts each attacked tone. The reported chord size counts all sounding notes. Beginner validation also permits four sounding notes on distinct strings of one staff with at most two fretted. Capo search and local chord reduction use the same condition. Both arranged levels exempt an approved open shape sounding by itself from the chord-size limit, including tied continuations. Its strings and frets stay fixed if another voice overlaps.
 
 ## Rule order
 

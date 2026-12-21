@@ -31,7 +31,7 @@ describe("grade-first arrangement workflow", () => {
     ],
     [
       "Intermediate",
-      () => importer.ScoreLoader.loadAlphaTex("(0.6 0.5 0.4 0.1).1"),
+      () => importer.ScoreLoader.loadAlphaTex("(1.6 2.5 3.4 4.1).1"),
       2,
       [1],
       [1],
@@ -368,7 +368,7 @@ describe("Rhythm Study", () => {
   }
 
   it.each([
-    { level: 1, cells: 4, bassTicks: 480, warnings: [1, 2, 3] },
+    { level: 1, cells: 4, bassTicks: 480, warnings: [2, 3] },
     { level: 2, cells: 1, bassTicks: 240, warnings: [] },
   ] as const)(
     "simplifies accompaniment at level $level and preserves melody attacks and releases",
@@ -379,12 +379,10 @@ describe("Rhythm Study", () => {
       expect(result.rhythmCellsSimplified).toBe(cells);
       expect(result.difficultBars).toEqual(warnings);
       if (level === 1) {
-        expect(result.difficultyWarnings[0]).toEqual({
-          bar: 1,
-          reasons: ["4 attacks in one quarter-note beat (limit 3)"],
-        });
-        expect(result.difficultyWarnings[1]).toMatchObject({ bar: 2 });
-        expect(result.difficultyWarnings[1].reasons).toContain(
+        expect(result.difficultyWarnings[0].reasons).toContain(
+          "4 onsets in one quarter-note beat (limit 3)",
+        );
+        expect(result.difficultyWarnings[0].reasons).toContain(
           "Fast melody kept at its original timing (notes shorter than eighth notes)",
         );
       } else {
