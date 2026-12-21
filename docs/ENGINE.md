@@ -27,6 +27,6 @@ Use dynamic programming over feasible string/fret assignments and hand positions
 
 ## Timing and listening
 
-The validator compares master-bar count, start and duration and each track/staff/bar/voice's summed display and playback ticks. Per-bar and voice checks catch changes that cancel at score level. Future rhythm and grace rules need fixtures for pickups, empty bars, multiple voices, tuplets and repeats.
+The validator compares master-bar count, start and duration and each track/staff/bar/voice's summed display and playback ticks. Per-bar and voice checks catch changes that cancel at score level. The Timing Study fixture checks exact beat timing, the pickup, triplets, two voices, a tie, and alternate repeat endings through ornament removal at both levels. Add grace beats and empty bars when testing the rules that affect them.
 
 Run `pnpm test` for engine checks and `pnpm fixture:gp` to derive the local browser-upload fixture. Log a Richard listening check for every rule output and name the source fixture or song under **Blockers / needs Richard** in PROGRESS.md.

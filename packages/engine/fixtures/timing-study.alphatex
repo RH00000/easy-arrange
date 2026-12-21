@@ -1,0 +1,9 @@
+\title "Timing Study"
+\artist "Easy Arrange"
+\tempo 90
+\ts (2 4) \ac :8 0.2{umordent} |
+\ro 1.2.8{tu 3} 3.2.8{tu 3} 0.1.8{tu 3} 1.1.4 |
+\ae (1) \rc 2 0.1.4 3.2.4 |
+\ae (2) 1.2.2
+\voice
+r.8 | :2 3.5{lmordent} | 3.5.4 -.5.4 | 3.5.2

@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import { arrange, trackNotes, validateTiming } from "./index";
 
 const settings = new Settings();
-function study() {
+function study(name = "ornament-study") {
   return importer.ScoreLoader.loadAlphaTex(
     readFileSync(
-      new URL("../fixtures/ornament-study.alphatex", import.meta.url),
+      new URL(`../fixtures/${name}.alphatex`, import.meta.url),
       "utf8",
     ),
     settings,
@@ -77,4 +77,111 @@ describe("ornament rule and timing validator", () => {
     expect(() => validateTiming(original, imported)).not.toThrow();
     expect(arrange(imported, 0, 1).ornamentsRemoved).toBe(2);
   });
+});
+
+describe("Timing Study", () => {
+  it.each([1, 2] as const)(
+    "preserves pickup, tuplet, voice, tie and repeat timing at level %s",
+    (level) => {
+      const original = study("timing-study");
+      const { score, ornamentsRemoved } = arrange(original, 0, level);
+      expect(ornamentsRemoved).toBe(2);
+      expect(ornaments(original.tracks[0])).toHaveLength(2);
+      expect(ornaments(score.tracks[0])).toHaveLength(0);
+      expect(() => validateTiming(original, score)).not.toThrow();
+
+      for (const version of [original, score]) {
+        expect(
+          version.masterBars.map((bar) => [bar.start, bar.calculateDuration()]),
+        ).toEqual([
+          [0, 480],
+          [480, 1920],
+          [2400, 1920],
+          [4320, 1920],
+        ]);
+        expect(version.masterBars.map((bar) => bar.isAnacrusis)).toEqual([
+          true,
+          false,
+          false,
+          false,
+        ]);
+        expect(
+          version.masterBars.map((bar) => [
+            bar.isRepeatStart,
+            bar.repeatCount,
+            bar.alternateEndings,
+          ]),
+        ).toEqual([
+          [false, 0, 0],
+          [true, 0, 0],
+          [false, 2, 1],
+          [false, 0, 2],
+        ]);
+
+        const bars = version.tracks[0].staves[0].bars;
+        const voiceTiming = (
+          start: "displayStart" | "playbackStart",
+          duration: "displayDuration" | "playbackDuration",
+        ) =>
+          bars.map((bar) =>
+            bar.voices.map((voice) =>
+              voice.beats.map((beat) => [beat[start], beat[duration]]),
+            ),
+          );
+        const expectedTiming = [
+          [[[0, 480]], [[0, 480]]],
+          [
+            [
+              [0, 320],
+              [320, 320],
+              [640, 320],
+              [960, 960],
+            ],
+            [[0, 1920]],
+          ],
+          [
+            [
+              [0, 960],
+              [960, 960],
+            ],
+            [
+              [0, 960],
+              [960, 960],
+            ],
+          ],
+          [[[0, 1920]], [[0, 1920]]],
+        ];
+        expect(voiceTiming("displayStart", "displayDuration")).toEqual(
+          expectedTiming,
+        );
+        expect(voiceTiming("playbackStart", "playbackDuration")).toEqual(
+          expectedTiming,
+        );
+        expect(
+          bars[1].voices[0].beats
+            .slice(0, 3)
+            .map((beat) => [beat.tupletNumerator, beat.tupletDenominator]),
+        ).toEqual([
+          [3, 2],
+          [3, 2],
+          [3, 2],
+        ]);
+        expect(bars[2].voices[1].beats[1].notes[0].tieOrigin).toBe(
+          bars[2].voices[1].beats[0].notes[0],
+        );
+      }
+    },
+  );
+
+  it.each(["displayDuration", "playbackDuration"] as const)(
+    "rejects %s changes that cancel across voices in the same bar",
+    (duration) => {
+      const original = study("timing-study");
+      const changed = study("timing-study");
+      const [melody, bass] = changed.tracks[0].staves[0].bars[1].voices;
+      melody.beats[0][duration] -= 160;
+      bass.beats[0][duration] += 160;
+      expect(() => validateTiming(original, changed)).toThrow(/voice timing/);
+    },
+  );
 });
