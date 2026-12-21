@@ -58,6 +58,7 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
+- **Beginner open chords.** Current chord-size and attack-density limits trim standard open E major from six sounded strings to three. Options are to keep the current limits, preserve an explicit set of standard beginner open shapes and count each qualifying strum as one attack (recommended), or evaluate all chord shapes by fretting effort and strumming pattern.
 - **Capo and transposition.** What maximum capo fret and transposition policy are acceptable?
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
