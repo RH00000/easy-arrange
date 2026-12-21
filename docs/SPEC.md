@@ -45,9 +45,9 @@ Both arranged levels preserve the same common open shapes in standard six-string
 
 ## F4 · Compare and practice
 
-- **Flow:** Toggle between Original and Arrangement. Play/pause either version, adjust playback speed and loop a practice passage. Turn on Loop and choose the first and last bars to play, inclusive. The same bar choices apply to both views, and loading a new file starts with the full score selected.
+- **Flow:** Toggle between Original and Arrangement. Play/pause either version, adjust playback speed, choose a guitar tone and loop a practice passage. Tones are As written, Acoustic, Nylon, Clean electric, Overdrive and Distortion. Turn on Loop and choose the first and last bars to play, inclusive. The same bar choices apply to both views, and loading a new file starts with the full score selected and the tone as written.
 - **Edge cases:** Only one version plays at a time. Handle an unavailable soundfont, track/difficulty changes during playback, and loop bounds at song edges.
-- **Acceptance:** Playback starts and advances for both versions. Bar numbers align across versions. Speed changes affect playback. In either view, a selected passage plays through the end bar and returns to the start bar. Selecting the same bar twice loops that bar.
+- **Acceptance:** Playback starts and advances for both versions. Bar numbers align across versions. Speed changes affect playback. Changing the tone changes the sound of the selected track, keeps the playback position, and leaves the score, grades and downloads alone. In either view, a selected passage plays through the end bar and returns to the start bar. Selecting the same bar twice loops that bar.
 
 ## F5 · Export
 
@@ -66,5 +66,11 @@ Both arranged levels preserve the same common open shapes in standard six-string
 Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, accounts, and mobile-optimized editing.
 
 ## Open questions
+
+- **Thinning fast melody.** F3 keeps every melody note, so fast solos stay hard. A trial kept the first note of each half-beat, at its original onset, and held it through the notes removed. At Beginner the flagged bars fell from 17 to 11 in Brouwer No. 6 (43% of notes cut), 48 to 29 in Villa-Lobos No. 8 (19%) and 16 to 9 in Carulli's Andantino (22%). Brouwer Nos. 3 and 7 and Villa-Lobos No. 5 did not change, because hand position shifts or techniques flag them. No result has been checked by ear. Options:
+  1. Keep every melody note, as now.
+  2. Add a "Thin out fast melody" switch, off by default, that keeps the first note of each half-beat in bars that are too fast for the target. Every kept note stays at its original pitch and onset. **Recommended.**
+  3. Keep the accented, longest or highest note of each half-beat and move it onto the beat. This may hold the tune better, but it changes the rhythm and can pick the wrong note.
+  4. Leave the notes alone and let a flagged bar be opened as a slow loop in one click.
 
 - **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check could undergrade both Brouwer No. 3 files when slowed. The [picking selector pilot](DIFFICULTY.md#advisory-picking-selector-pilot) uses the chosen style for practice guidance. [Fixed-tempo player checks](DIFFICULTY.md#player-check-without-a-teacher) can document which bars and techniques cause trouble. Gather independent evidence across players and held-out pieces before scoring those demands.

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "preact/hooks";
 import type { model } from "@coderline/alphatab";
 import { arrange, planArrangements } from "@easy-arrange/engine";
 import { exportScore, tuxGuitarPickupMeter } from "./export-score";
+import { guitarTones, type GuitarTone } from "./guitar-tone";
 import { extensions, importScore } from "./import-score";
 import {
   pickingAdvice,
@@ -90,6 +91,7 @@ export function App() {
   >({});
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
+  const [tone, setTone] = useState<GuitarTone>("written");
   const [loop, setLoop] = useState(false);
   const [loopBars, setLoopBars] = useState({ start: 0, end: 0 });
   const [busy, setBusy] = useState(false);
@@ -134,6 +136,7 @@ export function App() {
       setView("original");
       setPreferredTarget(1);
       setPickingByTrack({});
+      setTone("written");
       setLoopBars({ start: 0, end: next.score.masterBars.length - 1 });
       setLoaded({ ...next, id });
     } catch (error) {
@@ -473,8 +476,8 @@ export function App() {
                   )}
                 </div>
                 <p class="note">
-                  Downloads contain the selected track only. Layout and some
-                  notation may change.
+                  Downloads contain the selected track only, with its original
+                  guitar sound. Layout and some notation may change.
                   {pickupMeter
                     ? ` The TuxGuitar copy writes the pickup as ${pickupMeter.numerator}/${pickupMeter.denominator} to preserve its length.`
                     : hasPickup &&
@@ -512,6 +515,7 @@ export function App() {
                 score={visibleScore}
                 trackIndex={trackIndex}
                 speed={speed}
+                tone={tone}
                 loopBars={loop ? loopBars : null}
                 key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? level : 3}`}
               >
@@ -527,6 +531,21 @@ export function App() {
                     <option value={0.75}>75%</option>
                     <option value={1}>100%</option>
                     <option value={1.25}>125%</option>
+                  </select>
+                </label>
+                <label>
+                  Tone
+                  <select
+                    value={tone}
+                    onChange={(event) =>
+                      setTone(event.currentTarget.value as GuitarTone)
+                    }
+                  >
+                    {Object.entries(guitarTones).map(([value, name]) => (
+                      <option key={value} value={value}>
+                        {name}
+                      </option>
+                    ))}
                   </select>
                 </label>
                 <label>

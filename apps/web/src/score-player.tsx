@@ -8,11 +8,13 @@ import {
 } from "@coderline/alphatab";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { applyGuitarTone, type GuitarTone } from "./guitar-tone";
 
 type Props = {
   score: model.Score;
   trackIndex: number;
   speed: number;
+  tone: GuitarTone;
   loopBars: { start: number; end: number } | null;
   children: ComponentChildren;
 };
@@ -26,11 +28,14 @@ export function ScorePlayer({
   score,
   trackIndex,
   speed,
+  tone,
   loopBars,
   children,
 }: Props) {
   const surface = useRef<HTMLDivElement>(null);
   const apiRef = useRef<AlphaTabApi | null>(null);
+  const loadedTone = useRef(tone);
+  const resume = useRef<{ tick: number; playing: boolean } | null>(null);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [rendered, setRendered] = useState(false);
@@ -63,9 +68,20 @@ export function ScorePlayer({
       setRenderDelayed(false);
       setRendered(true);
     });
+    api.midiLoad.on((file) =>
+      applyGuitarTone(file, trackIndex, loadedTone.current),
+    );
     api.playerReady.on(() => {
       api.changeTrackSolo([score.tracks[trackIndex]], true);
       setReady(true);
+      if (!resume.current) return;
+      const { tick, playing } = resume.current;
+      resume.current = null;
+      // The reloaded player forgets its loop range. Setting the range also seeks, so set the position last.
+      const range = api.playbackRange;
+      api.playbackRange = range;
+      api.tickPosition = tick;
+      if (playing) api.play();
     });
     api.playerStateChanged.on((event) =>
       setPlaying(event.state === synth.PlayerState.Playing),
@@ -85,6 +101,18 @@ export function ScorePlayer({
   useEffect(() => {
     if (ready && apiRef.current) apiRef.current.playbackSpeed = speed;
   }, [speed, ready]);
+
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api || loadedTone.current === tone) return;
+    loadedTone.current = tone;
+    // Reloading stops and rewinds the player, so pick up from the same place.
+    resume.current ??= {
+      tick: api.tickPosition,
+      playing: api.playerState === synth.PlayerState.Playing,
+    };
+    api.loadMidiForScore();
+  }, [tone]);
 
   useEffect(() => {
     const api = apiRef.current;
