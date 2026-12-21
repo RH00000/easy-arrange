@@ -16,17 +16,19 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 
 ### Difficulty definitions
 
-| Metric                                                                        | 1 · Beginner                                        | 2 · Intermediate                                                   | 3 · Original |
-| ----------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
-| Simultaneous positive fret span (highest minus lowest, ignoring open strings) | ≤ 3                                                 | ≤ 4                                                                | As imported  |
-| Attacked notes per quarter-note beat, counting chord tones and grace attacks  | ≤ 3                                                 | ≤ 8                                                                | As imported  |
-| Chord size (simultaneous sounding notes across voices)                        | ≤ 3                                                 | ≤ 4                                                                | As imported  |
-| Fretting position shifts per bar                                              | ≤ 1                                                 | ≤ 3                                                                | As imported  |
-| Barres                                                                        | None                                                | Partial, covering ≤ 3 strings                                      | As imported  |
-| Techniques                                                                    | Ordinary fretted/open notes, chords, rests and ties | Beginner techniques plus hammer-ons, pull-offs, slides and vibrato | As imported  |
-| Shortest attacked subdivision                                                 | Eighth note                                         | Sixteenth note                                                     | As imported  |
+| Metric                                                                        | 1 · Beginner                                            | 2 · Intermediate                                                   | 3 · Original |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
+| Simultaneous positive fret span (highest minus lowest, ignoring open strings) | ≤ 3                                                     | ≤ 4                                                                | As imported  |
+| Attacks per quarter-note beat, including grace attacks                        | ≤ 3. An approved open-chord strum counts as one attack. | ≤ 8, counting each chord tone                                      | As imported  |
+| Chord size (simultaneous sounding notes across voices)                        | ≤ 3, except an approved open chord sounding alone       | ≤ 4                                                                | As imported  |
+| Fretting position shifts per bar                                              | ≤ 1                                                     | ≤ 3                                                                | As imported  |
+| Barres                                                                        | None                                                    | Partial, covering ≤ 3 strings                                      | As imported  |
+| Techniques                                                                    | Ordinary fretted/open notes, chords, rests and ties     | Beginner techniques plus hammer-ons, pull-offs, slides and vibrato | As imported  |
+| Shortest attacked subdivision                                                 | Eighth note                                             | Sixteenth note                                                     | As imported  |
 
 Measure attack density in half-open quarter-note windows from the start of each bar using all voices. Ties count only at the initial attack. Measure changes between consecutive fretted positions in each bar, ignoring open-only events. The player reports the simplification it applies. Full difficulty certification requires final validation.
+
+Beginner preserves these common open shapes in standard six-string tuning, read from low E to high E: A `x02220`, Am `x02210`, C `x32010`, D `xx0232`, Dm `xx0231`, E `022100`, Em `022000`, and G `320003` or `320033`. Match the attacked strings and frets in one beat, with no marked barre. Open strings are `0`; strings skipped in a shape are `x`. Apply the regular chord-size limit when any additional notes overlap the shape. Preserve the chord and flag the bar if the overlap still exceeds the level's chord size or fret span.
 
 ## F3 · Simplification engine
 
@@ -58,7 +60,6 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Beginner open chords.** Current chord-size and attack-density limits trim standard open E major from six sounded strings to three. Options are to keep the current limits, preserve an explicit set of standard beginner open shapes and count each qualifying strum as one attack (recommended), or evaluate all chord shapes by fretting effort and strumming pattern.
 - **Capo and transposition.** What maximum capo fret and transposition policy are acceptable?
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?

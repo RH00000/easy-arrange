@@ -286,10 +286,13 @@ export function App() {
               </p>
             )}
             {view === "arrangement" && difficultBars.length > 0 && (
-              <p class="score-alert" role="status">
-                Above the selected level in {difficultBars.join(", ")}. The
-                melody is preserved.
-              </p>
+              <div class="score-alert difficulty-warning" role="status">
+                <strong>Difficulty warning</strong>
+                <span>
+                  Above {level === 1 ? "Beginner" : "Intermediate"} in{" "}
+                  {difficultBars.join(", ")}. The melody is preserved.
+                </span>
+              </div>
             )}
             {visibleScore ? (
               <ScorePlayer

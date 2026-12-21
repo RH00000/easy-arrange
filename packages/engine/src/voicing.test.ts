@@ -29,16 +29,16 @@ function midiAttacks(score: model.Score) {
 }
 
 it.each([
-  { level: 1, pitchesToKeep: [40, 47, 64] },
+  { level: 1, pitchesToKeep: [40, 47, 52, 56, 59, 64] },
   { level: 2, pitchesToKeep: [40, 47, 52, 64] },
 ] as const)(
-  "reduces the E chord and preserves melody and timing at level $level",
+  "applies the open E chord policy while preserving melody and timing at level $level",
   ({ level, pitchesToKeep }) => {
     const original = study();
     const result = arrange(original, 0, level);
     const chord = result.score.tracks[0].staves[0].bars[0].voices[0].beats[0];
     expect(pitches(chord.notes)).toEqual(pitchesToKeep);
-    expect(chord.chord).toMatchObject({ name: "E", showDiagram: false });
+    expect(chord.chord).toMatchObject({ name: "E", showDiagram: level === 1 });
     expect(result.chordNotesRemoved).toBe(6 - pitchesToKeep.length);
     expect(result.difficultChordBars).toEqual([3]);
 
@@ -72,7 +72,7 @@ it("moves a wide chord to equivalent pitches before dropping notes", () => {
 
 it("preserves a tied accompaniment's whole chain or removes it from both beats", () => {
   const original = importer.ScoreLoader.loadAlphaTex(
-    ":4 (0.6 2.5 2.4 1.3 0.2 0.1) (-.6 -.5 -.4 -.3 -.2 -.1) r r",
+    ":4 (0.6 2.5 2.4 2.3 0.2 0.1) (-.6 -.5 -.4 -.3 -.2 -.1) r r",
   );
   const { score } = arrange(original, 0, 1);
   const [attack, continuation] =
@@ -83,6 +83,34 @@ it("preserves a tied accompaniment's whole chain or removes it from both beats",
     attack.notes,
   );
   expect(() => validateTiming(original, score)).not.toThrow();
+});
+
+it.each([
+  { shape: "0.5 2.4 2.3 1.2 0.1", name: "A minor", size: 5 },
+  { shape: "3.6 2.5 0.4 0.3 3.2 3.1", name: "G major", size: 6 },
+  { shape: "0.6 0.5 0.4 0.3 0.2 0.1", name: "six open strings", size: 3 },
+])("recognizes $name from the sounding strings", ({ shape, size }) => {
+  const original = importer.ScoreLoader.loadAlphaTex(`:1 (${shape})`);
+  const { score, difficultChordBars } = arrange(original, 0, 1);
+  expect(
+    score.tracks[0].staves[0].bars[0].voices[0].beats[0].notes,
+  ).toHaveLength(size);
+  expect(difficultChordBars).toEqual([]);
+});
+
+it("preserves an open chord through a tie and flags overlap with another voice", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\ts 2 4 :4 (3.5 2.4 0.3 1.2 0.1) (-.5 -.4 -.3 -.2 -.1) |
+  (3.5 2.4 0.3 1.2 0.1) (-.5 -.4 -.3 -.2 -.1)
+  \voice
+  :2 r | :4 r 24.6`,
+  );
+  const result = arrange(original, 0, 1);
+  expect(result.chordNotesRemoved).toBe(0);
+  expect(result.notesRefingered).toBe(0);
+  expect(result.difficultChordBars).toEqual([2]);
+  expect(midiAttacks(result.score)).toEqual(midiAttacks(original));
+  expect(() => validateTiming(original, result.score)).not.toThrow();
 });
 
 it("preserves two overlapping melody candidates in a difficult bar", () => {

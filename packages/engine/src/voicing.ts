@@ -1,5 +1,5 @@
 import { model } from "@coderline/alphatab";
-import { noteEnd } from "./passage";
+import { difficultyProfiles, isBeginnerOpenChord, noteEnd } from "./passage";
 
 type Position = { string: number; fret: number; key: string };
 
@@ -8,6 +8,7 @@ type Attack = {
   start: number;
   end: number;
   pitch: number;
+  openChord: model.Beat | undefined;
   required: boolean;
   fixed: boolean;
   original: Position;
@@ -37,6 +38,7 @@ function fixedFingering(note: model.Note) {
 function readAttacks(
   notes: Iterable<model.Note>,
   melody: ReadonlySet<model.Note>,
+  level: 1 | 2,
 ) {
   const attacks: Attack[] = [];
   for (const note of notes) {
@@ -50,12 +52,16 @@ function readAttacks(
     }
     const end = Math.max(...chain.map(noteEnd));
     if (end <= start) continue;
-    const fixed = chain.some(
-      (part) =>
-        fixedFingering(part) ||
-        part.string !== note.string ||
-        part.beat.voice.bar.staff !== staff,
-    );
+    const openChord =
+      level === 1 && isBeginnerOpenChord(note.beat) ? note.beat : undefined;
+    const fixed =
+      openChord !== undefined ||
+      chain.some(
+        (part) =>
+          fixedFingering(part) ||
+          part.string !== note.string ||
+          part.beat.voice.bar.staff !== staff,
+      );
     const original = {
       string: note.string,
       fret: note.isStringed ? note.fret : 0,
@@ -68,6 +74,7 @@ function readAttacks(
       start,
       end,
       pitch: note.realValue,
+      openChord,
       required: fixed || chain.some((part) => melody.has(part)),
       fixed,
       original,
@@ -192,9 +199,10 @@ function selectPositions(
 export function planVoicings(
   notes: Iterable<model.Note>,
   melody: ReadonlySet<model.Note>,
-  limits: { chordSize: number; fretSpan: number },
+  level: 1 | 2,
 ) {
-  const attacks = readAttacks(notes, melody);
+  const limits = difficultyProfiles[level];
+  const attacks = readAttacks(notes, melody, level);
   const stringStarts = new Map<string, number[]>();
   const highestFret = new Map<model.Staff, number>();
   const ringEnds = new Map<string, Set<number>>();
@@ -257,8 +265,11 @@ export function planVoicings(
     const tick = attacks[index].start;
     active = active.filter((attack) => !attack.removed && attack.end > tick);
     while (attacks[index]?.start === tick) active.push(attacks[index++]);
+    const openChord = active[0].openChord;
     if (
-      active.length <= limits.chordSize &&
+      (active.length <= limits.chordSize ||
+        (openChord &&
+          active.every((attack) => attack.openChord === openChord))) &&
       span(active.map((attack) => attack.position)) <= limits.fretSpan
     )
       continue;

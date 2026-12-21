@@ -409,6 +409,24 @@ h1 em {
   margin: 16px 26px;
   font-size: 0.87rem;
 }
+.difficulty-warning {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid #c58631;
+  border-left: 5px solid #9a5710;
+  border-radius: 8px;
+  background: #ffedc7;
+  color: #572e0c;
+}
+.difficulty-warning strong {
+  font-size: 1rem;
+}
+.tab-note {
+  margin: 14px 26px 0;
+  color: #4e5c4d;
+  font-size: 0.83rem;
+}
 .notation {
   min-height: 260px;
   color: #20271e;

@@ -126,6 +126,11 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
           Rendering score…
         </p>
       )}
+      {rendered && (
+        <p class="tab-note">
+          <strong>0</strong> in tab means play the string open.
+        </p>
+      )}
       <div
         class="notation"
         ref={surface}

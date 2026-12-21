@@ -8,16 +8,18 @@ The engine is a framework-free TypeScript package with alphaTab as a model depen
 
 The pass measures overlapping musical intervals across tablature voices and staves, including tied continuations and let-ring holds. It counts the attack only at the beginning of a tie. A grace beat before a bar is assigned to its playback window. A grace beat before the score begins counts in the first window. A position is the lowest positive fret sounding at a fretted attack. The shortest subdivision uses notated ticks adjusted for tuplets and excludes the extension from dots. Grace subdivisions use their playback duration. Barre width comes from full or half markings and chord diagrams. Unmarked fingerings have no declared barre width.
 
+`measurePassage(track, 1)` counts each approved open-chord strum as one Beginner attack. The reported chord size still counts all sounding notes. Beginner chord-size checks exempt an approved open shape sounding by itself, including tied continuations. Its strings and frets stay fixed if another voice overlaps.
+
 ## Rule order
 
-| Order | Rule                                                | Scope                                                                                                                                                                |
-| ----- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | Drop ornaments and grace notes                      | Levels 1 and 2 clear turns and mordents and remove grace notes. Silent slots preserve the original beat positions and borrowed playback time.                        |
-| 2     | Reduce chords to root, fifth and octave             | Prefer the root, fifth, and octave when trimming accompaniment. Use a chord label when present and the bass as a fallback.                                           |
-| 3     | Choose a capo to turn barre shapes into open shapes | Planned. Evaluate allowed capo positions without changing sounding pitch unless approved in SPEC.                                                                    |
-| 4     | Remove stretches beyond the level's fret span       | Try equivalent pitches on other strings and trim accompaniment if needed. Keep candidate melody pitches and flag bars that remain above the chord size or fret span. |
-| 5     | Simplify rhythm from sixteenths to eighths          | Planned. Replace or merge events on-grid while preserving each bar and voice duration.                                                                               |
-| 6     | Keep melody on top                                  | Candidate annotation is implemented. Final melody and voicing validation is planned.                                                                                 |
+| Order | Rule                                                | Scope                                                                                                                                                                  |
+| ----- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Drop ornaments and grace notes                      | Levels 1 and 2 clear turns and mordents and remove grace notes. Silent slots preserve the original beat positions and borrowed playback time.                          |
+| 2     | Reduce chords to root, fifth and octave             | Prefer the root, fifth, and octave when trimming accompaniment. Use a chord label when present and the bass as a fallback. Preserve the approved Beginner open shapes. |
+| 3     | Choose a capo to turn barre shapes into open shapes | Planned. Evaluate allowed capo positions without changing sounding pitch unless approved in SPEC.                                                                      |
+| 4     | Remove stretches beyond the level's fret span       | Try equivalent pitches on other strings and trim accompaniment if needed. Keep candidate melody pitches and flag bars that remain above the chord size or fret span.   |
+| 5     | Simplify rhythm from sixteenths to eighths          | Planned. Replace or merge events on-grid while preserving each bar and voice duration.                                                                                 |
+| 6     | Keep melody on top                                  | Candidate annotation is implemented. Final melody and voicing validation is planned.                                                                                   |
 
 `arrange` returns `melodyCandidates` as a read-only set of note references from the returned track. It selects the highest sounding pitch among fretted or open-string attacks at each written onset across voices, with score order breaking equal-pitch ties. It skips grace notes and dead notes and carries candidate annotations through ties. The annotations do not change pitch, notation, or playback.
 

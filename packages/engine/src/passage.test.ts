@@ -38,6 +38,23 @@ it("counts a leading grace attack and measures tuplet and dotted subdivisions", 
   });
 });
 
+it("counts one attack per Beginner open chord and still counts other attacks", () => {
+  const score = importer.ScoreLoader.loadAlphaTex(
+    ":16 (0.6 2.5 2.4 1.3 0.2 0.1)*3 0.1",
+  );
+  expect(measurePassage(score.tracks[0], 1)).toMatchObject({
+    attacksPerQuarter: { value: 4, bars: [1] },
+    chordSize: { value: 6, bars: [1] },
+  });
+  expect(measurePassage(score.tracks[0]).attacksPerQuarter.value).toBe(19);
+  const alternate = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\tuning e4 b3 g3 d3 a2 d2 :1 (0.6 2.5 2.4 1.3 0.2 0.1)`,
+  );
+  expect(measurePassage(alternate.tracks[0], 1).attacksPerQuarter.value).toBe(
+    6,
+  );
+});
+
 it("includes a held tie in chord size and counts only its initial attack", () => {
   expect(measure(":4 2.6 (-.6 3.5 4.4) r r")).toMatchObject({
     chordSize: { value: 3, bars: [1] },

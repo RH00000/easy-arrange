@@ -2,6 +2,19 @@ import { model } from "@coderline/alphatab";
 
 const quarterTicks = 960;
 
+// Shapes are written from the low E string to the high E string.
+const beginnerOpenShapes = new Set([
+  "x02220", // A
+  "x02210", // Am
+  "x32010", // C
+  "xx0232", // D
+  "xx0231", // Dm
+  "022100", // E
+  "022000", // Em
+  "320003", // G
+  "320033", // G with both treble strings fretted
+]);
+
 export const difficultyProfiles = {
   1: {
     fretSpan: 3,
@@ -88,6 +101,31 @@ function barreWidth(beat: model.Beat) {
   return width;
 }
 
+export function isBeginnerOpenChord(beat: model.Beat) {
+  if (
+    beat.notes.length < 4 ||
+    beat.voice.bar.staff.tuning.join(",") !== "64,59,55,50,45,40" ||
+    beat.graceType !== model.GraceType.None ||
+    barreWidth(beat) > 0
+  )
+    return false;
+
+  const shape = ["x", "x", "x", "x", "x", "x"];
+  for (const note of beat.notes) {
+    const index = note.string - 1;
+    if (
+      shape[index] !== "x" ||
+      note.fret < 0 ||
+      note.fret > 3 ||
+      note.isDead ||
+      note.isTieDestination
+    )
+      return false;
+    shape[index] = String(note.fret);
+  }
+  return beginnerOpenShapes.has(shape.join(""));
+}
+
 function attackTicks(beat: model.Beat) {
   if (beat.graceType !== model.GraceType.None) return beat.playbackDuration;
   // Strip dots to measure the subdivision while retaining any tuplet ratio.
@@ -123,6 +161,7 @@ function barMetrics() {
     fretSpan: 0,
     attacksPerQuarter: 0,
     chordSize: 0,
+    chordSizeOutsideOpenShape: 0,
     positionShifts: 0,
     barreWidth: 0,
     fullBarre: false,
@@ -130,7 +169,7 @@ function barMetrics() {
   };
 }
 
-function measureTrack(track: model.Track) {
+function measureTrack(track: model.Track, beginner = false) {
   const masterBars = track.score.masterBars;
   const bars = masterBars.map(barMetrics);
   const starts = new Map<number, model.Beat[]>();
@@ -161,6 +200,7 @@ function measureTrack(track: model.Track) {
   }
 
   const sounding = new Map<model.Note, number>();
+  const openChordOrigins = new WeakMap<model.Note, model.Beat>();
   let barIndex = 0;
   let lastPosition: number | undefined;
   let lastQuarter = -1;
@@ -186,17 +226,23 @@ function measureTrack(track: model.Track) {
     }
     let frettedAttack = false;
     for (const beat of beats) {
+      const openChord = beginner && isBeginnerOpenChord(beat);
+      if (openChord) quarterAttacks++;
       recordTechniques(beatTechniques(beat), barIndex + 1);
       const width = barreWidth(beat);
       bar.barreWidth = Math.max(bar.barreWidth, width);
       bar.fullBarre ||=
         width > 0 && width === beat.voice.bar.staff.tuning.length;
       for (const note of beat.notes) {
+        const origin = openChord
+          ? beat
+          : note.tieOrigin && openChordOrigins.get(note.tieOrigin);
+        if (origin) openChordOrigins.set(note, origin);
         recordTechniques(noteTechniques(note), barIndex + 1);
         const end = noteEnd(note);
         if (end > tick) sounding.set(note, end);
         if (note.isTieDestination) continue;
-        quarterAttacks++;
+        if (!openChord) quarterAttacks++;
         bar.shortestAttackTicks = Math.min(
           bar.shortestAttackTicks,
           attackTicks(beat),
@@ -206,6 +252,16 @@ function measureTrack(track: model.Track) {
     }
     bar.attacksPerQuarter = Math.max(bar.attacksPerQuarter, quarterAttacks);
     bar.chordSize = Math.max(bar.chordSize, sounding.size);
+    if (beginner && sounding.size > bar.chordSizeOutsideOpenShape) {
+      const notes = [...sounding.keys()];
+      const chord = openChordOrigins.get(notes[0]);
+      if (
+        !chord ||
+        notes.some((note) => openChordOrigins.get(note) !== chord)
+      ) {
+        bar.chordSizeOutsideOpenShape = sounding.size;
+      }
+    }
 
     let lowest = Infinity;
     let highest = 0;
@@ -227,20 +283,20 @@ function measureTrack(track: model.Track) {
   return { bars, techniques };
 }
 
-export function difficultChordBars(
-  track: model.Track,
-  limits: { chordSize: number; fretSpan: number },
-) {
-  return measureTrack(track).bars.flatMap((bar, index) =>
-    bar.chordSize > limits.chordSize || bar.fretSpan > limits.fretSpan
+export function difficultChordBars(track: model.Track, level: 1 | 2) {
+  const limits = difficultyProfiles[level];
+  return measureTrack(track, level === 1).bars.flatMap((bar, index) => {
+    const chordSize =
+      level === 1 ? bar.chordSizeOutsideOpenShape : bar.chordSize;
+    return chordSize > limits.chordSize || bar.fretSpan > limits.fretSpan
       ? [index + 1]
-      : [],
-  );
+      : [];
+  });
 }
 
 /** Measures a finalized track in score order. Reported bar numbers are one-based. */
-export function measurePassage(track: model.Track) {
-  const { bars, techniques } = measureTrack(track);
+export function measurePassage(track: model.Track, level: 1 | 2 | 3 = 3) {
+  const { bars, techniques } = measureTrack(track, level === 1);
   function locations(matches: (bar: (typeof bars)[number]) => boolean) {
     return bars.flatMap((bar, index) => (matches(bar) ? [index + 1] : []));
   }

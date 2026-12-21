@@ -1,5 +1,5 @@
 import { model } from "@coderline/alphatab";
-import { difficultChordBars, difficultyProfiles } from "./passage";
+import { difficultChordBars } from "./passage";
 import { planVoicings } from "./voicing";
 
 export { difficultyProfiles, measurePassage } from "./passage";
@@ -110,7 +110,7 @@ function applyVoicings(track: model.Track, level: 1 | 2) {
   const { removed, moved } = planVoicings(
     trackNotes(track),
     findMelodyCandidates(track),
-    difficultyProfiles[level],
+    level,
   );
   const edited = new Set<model.Beat>();
   for (const note of removed) {
@@ -225,6 +225,6 @@ export function arrange(
     graceNotesRemoved,
     ...voicing,
     melodyCandidates: findMelodyCandidates(arranged),
-    difficultChordBars: difficultChordBars(arranged, difficultyProfiles[level]),
+    difficultChordBars: difficultChordBars(arranged, level),
   };
 }

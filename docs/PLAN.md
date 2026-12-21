@@ -18,6 +18,7 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 
 - [x] **F3** Preserve timing while removing grace notes and annotate candidate melody notes.
 - [x] **F3** Implement chord reduction and wide-stretch handling with pitch and timing assertions.
+- [x] **F2, F3** Preserve approved Beginner open chords and show a prominent warning when a bar is above the selected level. Explain open strings in the tab.
 - [ ] **F3 · needs Richard** Listen to the grace-note, chord and stretch fixtures recorded by the implementing task.
 
 ## Week 3 · re-fingering and practice
