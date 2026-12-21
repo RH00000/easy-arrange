@@ -36,7 +36,7 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 - [x] **F2** Compare hand-position and picking-demand trials on the three repertoire mismatches, both Brouwer No. 3 encodings, and the controls. Record the grades and bars for review.
 - [x] **F2** Add a per-track advisory picking selector and compare all three styles on controlled examples, both Brouwer No. 3 encodings, and held-out repertoire.
 - [x] **F2** Benchmark level switching on the agreed four-minute score in desktop Chrome.
-- [ ] **F4** Add selectable loop bounds and test comparison and playback.
+- [x] **F4** Add selectable loop bounds and test comparison and playback.
 
 ## Week 4 · export and public release
 

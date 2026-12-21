@@ -43,6 +43,7 @@ export function App() {
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
   const [loop, setLoop] = useState(false);
+  const [loopBars, setLoopBars] = useState({ start: 0, end: 0 });
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
@@ -83,6 +84,7 @@ export function App() {
       setView("original");
       setPreferredTarget(1);
       setPickingByTrack({});
+      setLoopBars({ start: 0, end: next.score.masterBars.length - 1 });
       setLoaded({ ...next, id });
     } catch (error) {
       if (id === request.current)
@@ -371,8 +373,39 @@ export function App() {
                     checked={loop}
                     onChange={(event) => setLoop(event.currentTarget.checked)}
                   />{" "}
-                  Loop score
+                  Loop
                 </label>
+                {loop &&
+                  (["start", "end"] as const).map((bound) => (
+                    <label key={bound}>
+                      {bound === "start" ? "Start bar" : "End bar"}
+                      <select
+                        value={loopBars[bound]}
+                        onChange={(event) => {
+                          const index = Number(event.currentTarget.value);
+                          setLoopBars(
+                            bound === "start"
+                              ? {
+                                  start: index,
+                                  end: Math.max(index, loopBars.end),
+                                }
+                              : {
+                                  start: Math.min(index, loopBars.start),
+                                  end: index,
+                                },
+                          );
+                        }}
+                      >
+                        {loaded.score.masterBars.map((bar, index) => (
+                          <option key={index} value={index}>
+                            {bar.isAnacrusis
+                              ? "Pickup"
+                              : bar.barNumberText || index + 1}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
                 {view === "arrangement" && arrangement && (
                   <span class="rule-result" role="status">
                     {levelNames[arrangement.grade.level]} grade
@@ -422,7 +455,7 @@ export function App() {
                 score={visibleScore}
                 trackIndex={trackIndex}
                 speed={speed}
-                loop={loop}
+                loopBars={loop ? loopBars : null}
                 key={`${loaded?.id}:${view}:${trackIndex}:${view === "arrangement" ? level : 3}`}
               />
             ) : (

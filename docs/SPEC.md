@@ -45,9 +45,9 @@ Both arranged levels preserve the same common open shapes in standard six-string
 
 ## F4 · Compare and practice
 
-- **Flow:** Toggle between Original and Arrangement. Play/pause either version, adjust playback speed and loop a practice passage.
+- **Flow:** Toggle between Original and Arrangement. Play/pause either version, adjust playback speed and loop a practice passage. Turn on Loop and choose the first and last bars to play, inclusive. The same bar choices apply to both views, and loading a new file starts with the full score selected.
 - **Edge cases:** Only one version plays at a time. Handle an unavailable soundfont, track/difficulty changes during playback, and loop bounds at song edges.
-- **Acceptance:** Playback starts and advances for both versions. Bar numbers align across versions. Speed changes affect playback and repeated passages return to the loop start.
+- **Acceptance:** Playback starts and advances for both versions. Bar numbers align across versions. Speed changes affect playback. In either view, a selected passage plays through the end bar and returns to the start bar. Selecting the same bar twice loops that bar.
 
 ## F5 · Export
 

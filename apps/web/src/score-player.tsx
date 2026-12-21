@@ -12,7 +12,7 @@ type Props = {
   score: model.Score;
   trackIndex: number;
   speed: number;
-  loop: boolean;
+  loopBars: { start: number; end: number } | null;
 };
 
 function clockTime(milliseconds: number): string {
@@ -20,7 +20,7 @@ function clockTime(milliseconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
+export function ScorePlayer({ score, trackIndex, speed, loopBars }: Props) {
   const surface = useRef<HTMLDivElement>(null);
   const apiRef = useRef<AlphaTabApi | null>(null);
   const [ready, setReady] = useState(false);
@@ -28,6 +28,7 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
   const [rendered, setRendered] = useState(false);
   const [error, setError] = useState("");
   const [renderDelayed, setRenderDelayed] = useState(false);
+  const [loopUnavailable, setLoopUnavailable] = useState(false);
   const [time, setTime] = useState({ current: 0, end: 0 });
 
   useEffect(() => {
@@ -74,12 +75,40 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
   }, [score, trackIndex]);
 
   useEffect(() => {
+    if (ready && apiRef.current) apiRef.current.playbackSpeed = speed;
+  }, [speed, ready]);
+
+  useEffect(() => {
     const api = apiRef.current;
-    if (api) {
-      api.playbackSpeed = speed;
-      api.isLooping = loop;
+    if (!ready || !api) return;
+    api.settings.player.enablePlaybackRangeSelection = !loopBars;
+    const entireScore =
+      loopBars?.start === 0 && loopBars.end === score.masterBars.length - 1;
+    if (!loopBars || entireScore) {
+      api.playbackRange = null;
+      api.isLooping = entireScore;
+      setLoopUnavailable(false);
+      return;
     }
-  }, [score, trackIndex, speed, loop, ready]);
+
+    // Written bar ticks omit repeats. Use the order that alphaTab actually plays.
+    const playback = api.tickCache?.masterBars ?? [];
+    const startIndex = playback.findIndex(
+      (entry) => entry.masterBar.index === loopBars.start,
+    );
+    const end = playback.find(
+      (entry, index) =>
+        index >= startIndex && entry.masterBar.index === loopBars.end,
+    );
+    const start = playback[startIndex];
+    const range =
+      start && end && end.end > start.start
+        ? { startTick: start.start, endTick: end.end }
+        : null;
+    api.playbackRange = range;
+    api.isLooping = range !== null;
+    setLoopUnavailable(!range);
+  }, [loopBars, ready, score]);
 
   return (
     <>
@@ -113,6 +142,12 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
       {error && (
         <p class="score-alert" role="alert">
           {error}
+        </p>
+      )}
+      {loopUnavailable && (
+        <p class="score-alert" role="status">
+          This score’s playback order skips a loop boundary. Choose a different
+          start or end bar.
         </p>
       )}
       {renderDelayed && !error && (
