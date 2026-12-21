@@ -133,7 +133,15 @@ I loaded the same eight scores under all three styles in local Chrome through Pl
 
 For the simultaneous pair, fingerstyle advice suggests coordinated fingers, flatpicking advice calls out the stagger from a sweep, and hybrid advice suggests coordinating the pick with a free finger. The slow and fast controls had the same notes and string assignments. Their measured onset rates differed by a factor of three, but neither has a simultaneous attack across separated strings. The absence of an advisory bar in either Brouwer No. 3 file also illustrates the detector's scope. Its repeated string changes and picking demands need other evidence.
 
-The technical pilot verifies behavior and produces examples for a teacher. It supplies no independent teacher grades or player performance measurements, so it cannot establish that style-aware grading improves agreement. For the next comparison, give teachers each fixed tab and performance tempo, and ask for the band's label and the bars that set it for each playable style. Record whether pick-only execution needs a roll that changes an onset. Compare agreement and undergrading on pieces held out by composition, since GPX and GP5 versions of Brouwer No. 3 are two encodings of the same work.
+The technical pilot verifies the app's behavior. An independent review would check whether the bands and flagged bars match the work a guitarist actually has to do with a particular tab, tempo, and picking method. Published repertoire grades give a whole-piece reference for this comparison. They may use a different edition or fingering, and they give no per-bar or picking-style labels for these files.
+
+### Player check without a teacher
+
+1. At 60 BPM, play the open low and high E strings together on beat one, then rest for three beats. Try thumb and finger, a flatpick alone, and pick plus finger. Record whether both notes sounded on beat one as written or whether you rolled the notes. A sweep reaches the two strings at different times. That is a timing observation for the sweep, and the player trial can show whether the player needs it.
+2. Alternate those same two open strings for eight eighth notes at 60 BPM, then at 180 BPM. Use the same picking method at both tempos. Log whether you can keep the written rhythm and sound both strings cleanly. Repeat with another method you already play if available.
+3. If the controls are useful, try the exact repertoire tabs and tempos in the table. Compare both Brouwer No. 3 encodings as one composition, and keep No. 7 for a later check after any rule proposal. Have players record their observations before seeing the app's grades. Use the published band as context for the whole piece and log the exact edition, tempo, picking method, and troublesome bars for each trial.
+
+For each attempt, record the score or control, version, BPM, picking method, bar, and outcome (clean as written, played with a timing or fingering change, could not play cleanly, or skipped). A short recording can help check an uncertain onset. Treat results as observations about the participating player. General difficulty bands need evidence across players and held-out pieces. No player results have been collected for this check yet.
 
 ## Fidelity and workflow checks
 
@@ -150,8 +158,8 @@ Ornament and grace removal, same-pitch re-fingering and capo changes, dropping l
 
 Grace Study and Rhythm Study separately check MIDI attacks and rhythm changes. Timing Study covers pickup, tuplets, multiple voices and repeat endings. Run `pnpm test` to repeat the engine checks.
 
-## Teacher review
+## Independent review
 
-Collect independent full-piece teacher labels and tempo guidance, including strummed acoustic and electric examples. Use Brouwer Nos. 3 and 6 and Carulli's Andantino to check right-hand speed, independent voices and cross-bar movement before letting estimated hand positions determine grades.
+Independent teachers can supply full-piece bands, difficult bars, and tempo guidance. Fixed-tempo player trials can start that investigation while teacher access is unavailable. Use Brouwer Nos. 3 and 6 and Carulli's Andantino to check right-hand speed, independent voices and cross-bar movement before letting estimated hand positions determine grades. Include strummed acoustic and electric examples in broader calibration.
 
-A teacher should also listen for melody recognition, bass and phrase balance, and accents in the arranged versions. The highest attack heuristic can mistake an arpeggio note for the tune or miss a melody carried in a lower voice. The timing and pitch checks verify the chosen notes and structure. Musical identity still needs listening.
+Listeners can also check for melody recognition, bass and phrase balance, and accents in the arranged versions. The highest attack heuristic can mistake an arpeggio note for the tune or miss a melody carried in a lower voice. The timing and pitch checks verify the chosen notes and structure. Musical identity still needs listening.

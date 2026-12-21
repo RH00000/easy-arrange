@@ -65,7 +65,7 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check could undergrade both Brouwer No. 3 files when slowed. The [picking selector pilot](DIFFICULTY.md#advisory-picking-selector-pilot) uses the chosen style for practice guidance. Gather independent grade and bar labels for fixed score, technique and tempo before scoring those demands.
+- **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check could undergrade both Brouwer No. 3 files when slowed. The [picking selector pilot](DIFFICULTY.md#advisory-picking-selector-pilot) uses the chosen style for practice guidance. [Fixed-tempo player checks](DIFFICULTY.md#player-check-without-a-teacher) can document which bars and techniques cause trouble. Gather independent evidence across players and held-out pieces before scoring those demands.
 
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
