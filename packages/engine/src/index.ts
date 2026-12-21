@@ -1,6 +1,7 @@
 import { model } from "@coderline/alphatab";
 import { difficultChordBars } from "./passage";
-import { planVoicings } from "./voicing";
+import { planRefingering } from "./refingering";
+import { planVoicings, type Position } from "./voicing";
 
 export { difficultyProfiles, measurePassage } from "./passage";
 
@@ -106,17 +107,29 @@ function findMelodyCandidates(track: model.Track): ReadonlySet<model.Note> {
   return candidates;
 }
 
-function applyVoicings(track: model.Track, level: 1 | 2) {
-  const { removed, moved } = planVoicings(
-    trackNotes(track),
-    findMelodyCandidates(track),
-    level,
-  );
+function applyVoicings(
+  track: model.Track,
+  {
+    removed,
+    moved,
+    capos,
+  }: {
+    removed: model.Note[];
+    moved: Map<model.Note, Position>;
+    capos?: Map<model.Staff, number>;
+  },
+) {
   const edited = new Set<model.Beat>();
   for (const note of removed) {
     unlinkNote(note);
     note.beat.removeNote(note);
     edited.add(note.beat);
+  }
+  if (capos?.size) {
+    for (const [staff, capo] of capos) staff.capo = capo;
+    for (const beat of trackBeats(track)) {
+      if (capos.has(beat.voice.bar.staff) && beat.chord) edited.add(beat);
+    }
   }
   for (const [note, position] of moved) {
     note.string = position.string;
@@ -211,8 +224,31 @@ export function arrange(
   }
   const ornamentsRemoved = dropOrnaments(score.tracks[trackIndex]);
   validateTiming(original, score);
-  const voicing = applyVoicings(score.tracks[trackIndex], level);
-  if (voicing.chordNotesRemoved > 0 || voicing.notesRefingered > 0) {
+  let trackToArrange = score.tracks[trackIndex];
+  let plan = planRefingering([...trackNotes(trackToArrange)], level);
+  let chordNotesRemoved = 0;
+  let notesRefingered = 0;
+  if (!plan) {
+    const local = applyVoicings(
+      trackToArrange,
+      planVoicings(
+        trackNotes(trackToArrange),
+        findMelodyCandidates(trackToArrange),
+        level,
+      ),
+    );
+    ({ chordNotesRemoved, notesRefingered } = local);
+    if (chordNotesRemoved || notesRefingered) {
+      score = model.JsonConverter.jsObjectToScore(
+        model.JsonConverter.scoreToJsObject(score),
+      );
+      validateTiming(original, score);
+      trackToArrange = score.tracks[trackIndex];
+      plan = planRefingering([...trackNotes(trackToArrange)], level);
+    }
+  }
+  if (plan && (plan.moved.size || plan.capos.size)) {
+    notesRefingered += applyVoicings(trackToArrange, plan).notesRefingered;
     score = model.JsonConverter.jsObjectToScore(
       model.JsonConverter.scoreToJsObject(score),
     );
@@ -223,7 +259,8 @@ export function arrange(
     score,
     ornamentsRemoved,
     graceNotesRemoved,
-    ...voicing,
+    chordNotesRemoved,
+    notesRefingered,
     melodyCandidates: findMelodyCandidates(arranged),
     difficultChordBars: difficultChordBars(arranged, level),
   };

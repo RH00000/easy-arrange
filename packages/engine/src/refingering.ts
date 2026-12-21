@@ -1,0 +1,290 @@
+import { model } from "@coderline/alphatab";
+import {
+  barreWidth,
+  difficultyProfiles,
+  matchesBeginnerOpenShape,
+} from "./passage";
+import {
+  protectLetRingCutoffs,
+  readAttacks,
+  type Attack,
+  type Position,
+} from "./voicing";
+
+type Shape = { attack: Attack; position: Position }[];
+type State = {
+  previous?: State;
+  fresh: Shape;
+  held: Shape;
+  hand: number;
+  strings: number[];
+  shifts: number;
+  cost: number;
+  edits: number;
+};
+
+function staffOf(attack: Attack) {
+  return attack.notes[0].beat.voice.bar.staff;
+}
+
+function barreReplaced(beat: model.Beat, capo: number) {
+  const delta = capo - beat.voice.bar.staff.capo;
+  return (
+    delta > 0 &&
+    (!beat.isBarre || beat.barreFret === delta) &&
+    (beat.chord?.barreFrets.every((fret) => fret === delta) ?? true)
+  );
+}
+
+function search(
+  attacks: Attack[],
+  staffFrets: Map<model.Staff, number>,
+  capo: number | undefined,
+  level: 1 | 2,
+) {
+  const limits = difficultyProfiles[level];
+  const choices = new Map<Attack, Position[]>();
+  const ringingStaves = new Set(
+    attacks
+      .filter((attack) => attack.notes.some((note) => note.isLetRing))
+      .map(staffOf),
+  );
+  for (const attack of attacks) {
+    const staff = staffOf(attack);
+    const nextCapo = capo ?? staff.capo;
+    const { string, fret } = attack.original;
+    const bars = attack.notes
+      .map((note) => note.beat)
+      .filter((beat) => barreWidth(beat) > 0);
+    const replacesBarre =
+      bars.length > 0 && bars.every((beat) => barreReplaced(beat, nextCapo));
+    if (
+      bars.some(
+        (beat) =>
+          beat.barreShape === model.BarreShape.Full ||
+          barreWidth(beat) > limits.barreWidth,
+      ) &&
+      !replacesBarre
+    )
+      return;
+    if (
+      attack.fixed ||
+      ringingStaves.has(staff) ||
+      attack.notes.some(
+        ({ beat }) =>
+          beat.brushType !== model.BrushType.None ||
+          beat.hasRasgueado ||
+          beat.hasWhammyBar,
+      ) ||
+      (bars.length > 0 && !replacesBarre)
+    ) {
+      if (nextCapo !== staff.capo) return;
+      choices.set(attack, [attack.original]);
+      continue;
+    }
+
+    const physicalPitch =
+      staff.tuning[staff.tuning.length - string] + fret + staff.capo;
+    const positions: Position[] = [];
+    for (let nextString = 1; nextString <= staff.tuning.length; nextString++) {
+      if (replacesBarre && nextString !== string) continue;
+      const nextFret =
+        physicalPitch -
+        staff.tuning[staff.tuning.length - nextString] -
+        nextCapo;
+      if (nextFret < 0 || nextFret + nextCapo > staffFrets.get(staff)!)
+        continue;
+      const position =
+        nextFret === fret && nextString === string
+          ? attack.original
+          : {
+              string: nextString,
+              fret: nextFret,
+              key: `${staff.index}:${nextString}`,
+            };
+      positions.push(position);
+    }
+    if (!positions.length) return;
+    choices.set(attack, positions);
+  }
+
+  let states: State[] = [
+    { fresh: [], held: [], hand: 0, strings: [], shifts: 0, cost: 0, edits: 0 },
+  ];
+  const masterBars = staffOf(attacks[0]).track.score.masterBars;
+  let totalBudget = Math.max(12_000, attacks.length * 120);
+  let bar = 0;
+  let index = 0;
+  while (index < attacks.length) {
+    const tick = attacks[index].start;
+    const previousBar = bar;
+    while (masterBars[bar + 1]?.start <= tick) bar++;
+    const starts: Attack[] = [];
+    while (attacks[index]?.start === tick) starts.push(attacks[index++]);
+    const isOpenChord = (shape: Shape) => {
+      const origin = shape[0].attack.notes[0].beat;
+      return (
+        shape.length === origin.notes.length &&
+        shape.every(({ attack }) => attack.notes[0].beat === origin) &&
+        matchesBeginnerOpenShape(
+          origin.voice.bar.staff,
+          shape.map(({ position }) => position),
+        )
+      );
+    };
+    const next = new Map<string, State>();
+    // ponytail: keep pathological voicing layers bounded, revisit with the four-minute benchmark.
+    let budget = 12_000;
+    for (const previous of states) {
+      const held = previous.held.filter(({ attack }) => attack.end > tick);
+      const occupied = new Set(held.map(({ position }) => position.key));
+      const fresh: Shape = [];
+      function place(i: number, low: number, high: number) {
+        if (--budget < 0 || --totalBudget < 0) return;
+        if (i < starts.length) {
+          const attack = starts[i];
+          for (const position of choices.get(attack)!) {
+            if (occupied.has(position.key) || budget < 0 || totalBudget < 0)
+              continue;
+            const nextLow =
+              position.fret > 0 ? Math.min(low, position.fret) : low;
+            const nextHigh = Math.max(high, position.fret);
+            if (nextHigh - nextLow > limits.fretSpan) continue;
+            occupied.add(position.key);
+            fresh.push({ attack, position });
+            place(i + 1, nextLow, nextHigh);
+            fresh.pop();
+            occupied.delete(position.key);
+          }
+          return;
+        }
+
+        const sounding = [...held, ...fresh];
+        if (
+          sounding.length > limits.chordSize &&
+          !(level === 1 && isOpenChord(sounding))
+        )
+          return;
+        const previousHand = bar === previousBar ? previous.hand : 0;
+        const frettedAttack = fresh.some(({ position }) => position.fret > 0);
+        const hand = frettedAttack ? low : previousHand;
+        const movement =
+          previousHand && hand ? Math.abs(previousHand - hand) : 0;
+        const shifts =
+          (bar === previousBar ? previous.shifts : 0) + Number(movement > 0);
+        if (shifts > limits.positionShifts) return;
+        const strings = [
+          ...new Set(fresh.map(({ position }) => position.string)),
+        ].sort((a, b) => a - b);
+        const stringChanges = previous.strings.length
+          ? strings.filter((string) => !previous.strings.includes(string))
+              .length
+          : 0;
+        const effort = fresh.reduce(
+          (sum, { position }) =>
+            sum + position.fret + Number(position.fret > 0),
+          0,
+        );
+        const cost =
+          previous.cost +
+          4 * movement +
+          stringChanges +
+          effort +
+          (high ? high - low : 0);
+        const edits =
+          previous.edits +
+          fresh.filter(({ attack, position }) => position !== attack.original)
+            .length;
+        const nextTick = attacks[index]?.start ?? Infinity;
+        const sustaining = sounding.filter(
+          ({ attack }) => attack.end > nextTick,
+        );
+        const key = `${hand}:${shifts}:${strings}:${sustaining.map(({ position }) => position.key).join(",")}`;
+        const best = next.get(key);
+        if (
+          !best ||
+          cost < best.cost ||
+          (cost === best.cost && edits < best.edits)
+        ) {
+          next.set(key, {
+            previous,
+            fresh: [...fresh],
+            held: sustaining,
+            hand,
+            strings,
+            shifts,
+            cost,
+            edits,
+          });
+        }
+      }
+
+      const frets = held
+        .map(({ position }) => position.fret)
+        .filter((fret) => fret > 0);
+      place(0, Math.min(Infinity, ...frets), Math.max(0, ...frets));
+      if (budget < 0 || totalBudget < 0) return;
+    }
+    if (!next.size) return;
+    states = [...next.values()];
+  }
+
+  let best = states.reduce((a, b) =>
+    a.cost < b.cost || (a.cost === b.cost && a.edits <= b.edits) ? a : b,
+  );
+  const { cost } = best;
+  const moved = new Map<model.Note, Position>();
+  while (best.previous) {
+    for (const { attack, position } of best.fresh) {
+      if (position !== attack.original) {
+        for (const note of attack.notes) moved.set(note, position);
+      }
+    }
+    best = best.previous;
+  }
+  return { cost, moved };
+}
+
+export function planRefingering(notes: model.Note[], level: 1 | 2) {
+  const attacks = readAttacks(notes, new Set(), level);
+  if (!attacks.length) return;
+  protectLetRingCutoffs(attacks);
+  const staffFrets = new Map<model.Staff, number>();
+  for (const attack of attacks) {
+    const staff = staffOf(attack);
+    staffFrets.set(
+      staff,
+      Math.max(staffFrets.get(staff) ?? 24, attack.original.fret + staff.capo),
+    );
+  }
+  const staves = [...staffFrets.keys()];
+  const covered = new Set(attacks.flatMap((attack) => attack.notes));
+  const fixedCapos = new Set(
+    notes
+      .filter((note) => note.isStringed && !covered.has(note))
+      .map((note) => note.beat.voice.bar.staff),
+  );
+  const candidates = [
+    undefined,
+    ...[0, 1, 2, 3, 4, 5].filter(
+      (fret) =>
+        !staves.every((staff) => staff.capo === fret) &&
+        [...fixedCapos].every((staff) => staff.capo === fret),
+    ),
+  ];
+  let best:
+    (ReturnType<typeof search> & { capo: number | undefined }) | undefined;
+  for (const capo of candidates) {
+    const result = search(attacks, staffFrets, capo, level);
+    if (result && (!best || result.cost < best.cost))
+      best = { ...result, capo };
+  }
+  if (!best) return;
+  const capos = new Map<model.Staff, number>();
+  if (best.capo !== undefined) {
+    for (const staff of staves) {
+      if (staff.capo !== best.capo) capos.set(staff, best.capo);
+    }
+  }
+  return { moved: best.moved, capos, removed: [] };
+}

@@ -23,7 +23,7 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 
 ## Week 3 · re-fingering and practice
 
-- [ ] **F3** Evaluate capo positions and dynamic-programming re-fingering over valid positions.
+- [x] **F3** Evaluate capo positions and dynamic-programming re-fingering over valid positions.
 - [ ] **F3** Simplify rhythm and apply the final melody-on-top and difficulty validation.
 - [ ] **F3 · needs Richard** Listen to the capo, re-fingering, rhythm and melody fixtures recorded by the implementing task.
 - [ ] **F2, F4** Benchmark level switching on the agreed four-minute score, then add selectable loop bounds and test comparison and playback.

@@ -79,6 +79,13 @@ export function App() {
 
   const arrangement = result?.arrangement;
   const visibleScore = view === "original" ? loaded?.score : arrangement?.score;
+  const visibleCapos = [
+    ...new Set(
+      visibleScore?.tracks[trackIndex].staves
+        .filter((staff) => staff.isStringed && !staff.isPercussion)
+        .map((staff) => staff.capo),
+    ),
+  ];
   const ornaments = arrangement?.ornamentsRemoved ?? 0;
   const graceNotes = arrangement?.graceNotesRemoved ?? 0;
   const difficultBars =
@@ -225,6 +232,10 @@ export function App() {
                   <p>
                     {loaded.score.masterBars.length} bars · {loaded.score.tempo}{" "}
                     BPM
+                    {visibleCapos.length === 1 &&
+                      (visibleCapos[0] > 0
+                        ? ` · Capo at fret ${visibleCapos[0]}`
+                        : " · No capo")}
                   </p>
                 )}
               </div>

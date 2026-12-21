@@ -1,9 +1,9 @@
 import { model } from "@coderline/alphatab";
 import { difficultyProfiles, isBeginnerOpenChord, noteEnd } from "./passage";
 
-type Position = { string: number; fret: number; key: string };
+export type Position = { string: number; fret: number; key: string };
 
-type Attack = {
+export type Attack = {
   notes: model.Note[];
   start: number;
   end: number;
@@ -35,7 +35,7 @@ function fixedFingering(note: model.Note) {
   );
 }
 
-function readAttacks(
+export function readAttacks(
   notes: Iterable<model.Note>,
   melody: ReadonlySet<model.Note>,
   level: 1 | 2,
@@ -196,15 +196,7 @@ function selectPositions(
   return best;
 }
 
-export function planVoicings(
-  notes: Iterable<model.Note>,
-  melody: ReadonlySet<model.Note>,
-  level: 1 | 2,
-) {
-  const limits = difficultyProfiles[level];
-  const attacks = readAttacks(notes, melody, level);
-  const stringStarts = new Map<string, number[]>();
-  const highestFret = new Map<model.Staff, number>();
+export function protectLetRingCutoffs(attacks: Attack[]) {
   const ringEnds = new Map<string, Set<number>>();
   for (const attack of attacks) {
     if (ringEnds.get(attack.original.key)?.has(attack.start)) {
@@ -217,6 +209,20 @@ export function planVoicings(
       ends.add(attack.end);
       ringEnds.set(attack.original.key, ends);
     }
+  }
+}
+
+export function planVoicings(
+  notes: Iterable<model.Note>,
+  melody: ReadonlySet<model.Note>,
+  level: 1 | 2,
+) {
+  const limits = difficultyProfiles[level];
+  const attacks = readAttacks(notes, melody, level);
+  protectLetRingCutoffs(attacks);
+  const stringStarts = new Map<string, number[]>();
+  const highestFret = new Map<model.Staff, number>();
+  for (const attack of attacks) {
     const starts = stringStarts.get(attack.original.key) ?? [];
     starts.push(attack.start);
     stringStarts.set(attack.original.key, starts);

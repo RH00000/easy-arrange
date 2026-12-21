@@ -3,8 +3,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const name = process.argv[2] ?? "ornament-study";
-if (!["ornament-study", "grace-study", "voicing-study"].includes(name)) {
-  throw new Error("Choose ornament-study, grace-study, or voicing-study.");
+if (
+  !["ornament-study", "grace-study", "voicing-study", "capo-study"].includes(
+    name,
+  )
+) {
+  throw new Error(
+    "Choose ornament-study, grace-study, voicing-study, or capo-study.",
+  );
 }
 const fixture = new URL(`../fixtures/${name}.alphatex`, import.meta.url);
 const outDir = new URL("../../../.generated/", import.meta.url);

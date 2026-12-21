@@ -165,3 +165,83 @@ it("moves tied notes together when re-fingering a wide stretch", () => {
   );
   expect(midiAttacks(score)).toEqual(midiAttacks(original));
 });
+
+it("uses the capo in place of a barre and preserves every MIDI attack and tie", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    readFileSync(
+      new URL("../fixtures/capo-study.alphatex", import.meta.url),
+      "utf8",
+    ),
+  );
+  const { score, chordNotesRemoved } = arrange(original, 0, 1);
+  const staff = score.tracks[0].staves[0];
+  const [chord, tied] = staff.bars[0].voices[0].beats;
+  expect(staff.capo).toBe(1);
+  expect(chordNotesRemoved).toBe(0);
+  expect(chord.notes.map(({ fret }) => fret)).toEqual([0, 2, 2, 1, 0, 0]);
+  expect(tied.notes.map(({ tieOrigin }) => tieOrigin)).toEqual(chord.notes);
+  expect(chord.isBarre).toBe(false);
+  expect(measurePassage(score.tracks[0], 1).attacksPerQuarter.value).toBe(1);
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
+  validateTiming(original, score);
+  expect(original.tracks[0].staves[0].capo).toBe(0);
+  expect(original.tracks[0].staves[0].bars[0].voices[0].beats[0].isBarre).toBe(
+    true,
+  );
+  expect(arrange(original, 0, 3).score).toBe(original);
+});
+
+it.each([5, 7])(
+  "keeps the imported capo at fret %i on an equally playable part",
+  (capo) => {
+    const original = importer.ScoreLoader.loadAlphaTex(`\\capo ${capo} :1 0.2`);
+    const { score } = arrange(original, 0, 2);
+    expect(score.tracks[0].staves[0].capo).toBe(capo);
+    expect(midiAttacks(score)).toEqual(midiAttacks(original));
+  },
+);
+
+it("finds the same open pitch within the capo limit on a different string", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(":1 6.6");
+  const { score } = arrange(original, 0, 1);
+  expect(score.tracks[0].staves[0].capo).toBe(1);
+  expect(
+    score.tracks[0].staves[0].bars[0].voices[0].beats[0].notes[0].fret,
+  ).toBe(0);
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
+});
+
+it("stops the capo search at fret five in an alternate tuning", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\tuning e4 b3 g3 d3 b2 e2 :1 6.6`,
+  );
+  const { score } = arrange(original, 0, 1);
+  expect(score.tracks[0].staves[0].capo).toBe(5);
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
+});
+
+it("can remove the imported capo and prefers the lower fret between equally easy alternatives", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\capo 1 :1 4.6`,
+  );
+  const { score } = arrange(original, 0, 1);
+  expect(score.tracks[0].staves[0].capo).toBe(0);
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
+});
+
+it("chooses a common hand position across attacks without disturbing another track", () => {
+  const original = importer.ScoreLoader
+    .loadAlphaTex(String.raw`\track "Practice"
+    :4 0.6 8.2 7.3 8.2
+    \track "Backing" \capo 2 :1 0.6`);
+  const { score } = arrange(original, 0, 1);
+  const staff = score.tracks[0].staves[0];
+  expect(staff.capo).toBe(0);
+  expect(
+    staff.bars[0].voices[0].beats.map((beat) => beat.notes[0].fret),
+  ).toEqual([0, 3, 3, 3]);
+  expect(measurePassage(score.tracks[0]).positionShifts.value).toBe(0);
+  expect(score.tracks[1].staves[0].capo).toBe(2);
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
+  validateTiming(original, score);
+});

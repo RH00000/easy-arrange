@@ -83,7 +83,7 @@ function noteTechniques(note: model.Note) {
   };
 }
 
-function barreWidth(beat: model.Beat) {
+export function barreWidth(beat: model.Beat) {
   const stringCount = beat.voice.bar.staff.tuning.length;
   let width = 0;
   if (beat.barreShape === model.BarreShape.Full) width = stringCount;
@@ -101,29 +101,29 @@ function barreWidth(beat: model.Beat) {
   return width;
 }
 
-export function isBeginnerOpenChord(beat: model.Beat) {
-  if (
-    beat.notes.length < 4 ||
-    beat.voice.bar.staff.tuning.join(",") !== "64,59,55,50,45,40" ||
-    beat.graceType !== model.GraceType.None ||
-    barreWidth(beat) > 0
-  )
+export function matchesBeginnerOpenShape(
+  staff: model.Staff,
+  positions: readonly { string: number; fret: number }[],
+) {
+  if (positions.length < 4 || staff.tuning.join(",") !== "64,59,55,50,45,40")
     return false;
 
   const shape = ["x", "x", "x", "x", "x", "x"];
-  for (const note of beat.notes) {
-    const index = note.string - 1;
-    if (
-      shape[index] !== "x" ||
-      note.fret < 0 ||
-      note.fret > 3 ||
-      note.isDead ||
-      note.isTieDestination
-    )
-      return false;
-    shape[index] = String(note.fret);
+  for (const { string, fret } of positions) {
+    const index = string - 1;
+    if (shape[index] !== "x" || fret < 0 || fret > 3) return false;
+    shape[index] = String(fret);
   }
   return beginnerOpenShapes.has(shape.join(""));
+}
+
+export function isBeginnerOpenChord(beat: model.Beat) {
+  return (
+    beat.graceType === model.GraceType.None &&
+    barreWidth(beat) === 0 &&
+    beat.notes.every((note) => !note.isDead && !note.isTieDestination) &&
+    matchesBeginnerOpenShape(beat.voice.bar.staff, beat.notes)
+  );
 }
 
 function attackTicks(beat: model.Beat) {
@@ -288,7 +288,11 @@ export function difficultChordBars(track: model.Track, level: 1 | 2) {
   return measureTrack(track, level === 1).bars.flatMap((bar, index) => {
     const chordSize =
       level === 1 ? bar.chordSizeOutsideOpenShape : bar.chordSize;
-    return chordSize > limits.chordSize || bar.fretSpan > limits.fretSpan
+    return chordSize > limits.chordSize ||
+      bar.fretSpan > limits.fretSpan ||
+      bar.positionShifts > limits.positionShifts ||
+      bar.barreWidth > limits.barreWidth ||
+      (bar.fullBarre && !limits.allowFullBarres)
       ? [index + 1]
       : [];
   });
