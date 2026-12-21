@@ -27,7 +27,7 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 - [x] **F2, F3** Preserve approved open shapes in Intermediate, count each tone toward its attack limit, and apply its regular chord-size limit on overlap.
 - [ ] **F3** Simplify rhythm and apply the final melody-on-top and difficulty validation.
 - [x] **F3 · Richard verified** Listen to Original and Beginner in Capo Study to check the F chord, sustained tie and following melody after capo search and re-fingering.
-- [ ] **F3 · needs Richard** Listen to Original and Intermediate in Capo Study to confirm the restored full F voicing and sustained tie.
+- [x] **F3 · Richard verified** Listen to Original and Intermediate in Capo Study to confirm the restored full F voicing and sustained tie.
 - [ ] **F3 · needs Richard** Listen to the rhythm and melody fixtures recorded by the implementing task.
 - [ ] **F2, F4** Benchmark level switching on the agreed four-minute score, then add selectable loop bounds and test comparison and playback.
 
