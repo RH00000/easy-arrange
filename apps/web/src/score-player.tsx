@@ -166,7 +166,9 @@ export function ScorePlayer({ score, trackIndex, speed, loopBars }: Props) {
           <strong>0</strong> in tab means play the string open.
         </p>
       )}
+      {/* alphaTab owns this node, so changing alerts must not replace it. */}
       <div
+        key="notation"
         class="notation"
         ref={surface}
         aria-label="Guitar score"

@@ -89,24 +89,26 @@ async function verifyImportMatrix(page) {
       return position;
     }
 
-    for (const extension of [
-      "gp",
-      "gp3",
-      "gp4",
-      "gp5",
-      "gpx",
-      "musicxml",
-      "xml",
-      "mxl",
-    ]) {
+    // These conversions drop the ornaments, which leaves a Beginner original.
+    const beginner = ["gp3", "gp4", "gp5", "musicxml", "xml", "mxl"];
+    for (const extension of [...beginner, "gpx", "gp"]) {
       const name = `ornament-study.${extension}`;
       await input.setInputFiles(`.generated/${name}`);
       await page.getByText(name, { exact: true }).waitFor();
       await title.waitFor();
-      await page.getByText("4 bars · 96 BPM", { exact: true }).waitFor();
+      await page
+        .getByText("4 bars · 96 BPM · No capo", { exact: true })
+        .waitFor();
       const originalPosition = await verifyScore(original);
-      await arrangement.click();
-      const arrangementPosition = await verifyScore(arrangement);
+      let arrangementPosition = null;
+      if (beginner.includes(extension)) {
+        await page.getByText("All bars meet the Beginner limits.").waitFor();
+        if (await arrangement.isEnabled())
+          throw new Error(`${name} offered a target for a Beginner score`);
+      } else {
+        await arrangement.click();
+        arrangementPosition = await verifyScore(arrangement);
+      }
       imports.push({ extension, originalPosition, arrangementPosition });
     }
 
@@ -131,7 +133,7 @@ async function verifyImportMatrix(page) {
           : `.generated/${name}`,
       );
       await alert.filter({ hasText: message }).waitFor();
-      await page.getByText("ornament-study.mxl", { exact: true }).waitFor();
+      await page.getByText("ornament-study.gp", { exact: true }).waitFor();
       await title.waitFor();
       await arrangement.and(page.locator('[aria-pressed="true"]')).waitFor();
       await score.locator("svg").first().waitFor();
@@ -170,6 +172,18 @@ async function verifyImportMatrix(page) {
         `Unexpected import traffic: ${JSON.stringify({ unexpected, unexpectedSocketCount, unexpectedFrames })}`,
       );
     }
+
+    // A missing soundfont disables playback and keeps the notation.
+    await page.route("**/soundfont/**", (route) => route.abort());
+    await page.reload();
+    await input.setInputFiles(".generated/ornament-study.gp");
+    await alert.filter({ hasText: /could not be loaded/ }).waitFor();
+    await score.locator("svg").first().waitFor();
+    if (
+      await page.getByRole("button", { name: "Play", exact: true }).isEnabled()
+    )
+      throw new Error("Playback was offered without a soundfont");
+    await page.unroute("**/soundfont/**");
     if (pageErrors.length) throw new Error(pageErrors.join("\n"));
 
     return {
@@ -181,6 +195,7 @@ async function verifyImportMatrix(page) {
       ],
       outgoingWebSocketFrames: socketMessages,
       scoreDataRequests: 0,
+      missingSoundfontKeepsNotation: true,
     };
   } finally {
     page.off("response", onResponse);
