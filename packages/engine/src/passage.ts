@@ -306,7 +306,7 @@ function measureTrack(
 export function difficultyWarnings(
   track: model.Track,
   level: 1 | 2,
-  melody: ReadonlySet<model.Note>,
+  melody?: ReadonlySet<model.Note>,
 ) {
   const limits = difficultyProfiles[level];
   const { bars, techniques } = measureTrack(track, level === 1, melody);
@@ -373,6 +373,23 @@ export function difficultyWarnings(
     difficultBars: warnings.map(({ bar }) => bar),
     difficultyWarnings: warnings,
   };
+}
+
+/** The lowest profile the whole track meets, with the bars that set its grade. */
+export function gradeTrack(track: model.Track) {
+  const beginner = difficultyWarnings(track, 1).difficultyWarnings;
+  if (!beginner.length) return { level: 1, reasons: beginner } as const;
+  const intermediate = difficultyWarnings(track, 2).difficultyWarnings;
+  return intermediate.length
+    ? ({ level: 3, reasons: intermediate } as const)
+    : ({ level: 2, reasons: beginner } as const);
+}
+
+export function planArrangements(track: model.Track) {
+  const grade = gradeTrack(track);
+  const targets: readonly (1 | 2)[] =
+    grade.level === 3 ? [1, 2] : grade.level === 2 ? [1] : [];
+  return { grade, targets };
 }
 
 /** Measures a finalized track in score order. Reported bar numbers are one-based. */

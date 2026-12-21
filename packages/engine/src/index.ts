@@ -1,10 +1,15 @@
 import { model } from "@coderline/alphatab";
-import { difficultyWarnings, noteEnd } from "./passage";
+import { difficultyWarnings, gradeTrack, noteEnd } from "./passage";
 import { planRefingering } from "./refingering";
 import { simplifyRhythm } from "./rhythm";
 import { planVoicings, type Position } from "./voicing";
 
-export { difficultyProfiles, measurePassage } from "./passage";
+export {
+  difficultyProfiles,
+  gradeTrack,
+  measurePassage,
+  planArrangements,
+} from "./passage";
 
 export type Level = 1 | 2 | 3;
 
@@ -82,6 +87,23 @@ function dropGraceNotes(track: model.Track) {
   return removed;
 }
 
+function skipGraceTies(
+  note: model.Note | null,
+  direction: "tieOrigin" | "tieDestination",
+) {
+  while (note && note.beat.graceType !== model.GraceType.None)
+    note = note[direction];
+  return note;
+}
+
+function isRetainedAttack(note: model.Note) {
+  return (
+    note.beat.graceType === model.GraceType.None &&
+    (!note.isTieDestination ||
+      (note.tieOrigin && !skipGraceTies(note.tieOrigin, "tieOrigin")))
+  );
+}
+
 function findMelodyCandidates(track: model.Track): ReadonlySet<model.Note> {
   const highestAtOnset = new Map<string, model.Note>();
   for (const beat of trackBeats(track)) {
@@ -90,7 +112,7 @@ function findMelodyCandidates(track: model.Track): ReadonlySet<model.Note> {
       continue;
     const onset = `${bar.index}:${beat.displayStart}`;
     for (const note of beat.notes) {
-      if (!note.isStringed || note.isDead || note.isTieDestination) continue;
+      if (!note.isStringed || note.isDead || !isRetainedAttack(note)) continue;
       const current = highestAtOnset.get(onset);
       if (!current || note.realValue > current.realValue)
         highestAtOnset.set(onset, note);
@@ -109,12 +131,14 @@ function findMelodyCandidates(track: model.Track): ReadonlySet<model.Note> {
 }
 
 function melodyTiming(notes: ReadonlySet<model.Note>) {
-  return [...notes]
-    .map((note) => {
-      const { beat } = note;
-      return JSON.stringify([
+  const bars = new Map<number, string[]>();
+  for (const note of notes) {
+    const { beat } = note;
+    const bar = beat.voice.bar.index;
+    const events = bars.get(bar) ?? [];
+    events.push(
+      JSON.stringify([
         beat.voice.bar.staff.index,
-        beat.voice.bar.index,
         beat.voice.index,
         note.realValue,
         beat.displayStart,
@@ -122,11 +146,30 @@ function melodyTiming(notes: ReadonlySet<model.Note>) {
         beat.playbackStart,
         beat.playbackDuration,
         noteEnd(note),
-        note.tieOrigin?.beat.absolutePlaybackStart,
-        note.tieDestination?.beat.absolutePlaybackStart,
-      ]);
-    })
-    .sort();
+        skipGraceTies(note.tieOrigin, "tieOrigin")?.beat.absolutePlaybackStart,
+        skipGraceTies(note.tieDestination, "tieDestination")?.beat
+          .absolutePlaybackStart,
+        note.accentuated,
+        note.dynamics,
+      ]),
+    );
+    bars.set(bar, events);
+  }
+  return bars;
+}
+
+function attackKey(note: model.Note) {
+  const { beat } = note;
+  return JSON.stringify([
+    beat.voice.bar.staff.index,
+    beat.voice.index,
+    beat.voice.bar.index,
+    beat.displayStart,
+    beat.playbackStart,
+    note.realValue,
+    note.accentuated,
+    note.dynamics,
+  ]);
 }
 
 function applyVoicings(
@@ -190,7 +233,17 @@ function measureVoice(voice: model.Voice): [number, number] {
 
 function timing(score: model.Score) {
   return {
-    bars: score.masterBars.map((bar) => [bar.start, bar.calculateDuration()]),
+    bars: score.masterBars.map((bar) => [
+      bar.start,
+      bar.calculateDuration(),
+      bar.timeSignatureNumerator,
+      bar.timeSignatureDenominator,
+      bar.tripletFeel,
+      bar.isAnacrusis,
+      bar.isRepeatStart,
+      bar.repeatCount,
+      bar.alternateEndings,
+    ]),
     tracks: score.tracks.map((track) =>
       track.staves.map((staff) =>
         staff.bars.map((bar) => bar.voices.map(measureVoice)),
@@ -207,10 +260,17 @@ export function validateTiming(
   if (original.masterBars.length !== arrangement.masterBars.length) {
     throw new Error("The arrangement changed the bar count.");
   }
-  if (
-    JSON.stringify(timing(original)) !== JSON.stringify(timing(arrangement))
-  ) {
-    throw new Error("The arrangement changed bar or voice timing.");
+  const source = timing(original);
+  const result = timing(arrangement);
+  for (const [index, bar] of source.bars.entries()) {
+    if (JSON.stringify(bar) !== JSON.stringify(result.bars[index])) {
+      throw new Error(
+        `Bar ${index + 1}: meter, repeat structure, or timing changed.`,
+      );
+    }
+  }
+  if (JSON.stringify(source.tracks) !== JSON.stringify(result.tracks)) {
+    throw new Error("The arrangement changed voice timing.");
   }
 }
 
@@ -233,9 +293,17 @@ export function arrange(
       difficultBars: [],
       difficultyWarnings: [],
       melodyCandidates: findMelodyCandidates(track),
+      grade: gradeTrack(track),
     };
   }
 
+  const originalMelody = melodyTiming(findMelodyCandidates(track));
+  const originalAttacks = new Map<string, number>();
+  for (const note of trackNotes(track)) {
+    if (!isRetainedAttack(note)) continue;
+    const key = attackKey(note);
+    originalAttacks.set(key, (originalAttacks.get(key) ?? 0) + 1);
+  }
   let score = model.JsonConverter.jsObjectToScore(
     model.JsonConverter.scoreToJsObject(original),
   );
@@ -251,7 +319,6 @@ export function arrange(
   validateTiming(original, score);
   let trackToArrange = score.tracks[trackIndex];
   const beforeVoicing = findMelodyCandidates(trackToArrange);
-  const originalMelody = melodyTiming(beforeVoicing);
   let plan = planRefingering([...trackNotes(trackToArrange)], level);
   let chordNotesRemoved = 0;
   let notesRefingered = 0;
@@ -292,11 +359,29 @@ export function arrange(
   const arranged = score.tracks[trackIndex];
   const melodyCandidates = findMelodyCandidates(arranged);
   const finalMelody = melodyTiming(melodyCandidates);
-  if (
-    originalMelody.length !== finalMelody.length ||
-    originalMelody.some((note, index) => note !== finalMelody[index])
-  ) {
-    throw new Error("The arrangement changed the melody's pitch or timing.");
+  for (const bar of new Set([
+    ...originalMelody.keys(),
+    ...finalMelody.keys(),
+  ])) {
+    if (
+      JSON.stringify(originalMelody.get(bar)?.sort()) !==
+      JSON.stringify(finalMelody.get(bar)?.sort())
+    ) {
+      throw new Error(
+        `Bar ${bar + 1}: melody pitch, timing, tie, or accent changed.`,
+      );
+    }
+  }
+  for (const note of trackNotes(arranged)) {
+    if (!isRetainedAttack(note)) continue;
+    const key = attackKey(note);
+    const count = originalAttacks.get(key) ?? 0;
+    if (!count) {
+      throw new Error(
+        `Bar ${note.beat.voice.bar.index + 1}: an attack has a new pitch, onset, or accent.`,
+      );
+    }
+    originalAttacks.set(key, count - 1);
   }
   return {
     score,
@@ -306,6 +391,7 @@ export function arrange(
     notesRefingered,
     rhythmCellsSimplified,
     melodyCandidates,
+    grade: gradeTrack(arranged),
     ...difficultyWarnings(arranged, level, melodyCandidates),
   };
 }

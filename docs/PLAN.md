@@ -30,6 +30,7 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 - [x] **F3 · Richard verified** Listen to Original and Intermediate in Capo Study to confirm the restored full F voicing and sustained tie.
 - [x] **F3 · Richard verified** Compare Original with Beginner and Intermediate in Rhythm Study. Listen for the held melody and quick notes over the simpler bass rhythm.
 - [x] **F2, F3** Explain why each bar exceeds the selected level, including when fast melody keeps its original timing.
+- [x] **F2, F3** Grade the original before offering easier targets, regrade and verify the outputs, and document the published standards and calibration gaps.
 - [ ] **F2, F4** Benchmark level switching on the agreed four-minute score, then add selectable loop bounds and test comparison and playback.
 
 ## Week 4 · export and public release

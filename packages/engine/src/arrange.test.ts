@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { exporter, importer, midi, model, Settings } from "@coderline/alphatab";
 import { describe, expect, it } from "vitest";
-import { arrange, trackNotes, validateTiming } from "./index";
+import { arrange, planArrangements, trackNotes, validateTiming } from "./index";
 
 const settings = new Settings();
 function study(name = "ornament-study") {
@@ -19,6 +19,63 @@ function ornaments(track: model.Track) {
     (note) => note.ornament !== model.NoteOrnament.None,
   );
 }
+
+describe("grade-first arrangement workflow", () => {
+  it.each([
+    [
+      "Beginner",
+      () => importer.ScoreLoader.loadAlphaTex(":4 0.1 1.1 0.1 r"),
+      1,
+      [],
+      [],
+    ],
+    [
+      "Intermediate",
+      () => importer.ScoreLoader.loadAlphaTex("(0.6 0.5 0.4 0.1).1"),
+      2,
+      [1],
+      [1],
+    ],
+    ["Advanced", () => study("capo-study"), 3, [1, 2], [1, 1]],
+    [
+      "one advanced passage",
+      () =>
+        importer.ScoreLoader.loadAlphaTex(
+          ":1 0.1 | :1 0.1 | :32 0.1*8 :4 0.1*3 | :1 0.1",
+        ),
+      3,
+      [1, 2],
+      [3, 3],
+    ],
+  ] as const)(
+    "grades %s before arranging and regrades every available target",
+    (_name, load, originalLevel, targets, outputLevels) => {
+      const original = load();
+      const plan = planArrangements(original.tracks[0]);
+      expect(plan.grade.level).toBe(originalLevel);
+      expect(plan.targets).toEqual(targets);
+
+      const results = plan.targets.map((target) =>
+        arrange(original, 0, target),
+      );
+      expect(results.map(({ grade }) => grade.level)).toEqual(outputLevels);
+      for (const result of results) validateTiming(original, result.score);
+
+      if (_name === "one advanced passage") {
+        expect(plan.grade.reasons.map(({ bar }) => bar)).toEqual([3]);
+        for (const result of results) {
+          expect(result.difficultBars).toEqual([3]);
+          expect(result.difficultyWarnings[0].reasons.join(" ")).toMatch(
+            /fast melody/i,
+          );
+        }
+      } else {
+        for (const result of results)
+          expect(result.difficultyWarnings).toEqual([]);
+      }
+    },
+  );
+});
 
 describe("ornament rule and timing validator", () => {
   it.each([1, 2] as const)(
@@ -59,6 +116,14 @@ describe("ornament rule and timing validator", () => {
     changed.masterBars[0].timeSignatureNumerator = 3;
     changed.masterBars[1].timeSignatureNumerator = 5;
     expect(() => validateTiming(original, changed)).toThrow(/timing/);
+  });
+
+  it("rejects a different meter with the same bar duration", () => {
+    const original = study();
+    const changed = study();
+    changed.masterBars[0].timeSignatureNumerator = 8;
+    changed.masterBars[0].timeSignatureDenominator = 8;
+    expect(() => validateTiming(original, changed)).toThrow(/bar 1.*meter/i);
   });
 
   it("rejects a shorter voice with the same master bars", () => {

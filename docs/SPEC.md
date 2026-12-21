@@ -10,13 +10,13 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 
 ## F2 · Track and difficulty
 
-- **Flow:** Select a guitar track and switch between beginner (1), intermediate (2) and original (3). Use the same selected track in both views.
+- **Flow:** Grade the selected guitar track as Beginner, Intermediate or Advanced before generating an arrangement. A Beginner original has no target, an Intermediate original offers Beginner, and an Advanced original offers Beginner and Intermediate. Generate the selected target from the imported score. Use the same selected track in both views.
 - **Edge cases:** Duplicate or empty names remain distinguishable. Percussion and tracks without playable guitar notation follow F1. Switches always arrange from the imported score.
-- **Acceptance:** Level 3 uses the identical imported model with no transformations. A warm level change renders in under 2 seconds on the agreed desktop benchmark with a representative four-minute song. Use the limits below as the Level 1 and 2 test contract.
+- **Acceptance:** The Original view uses the identical imported model. Show the original's grade and the bars that exceed the next lower profile. Show the arrangement's measured grade and any failed target checks. A warm level change renders in under 2 seconds on the agreed desktop benchmark with a representative four-minute song.
 
 ### Difficulty definitions
 
-| Metric                                                                        | 1 · Beginner                                            | 2 · Intermediate                                                   | 3 · Original |
+| Metric                                                                        | 1 · Beginner                                            | 2 · Intermediate                                                   | 3 · Advanced |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------ | ------------ |
 | Simultaneous positive fret span (highest minus lowest, ignoring open strings) | ≤ 3                                                     | ≤ 4                                                                | As imported  |
 | Attacks per quarter-note beat, including grace attacks                        | ≤ 3. An approved open-chord strum counts as one attack. | ≤ 8, counting each chord tone                                      | As imported  |
@@ -28,6 +28,8 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 
 Measure attack density in half-open quarter-note windows from the start of each bar using all voices. Ties count only at the initial attack. Measure changes between consecutive fretted positions in each bar, ignoring open-only events. The player reports the simplification it applies. Full difficulty certification requires final validation.
 
+Assign Beginner if every bar passes Beginner. Otherwise assign Intermediate if every bar passes Intermediate, or Advanced if any Intermediate limit fails. Use the same profiles to regrade arrangements. A target is a ceiling. An arrangement also has to pass the requested profile's own checks. See the [difficulty audit](DIFFICULTY.md) for the sources, interpretation, and calibration results.
+
 Both arranged levels preserve the same common open shapes in standard six-string tuning. Read from low E to high E, they are A `x02220`, Am `x02210`, C `x32010`, D `xx0232`, Dm `xx0231`, E `022100`, Em `022000`, and G `320003` or `320033`. Match the attacked strings and frets in one beat with no marked barre, including shapes formed by replacing a barre with a capo. Open strings are `0` and skipped strings are `x`. Count an approved strum as one attack in Beginner and count each tone in Intermediate. Apply the regular chord-size limit when additional notes overlap the shape. Preserve the chord and flag the bar if the overlap still exceeds the level's chord size or fret span.
 
 ## F3 · Simplification engine
@@ -36,7 +38,7 @@ Both arranged levels preserve the same common open shapes in standard six-string
 - **Capo:** For Levels 1 and 2, compare the imported capo with track-wide settings from no capo through fret 5. An imported capo above fret 5 remains eligible. A new capo must improve playability while keeping every retained note at its original sounding pitch. Prefer the imported setting on ties, then the lowest fret. Show the capo for the displayed tab.
 - **Rhythm:** Merge eligible accompaniment on the eighth-note grid for Beginner and the sixteenth-note grid for Intermediate. Preserve the pitch, onset, duration and ties of each protected melody note. Flag bars that still exceed the selected level, including fast melody that needs its original rhythm or accompaniment that sounds above the preserved melody. Show the reasons for each flagged bar.
 - **Edge cases:** Preserve empty and pickup bars, tuplets, ties, repeats, voices and alignment. Keep candidate melody pitches exact and try equivalent fingerings and accompaniment reduction. If the arrangement still exceeds a limit, flag the difficult bars and keep both the practice arrangement and the original available.
-- **Acceptance:** Each rule and final output preserves bar count and duration in musical ticks, including per-bar timing and voice durations. An arrangement meets a difficulty level only when it satisfies the approved limits. Flag an arrangement with remaining violations as above the requested level. Add original/simplified pairs for each rule to PROGRESS.md under **Blockers / needs Richard** for musical resemblance by ear.
+- **Acceptance:** Each rule and final output preserves bar count and duration in musical ticks, including per-bar timing and voice durations. Preserve written meter, swing and repeat structure. Compare the protected melody with the imported track and verify retained attacks come from the same written and playback onsets, with matching pitches and accents. A fidelity failure blocks the arrangement and reports the failed check. Flag remaining difficulty or melody-coverage issues before playback as an arrangement needing review. Add original/simplified pairs for each rule to PROGRESS.md under **Blockers / needs Richard** for musical resemblance by ear.
 
 ## F4 · Compare and practice
 
@@ -61,6 +63,8 @@ Both arranged levels preserve the same common open shapes in standard six-string
 Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, accounts, and mobile-optimized editing.
 
 ## Open questions
+
+- **Difficulty calibration.** Keep the strict profiles, pilot additional advisory metrics with a teacher, or revise the thresholds after teacher-labelled calibration. The [difficulty audit](DIFFICULTY.md#teacher-review) recommends an advisory pilot and lists the decisions that need approval before any thresholds or techniques change.
 
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?

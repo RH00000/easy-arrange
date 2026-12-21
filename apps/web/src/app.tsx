@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from "preact/hooks";
-import { arrange, type Level } from "@easy-arrange/engine";
+import { arrange, planArrangements } from "@easy-arrange/engine";
 import { extensions, importScore } from "./import-score";
 import { ScorePlayer } from "./score-player";
 
 type Imported = Awaited<ReturnType<typeof importScore>> & { id: number };
 type View = "original" | "arrangement";
+const levelNames = { 1: "Beginner", 2: "Intermediate", 3: "Advanced" };
 
 function EmptyScore() {
   return (
@@ -29,7 +30,7 @@ export function App() {
   const request = useRef(0);
   const [loaded, setLoaded] = useState<Imported | null>(null);
   const [trackIndex, setTrackIndex] = useState(0);
-  const [level, setLevel] = useState<Level>(1);
+  const [preferredTarget, setPreferredTarget] = useState(1);
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
   const [loop, setLoop] = useState(false);
@@ -37,8 +38,15 @@ export function App() {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
 
+  const plan = useMemo(
+    () => loaded && planArrangements(loaded.score.tracks[trackIndex]),
+    [loaded, trackIndex],
+  );
+  const level =
+    plan?.targets.find((target) => target === preferredTarget) ??
+    plan?.targets[0];
   const result = useMemo(() => {
-    if (!loaded) return null;
+    if (!loaded || !level) return null;
     try {
       return {
         arrangement: arrange(loaded.score, trackIndex, level),
@@ -64,6 +72,7 @@ export function App() {
       if (id !== request.current) return;
       setTrackIndex(next.tracks[0].index);
       setView("original");
+      setPreferredTarget(1);
       setLoaded({ ...next, id });
     } catch (error) {
       if (id === request.current)
@@ -186,9 +195,11 @@ export function App() {
                 id="track"
                 value={trackIndex}
                 disabled={!loaded}
-                onChange={(event) =>
-                  setTrackIndex(Number(event.currentTarget.value))
-                }
+                onChange={(event) => {
+                  setTrackIndex(Number(event.currentTarget.value));
+                  setView("original");
+                  setPreferredTarget(1);
+                }}
               >
                 {loaded ? (
                   loaded.tracks.map((track) => (
@@ -200,24 +211,46 @@ export function App() {
                   <option>Choose a file first</option>
                 )}
               </select>
-              <label for="level">Difficulty</label>
-              <select
-                id="level"
-                value={level}
-                disabled={!loaded}
-                onChange={(event) => {
-                  setLevel(Number(event.currentTarget.value) as Level);
-                  setView("arrangement");
-                }}
-              >
-                <option value={1}>1 · Beginner</option>
-                <option value={2}>2 · Intermediate</option>
-                <option value={3}>3 · Original</option>
-              </select>
-              <p class="rule-note">
-                Beginner and intermediate simplify ornaments, chords, and wide
-                fret stretches.
-              </p>
+              {plan && (
+                <>
+                  <p class="rule-note">
+                    Original difficulty · {levelNames[plan.grade.level]}
+                  </p>
+                  {plan.grade.reasons.length > 0 && (
+                    <details class="rule-note">
+                      <summary>Why this grade?</summary>
+                      <ul>
+                        {plan.grade.reasons.map(({ bar, reasons }) => (
+                          <li key={bar}>
+                            Bar {bar} · {reasons.join(" · ")}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                  {level ? (
+                    <>
+                      <label for="level">Arrangement target</label>
+                      <select
+                        id="level"
+                        value={level}
+                        onChange={(event) => {
+                          setPreferredTarget(Number(event.currentTarget.value));
+                          setView("arrangement");
+                        }}
+                      >
+                        {plan.targets.map((target) => (
+                          <option key={target} value={target}>
+                            {levelNames[target]}
+                          </option>
+                        ))}
+                      </select>
+                    </>
+                  ) : (
+                    <p class="rule-note">All bars meet the Beginner limits.</p>
+                  )}
+                </>
+              )}
             </section>
           </aside>
 
@@ -247,7 +280,7 @@ export function App() {
                 </button>
                 <button
                   type="button"
-                  disabled={!loaded}
+                  disabled={!level}
                   aria-pressed={view === "arrangement"}
                   onClick={() => setView("arrangement")}
                 >
@@ -281,9 +314,10 @@ export function App() {
                 </label>
                 {view === "arrangement" && arrangement && (
                   <span class="rule-result" role="status">
-                    {level === 3
-                      ? "Original level"
-                      : `${ornaments} ornament${ornaments === 1 ? "" : "s"} and ${graceNotes} grace note${graceNotes === 1 ? "" : "s"} removed`}
+                    {levelNames[arrangement.grade.level]} grade
+                    {!difficultyWarnings.length &&
+                      " · Target and fidelity checks passed"}
+                    {` · ${ornaments} ornament${ornaments === 1 ? "" : "s"} and ${graceNotes} grace note${graceNotes === 1 ? "" : "s"} removed`}
                     {rhythmCells > 0 &&
                       ` · ${rhythmCells} accompaniment ${rhythmCells === 1 ? "rhythm" : "rhythms"} simplified`}
                   </span>
@@ -299,8 +333,11 @@ export function App() {
               arrangement &&
               difficultyWarnings.length > 0 && (
                 <div class="score-alert difficulty-warning" role="status">
-                  <strong>Difficulty warning</strong>
-                  <span>Above {level === 1 ? "Beginner" : "Intermediate"}</span>
+                  <strong>Arrangement needs review</strong>
+                  <span>
+                    Checks flagged for the{" "}
+                    {level === 1 ? "Beginner" : "Intermediate"} target
+                  </span>
                   <ul aria-label="Difficulty reasons by bar" tabIndex={0}>
                     {difficultyWarnings.map(({ bar, reasons }) => {
                       const measure = arrangement.score.masterBars[bar - 1];
