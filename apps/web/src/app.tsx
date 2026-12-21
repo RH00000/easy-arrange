@@ -88,8 +88,9 @@ export function App() {
   ];
   const ornaments = arrangement?.ornamentsRemoved ?? 0;
   const graceNotes = arrangement?.graceNotesRemoved ?? 0;
+  const rhythmCells = arrangement?.rhythmCellsSimplified ?? 0;
   const difficultBars =
-    arrangement?.difficultChordBars.map((number) => {
+    arrangement?.difficultBars.map((number) => {
       const bar = arrangement.score.masterBars[number - 1];
       return bar.isAnacrusis ? "the pickup" : `bar ${bar.barNumberText}`;
     }) ?? [];
@@ -287,6 +288,8 @@ export function App() {
                     {level === 3
                       ? "Original level"
                       : `${ornaments} ornament${ornaments === 1 ? "" : "s"} and ${graceNotes} grace note${graceNotes === 1 ? "" : "s"} removed`}
+                    {rhythmCells > 0 &&
+                      ` · ${rhythmCells} accompaniment ${rhythmCells === 1 ? "rhythm" : "rhythms"} simplified`}
                   </span>
                 )}
               </div>

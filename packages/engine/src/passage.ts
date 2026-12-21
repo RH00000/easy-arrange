@@ -38,7 +38,7 @@ export const difficultyProfiles = {
   },
 } as const;
 
-function beatTechniques(beat: model.Beat) {
+export function beatTechniques(beat: model.Beat) {
   return {
     grace: beat.graceType !== model.GraceType.None,
     vibrato: beat.vibrato !== model.VibratoType.None,
@@ -57,7 +57,7 @@ function beatTechniques(beat: model.Beat) {
   };
 }
 
-function noteTechniques(note: model.Note) {
+export function noteTechniques(note: model.Note) {
   return {
     "hammer-on":
       note.hammerPullDestination !== null &&
@@ -166,10 +166,15 @@ function barMetrics() {
     barreWidth: 0,
     fullBarre: false,
     shortestAttackTicks: Infinity,
+    melodyCovered: false,
   };
 }
 
-function measureTrack(track: model.Track, beginner = false) {
+function measureTrack(
+  track: model.Track,
+  beginner = false,
+  melody?: ReadonlySet<model.Note>,
+) {
   const masterBars = track.score.masterBars;
   const bars = masterBars.map(barMetrics);
   const starts = new Map<number, model.Beat[]>();
@@ -266,11 +271,20 @@ function measureTrack(track: model.Track, beginner = false) {
 
     let lowest = Infinity;
     let highest = 0;
+    let melodyPitch = -Infinity;
+    let accompanimentPitch = -Infinity;
     for (const note of sounding.keys()) {
+      if (melody && note.isStringed && !note.isDead) {
+        if (melody.has(note))
+          melodyPitch = Math.max(melodyPitch, note.realValue);
+        else accompanimentPitch = Math.max(accompanimentPitch, note.realValue);
+      }
       if (!note.isStringed || note.fret <= 0) continue;
       lowest = Math.min(lowest, note.fret);
       highest = Math.max(highest, note.fret);
     }
+    bar.melodyCovered ||=
+      melodyPitch > -Infinity && accompanimentPitch > melodyPitch;
     if (lowest < Infinity) {
       bar.fretSpan = Math.max(bar.fretSpan, highest - lowest);
       if (frettedAttack) {
@@ -284,17 +298,44 @@ function measureTrack(track: model.Track, beginner = false) {
   return { bars, techniques };
 }
 
-export function difficultChordBars(track: model.Track, level: 1 | 2) {
+export function difficultyWarnings(
+  track: model.Track,
+  level: 1 | 2,
+  melody: ReadonlySet<model.Note>,
+) {
   const limits = difficultyProfiles[level];
-  return measureTrack(track).bars.flatMap((bar, index) => {
-    return bar.chordSizeOutsideOpenShape > limits.chordSize ||
+  const { bars, techniques } = measureTrack(track, level === 1, melody);
+  const allowedTechniques = new Set<string>(limits.techniques);
+  const difficultBars = new Set<number>();
+  for (const [technique, locations] of techniques) {
+    if (!allowedTechniques.has(technique)) {
+      for (const location of locations) difficultBars.add(location);
+    }
+  }
+  const difficultChordBars: number[] = [];
+  bars.forEach((bar, index) => {
+    if (
+      bar.chordSizeOutsideOpenShape > limits.chordSize ||
       bar.fretSpan > limits.fretSpan ||
       bar.positionShifts > limits.positionShifts ||
       bar.barreWidth > limits.barreWidth ||
       (bar.fullBarre && !limits.allowFullBarres)
-      ? [index + 1]
-      : [];
+    ) {
+      difficultChordBars.push(index + 1);
+      difficultBars.add(index + 1);
+    }
+    if (
+      bar.attacksPerQuarter > limits.attacksPerQuarter ||
+      bar.shortestAttackTicks < limits.shortestAttackTicks ||
+      bar.melodyCovered
+    ) {
+      difficultBars.add(index + 1);
+    }
   });
+  return {
+    difficultChordBars,
+    difficultBars: [...difficultBars].sort((a, b) => a - b),
+  };
 }
 
 /** Measures a finalized track in score order. Reported bar numbers are one-based. */

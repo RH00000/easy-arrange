@@ -283,3 +283,84 @@ describe("Timing Study", () => {
     },
   );
 });
+
+describe("Rhythm Study", () => {
+  function melodyMidi(score: model.Score) {
+    const file = new midi.MidiFile();
+    const handler = new midi.AlphaSynthMidiFileHandler(file, true);
+    new midi.MidiFileGenerator(score, settings, handler).generate();
+    return file.events
+      .filter(
+        (event) =>
+          (event instanceof midi.NoteOnEvent ||
+            event instanceof midi.NoteOffEvent) &&
+          event.noteKey >= 64,
+      )
+      .map((event) => {
+        const note = event as midi.NoteOnEvent | midi.NoteOffEvent;
+        return [note.type, note.tick, note.noteKey];
+      });
+  }
+
+  it.each([
+    { level: 1, cells: 4, bassTicks: 480, warnings: [1, 2, 3] },
+    { level: 2, cells: 1, bassTicks: 240, warnings: [] },
+  ] as const)(
+    "simplifies accompaniment at level $level and preserves melody attacks and releases",
+    ({ level, cells, bassTicks, warnings }) => {
+      const original = study("rhythm-study");
+      const result = arrange(original, 0, level);
+      const bars = result.score.tracks[0].staves[0].bars;
+      expect(result.rhythmCellsSimplified).toBe(cells);
+      expect(result.difficultBars).toEqual(warnings);
+      expect(bars[2].voices[1].beats[0].playbackDuration).toBe(bassTicks);
+      expect(bars[2].voices[1].beats[0].displayDuration).toBe(bassTicks);
+      expect(bars[2].voices[0].beats[1].notes[0].tieOrigin).toBe(
+        bars[2].voices[0].beats[0].notes[0],
+      );
+      expect(melodyMidi(result.score)).toEqual(melodyMidi(original));
+      expect(melodyMidi(original)).toContainEqual([
+        midi.MidiEventType.NoteOn,
+        0,
+        64,
+      ]);
+      validateTiming(original, result.score);
+      expect(
+        original.tracks[0].staves[0].bars[2].voices[1].beats[0]
+          .playbackDuration,
+      ).toBe(120);
+    },
+  );
+
+  it("merges repeated accompaniment under fast melody without moving that melody", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
+      :16 0.1 2.1 :4 0.1 :8 r | :2 r
+      \voice :16 0.6 0.6 :4 r :8 r | :2 r`);
+    const result = arrange(original, 0, 1);
+    expect(result.rhythmCellsSimplified).toBe(1);
+    expect(result.difficultBars).toEqual([1]);
+    const [bass, rest] =
+      result.score.tracks[0].staves[0].bars[0].voices[1].beats;
+    expect([
+      bass.playbackStart,
+      bass.playbackDuration,
+      rest.playbackStart,
+    ]).toEqual([0, 480, 480]);
+    expect(melodyMidi(result.score)).toEqual(melodyMidi(original));
+    validateTiming(original, result.score);
+  });
+
+  it("flags accompaniment held above a later melody attack", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
+      :4 0.1 0.3 | :2 r
+      \voice :2 3.2 | r`);
+    const result = arrange(original, 0, 2);
+    expect(result.difficultChordBars).toEqual([]);
+    expect(result.difficultBars).toEqual([1]);
+    expect(result.melodyCandidates.size).toBe(2);
+    expect([...result.melodyCandidates].map((note) => note.realValue)).toEqual([
+      64, 55,
+    ]);
+    validateTiming(original, result.score);
+  });
+});

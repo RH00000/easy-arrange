@@ -17,8 +17,8 @@ The pass measures overlapping musical intervals across tablature voices and stav
 | 1     | Drop ornaments and grace notes                      | Levels 1 and 2 clear turns and mordents and remove grace notes. Silent slots preserve the original beat positions and borrowed playback time.                          |
 | 2     | Search capo and fingerings                          | Try a full-pitch arrangement first so a capo can preserve an entire chord by replacing a barre. |
 | 3     | Reduce chords and wide stretches                    | If the search finds no feasible path, try equivalent pitches locally and prefer root, fifth and octave when trimming accompaniment. Preserve melody candidates and approved open shapes. Retry the search after a local edit. |
-| 4     | Simplify rhythm from sixteenths to eighths          | Planned. Replace or merge events on-grid while preserving each bar and voice duration. |
-| 5     | Keep melody on top                                  | Candidate annotation is implemented. Final melody and voicing validation is planned. |
+| 4     | Simplify accompaniment rhythm                      | Merge eligible short accompaniment and rests within an eighth-note cell for Beginner or a sixteenth-note cell for Intermediate. Keep melody onsets, durations, pitches and ties. |
+| 5     | Validate melody and difficulty                     | Compare the protected melody before and after voicing and rhythm changes. Flag bars that exceed the selected level or have accompaniment sounding above the melody. |
 
 `arrange` returns `melodyCandidates` as a read-only set of note references from the returned track. It selects the highest sounding pitch among fretted or open-string attacks at each written onset across voices, with score order breaking equal-pitch ties. It skips grace notes and dead notes and carries candidate annotations through ties. The annotations do not change pitch, notation, or playback.
 
@@ -26,10 +26,16 @@ Chord size and fret span are solved together at attacks across voices. Keep a si
 
 ## Re-fingering
 
-The global pass uses dynamic programming over successive attacks across voices. Each state keeps the hand position, shifts used in the bar, recent strings, and assignments for notes still sounding at the next attack. Each pitch determines its fret for a given string and capo. The search enforces unique strings per staff, stable held and tied notes, and the level's chord size, fret span, barre and position-shift limits. Fret effort, stretches, hand movement and string changes contribute to path cost. Ties prefer the imported capo and then the lower fret. The engine keeps technique-sensitive fingerings fixed and bounds the search for dense scores. If no full path is found it uses the local pass and flags remaining voicing violations. Rhythm and technique certification are part of final validation.
+The global pass uses dynamic programming over successive attacks across voices. Each state keeps the hand position, shifts used in the bar, recent strings, and assignments for notes still sounding at the next attack. Each pitch determines its fret for a given string and capo. The search enforces unique strings per staff, stable held and tied notes, and the level's chord size, fret span, barre and position-shift limits. Fret effort, stretches, hand movement and string changes contribute to path cost. Ties prefer the imported capo and then the lower fret. The engine keeps technique-sensitive fingerings fixed and bounds the search for dense scores. If no full path is found it uses the local pass.
+
+## Rhythm and final validation
+
+The rhythm pass merges straight, contiguous short beats that fill a complete grid cell in a voice. It can sustain an on-grid accompaniment attack through repeated tones or a rest, or leave a cell silent when it starts with a rest and only contains eligible accompaniment. It protects melody candidates, ties, tuplets, swing and technique-sensitive material. Extending accompaniment through a rest requires that no intervening attack in another voice on the same staff needs that space.
+
+The engine compares melody pitch, bar and voice position, display and playback ticks, release and tie links against the melody after grace removal. Final warnings combine voicing limits, attacks per quarter, shortest attacked subdivision, disallowed techniques and cases where sounding accompaniment covers the melody. A fast melody can remain audible at its original timing in a flagged bar.
 
 ## Timing and listening
 
 The validator compares master-bar count, start and duration and each track/staff/bar/voice's summed display and playback ticks. Per-bar and voice checks catch changes that cancel at score level. Timing Study covers the pickup, triplets, two voices, a tie, and alternate repeat endings. Grace Study checks exact beat timing and MIDI attacks when removing leading, cross-bar, and on-beat grace notes.
 
-Run `pnpm test` for engine checks. Run `pnpm fixture:gp` for Ornament Study, `pnpm fixture:gp grace-study` for Grace Study, `pnpm fixture:gp voicing-study` for Voicing Study, or `pnpm fixture:gp capo-study` for Capo Study. Log a Richard listening check for every rule output and name the source fixture or song under **Blockers / needs Richard** in PROGRESS.md.
+Rhythm Study checks melody MIDI attacks and releases, a tie and per-voice timing with simplified bass. Run `pnpm test` for engine checks and `pnpm fixture:gp rhythm-study` to derive its GP7 file. Run `pnpm fixture:gp` for Ornament Study or pass `grace-study`, `voicing-study` or `capo-study` for the other listening fixtures. Log a Richard listening check for every rule output and name the source fixture or song under **Blockers / needs Richard** in PROGRESS.md.

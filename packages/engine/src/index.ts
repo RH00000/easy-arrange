@@ -1,6 +1,7 @@
 import { model } from "@coderline/alphatab";
-import { difficultChordBars } from "./passage";
+import { difficultyWarnings, noteEnd } from "./passage";
 import { planRefingering } from "./refingering";
+import { simplifyRhythm } from "./rhythm";
 import { planVoicings, type Position } from "./voicing";
 
 export { difficultyProfiles, measurePassage } from "./passage";
@@ -107,6 +108,27 @@ function findMelodyCandidates(track: model.Track): ReadonlySet<model.Note> {
   return candidates;
 }
 
+function melodyTiming(notes: ReadonlySet<model.Note>) {
+  return [...notes]
+    .map((note) => {
+      const { beat } = note;
+      return JSON.stringify([
+        beat.voice.bar.staff.index,
+        beat.voice.bar.index,
+        beat.voice.index,
+        note.realValue,
+        beat.displayStart,
+        beat.displayDuration,
+        beat.playbackStart,
+        beat.playbackDuration,
+        noteEnd(note),
+        note.tieOrigin?.beat.absolutePlaybackStart,
+        note.tieDestination?.beat.absolutePlaybackStart,
+      ]);
+    })
+    .sort();
+}
+
 function applyVoicings(
   track: model.Track,
   {
@@ -206,7 +228,9 @@ export function arrange(
       graceNotesRemoved: 0,
       chordNotesRemoved: 0,
       notesRefingered: 0,
+      rhythmCellsSimplified: 0,
       difficultChordBars: [],
+      difficultBars: [],
       melodyCandidates: findMelodyCandidates(track),
     };
   }
@@ -225,17 +249,15 @@ export function arrange(
   const ornamentsRemoved = dropOrnaments(score.tracks[trackIndex]);
   validateTiming(original, score);
   let trackToArrange = score.tracks[trackIndex];
+  const beforeVoicing = findMelodyCandidates(trackToArrange);
+  const originalMelody = melodyTiming(beforeVoicing);
   let plan = planRefingering([...trackNotes(trackToArrange)], level);
   let chordNotesRemoved = 0;
   let notesRefingered = 0;
   if (!plan) {
     const local = applyVoicings(
       trackToArrange,
-      planVoicings(
-        trackNotes(trackToArrange),
-        findMelodyCandidates(trackToArrange),
-        level,
-      ),
+      planVoicings(trackNotes(trackToArrange), beforeVoicing, level),
     );
     ({ chordNotesRemoved, notesRefingered } = local);
     if (chordNotesRemoved || notesRefingered) {
@@ -254,14 +276,35 @@ export function arrange(
     );
     validateTiming(original, score);
   }
+  trackToArrange = score.tracks[trackIndex];
+  const rhythmCellsSimplified = simplifyRhythm(
+    trackToArrange,
+    level,
+    findMelodyCandidates(trackToArrange),
+  );
+  if (rhythmCellsSimplified) {
+    score = model.JsonConverter.jsObjectToScore(
+      model.JsonConverter.scoreToJsObject(score),
+    );
+    validateTiming(original, score);
+  }
   const arranged = score.tracks[trackIndex];
+  const melodyCandidates = findMelodyCandidates(arranged);
+  const finalMelody = melodyTiming(melodyCandidates);
+  if (
+    originalMelody.length !== finalMelody.length ||
+    originalMelody.some((note, index) => note !== finalMelody[index])
+  ) {
+    throw new Error("The arrangement changed the melody's pitch or timing.");
+  }
   return {
     score,
     ornamentsRemoved,
     graceNotesRemoved,
     chordNotesRemoved,
     notesRefingered,
-    melodyCandidates: findMelodyCandidates(arranged),
-    difficultChordBars: difficultChordBars(arranged, level),
+    rhythmCellsSimplified,
+    melodyCandidates,
+    ...difficultyWarnings(arranged, level, melodyCandidates),
   };
 }
