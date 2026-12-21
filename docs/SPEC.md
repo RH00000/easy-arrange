@@ -11,8 +11,9 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 ## F2 · Track and difficulty
 
 - **Flow:** Grade the selected guitar track as Beginner, Intermediate or Advanced before generating an arrangement. A Beginner original has no target, an Intermediate original offers Beginner, and an Advanced original offers Beginner and Intermediate. Generate the selected target from the imported score. Use the same selected track in both views.
+- **Picking style:** Offer Unspecified, Fingerstyle, Flatpicking and Hybrid picking as practice guidance for the selected track. Default to Unspecified on each new import. Retain choices per track while that file is open. Show style-specific advice and identify bars with unbrushed attacks at the same playback onset on separated strings of one tablature staff.
 - **Edge cases:** Duplicate or empty names remain distinguishable. Percussion and tracks without playable guitar notation follow F1. Switches always arrange from the imported score.
-- **Acceptance:** The Original view uses the identical imported model. Show the original's grade and the bars that exceed the next lower profile. Show the arrangement's measured grade and any failed target checks. A warm level change renders in under 2 seconds on the agreed desktop benchmark with a representative four-minute song.
+- **Acceptance:** The Original view uses the identical imported model. Show the original's grade and the bars that exceed the next lower profile. Show the arrangement's measured grade and any failed target checks. Switching picking style updates the practice guidance and preserves grades, grade reasons, targets and the displayed score. A warm level change renders in under 2 seconds on the agreed desktop benchmark with a representative four-minute song.
 
 ### Difficulty definitions
 
@@ -64,7 +65,7 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check matched the target pieces at selected tempos. It undergraded both Brouwer No. 3 files when slowed, and the string-skip check flagged parts of Carulli's Andantino. Gather teacher labels for tempo, picking and hand-position demands before revising those checks or considering a picking-style input.
+- **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check could undergrade both Brouwer No. 3 files when slowed. The [picking selector pilot](DIFFICULTY.md#advisory-picking-selector-pilot) uses the chosen style for practice guidance. Gather independent grade and bar labels for fixed score, technique and tempo before scoring those demands.
 
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?

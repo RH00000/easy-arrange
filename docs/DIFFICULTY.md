@@ -96,7 +96,7 @@ The speed trial matched both Brouwer No. 3 files at their encoded tempo. Their p
 
 ### Picking technique and a tempo-independent check
 
-Classical guitar commonly uses the thumb and fingers. Brouwer No. 3 specifically works a thumb, index and middle finger pattern. Hybrid picking uses a pick alongside free fingers and is a different way of producing attacks. The app grades the notes and certain marked effects, such as brush and rasgueado. It has no picking-style input or profile in the grading path. The rhythm simplifier checks explicit pick strokes before merging beats, and re-fingering clears stale finger annotations on notes it moves. [Yamaha on classical right-hand technique](https://hub.yamaha.com/music-educators/instruments/guitars-education/the-basics-of-teaching-classical-guitar/) · [Berklee on hybrid picking](https://assets.online.berklee.edu/handbooks/berklee-online-guitar-handbook.pdf#page=52) · [Marmara thesis on Brouwer No. 3](https://katalog.marmara.edu.tr/veriler/yordambt/cokluortam/3A/T0052399.pdf#page=47)
+Classical guitar commonly uses the thumb and fingers. Brouwer No. 3 specifically works a thumb, index and middle finger pattern. Hybrid picking uses a pick alongside free fingers and is a different way of producing attacks. The app grades the notes and certain marked effects, such as brush and rasgueado. The picking selector provides practice guidance outside the grading path. The rhythm simplifier checks explicit pick strokes before merging beats, and re-fingering clears stale finger annotations on notes it moves. [Yamaha on classical right-hand technique](https://hub.yamaha.com/music-educators/instruments/guitars-education/the-basics-of-teaching-classical-guitar/) · [Berklee on hybrid picking](https://assets.online.berklee.edu/handbooks/berklee-online-guitar-handbook.pdf#page=52) · [Marmara thesis on Brouwer No. 3](https://katalog.marmara.edu.tr/veriler/yordambt/cokluortam/3A/T0052399.pdf#page=47)
 
 The GPX files had right-hand finger labels on 6 of 184 attacks in Brouwer No. 3 and 12 of 210 in No. 6. No. 3 in GP5 had zero labels on 130 attacks. None of these imports marked pick strokes. A control that adds finger labels and then adds pick strokes to identical notes confirms the production grade stays the same. Sparse or missing marks give weak evidence of how a player actually attacks the strings.
 
@@ -113,6 +113,27 @@ The counts use successive attacked string sets within each written bar. A skip m
 I also tried flagging any bar with at least eight onsets and skips on at least half its successive transitions. At 60 BPM this kept Brouwer No. 3 Intermediate in both encodings (GPX bars 1–13, GP5 bars 1–12), but it also raised the Andantino to Intermediate (bars 7, 13–14) and still let Brouwer No. 6 grade Beginner. The share of crossings alone is also a poor match for these bands, since the Andantino changes strings on a greater share of transitions than No. 3. Keep these measurements advisory until players annotate the actual right-hand pattern, voicing and performance tempo.
 
 Carulli's Waltz remained Beginner with no flags at 100 BPM. All five original controls retained the same grades and flags in both models and the skip check at 60 BPM. The four-fretted-note and large-shift controls were Intermediate at bar 1. The lightly fretted four-note control was Beginner without flags. The full barre and fast melody were Advanced at bar 1. Both Villa-Lobos controls remained Advanced. The model reduced their flagged bars from 35 to 31 for No. 8 and from 34 to 10 for No. 5.
+
+## Advisory picking selector pilot
+
+The browser offers Fingerstyle, Flatpicking, Hybrid picking and Unspecified. The choice is local to the selected track in the open file. It changes the practice tip and leaves scoring, arrangement generation and playback with the existing engine. The advisory lists bars in the displayed version that contain attacks on separated strings of one tablature staff at the same playback tick. It skips tie continuations, grace notes, dead notes and marked brushes or rasgueado. The list is a score observation that can be interpreted differently for each style.
+
+I loaded the same eight scores under all three styles in local Chrome through Playwright MCP. Each of the 24 selections showed its corresponding tip and retained the original grade, grade-setting bars and targets. Additional checks verified the same rendered arrangement while switching styles, Unspecified on replacement, and per-track choices in a two-track file. Vitest verified attacks spanning two voices and the exclusions for ties and brushed notes.
+
+| Complete tab or control | Quarter-note BPM used | Peak onsets/sec | Grade in all three styles | Grade-setting bars | Separated-string advice bars |
+| --- | ---: | ---: | --- | --- | --- |
+| Single-string quarter notes | 60 | 1.00 | Beginner | None | None |
+| Simultaneous bass and treble | 60 | 1.00 | Beginner | None | 1 |
+| Two-string alternation, slow | 60 | 2.00 | Beginner | None | None |
+| Same two-string alternation, fast | 180 | 6.00 | Beginner | None | None |
+| Carulli, Andantino | 60 (trial) | 4.00 | Advanced | 9, 11, 15 | 1–4, 8, 15 |
+| Brouwer No. 3 (GPX) | 200 (file) | 6.67 | Intermediate | 1–4, 7–12 | None |
+| Brouwer No. 3 (GP5) | 200 (file) | 6.67 | Advanced | 1, 3, 7, 9, 11 | None |
+| Brouwer No. 7 (GPX, held out) | 220 (file) | 7.33 | Intermediate | 1–5, 8–9, 12–18, 21–25 | 6, 10, 19–20, 26 |
+
+For the simultaneous pair, fingerstyle advice suggests coordinated fingers, flatpicking advice calls out the stagger from a sweep, and hybrid advice suggests coordinating the pick with a free finger. The slow and fast controls had the same notes and string assignments. Their measured onset rates differed by a factor of three, but neither has a simultaneous attack across separated strings. The absence of an advisory bar in either Brouwer No. 3 file also illustrates the detector's scope. Its repeated string changes and picking demands need other evidence.
+
+The technical pilot verifies behavior and produces examples for a teacher. It supplies no independent teacher grades or player performance measurements, so it cannot establish that style-aware grading improves agreement. For the next comparison, give teachers each fixed tab and performance tempo, and ask for the band's label and the bars that set it for each playable style. Record whether pick-only execution needs a roll that changes an onset. Compare agreement and undergrading on pieces held out by composition, since GPX and GP5 versions of Brouwer No. 3 are two encodings of the same work.
 
 ## Fidelity and workflow checks
 

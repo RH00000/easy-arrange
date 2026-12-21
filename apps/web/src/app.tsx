@@ -1,6 +1,12 @@
 import { useMemo, useRef, useState } from "preact/hooks";
 import { arrange, planArrangements } from "@easy-arrange/engine";
 import { extensions, importScore } from "./import-score";
+import {
+  pickingAdvice,
+  pickingStyles,
+  separatedAttackBars,
+  type PickingStyle,
+} from "./picking-advice";
 import { ScorePlayer } from "./score-player";
 
 type Imported = Awaited<ReturnType<typeof importScore>> & { id: number };
@@ -31,6 +37,9 @@ export function App() {
   const [loaded, setLoaded] = useState<Imported | null>(null);
   const [trackIndex, setTrackIndex] = useState(0);
   const [preferredTarget, setPreferredTarget] = useState(1);
+  const [pickingByTrack, setPickingByTrack] = useState<
+    Partial<Record<number, PickingStyle>>
+  >({});
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
   const [loop, setLoop] = useState(false);
@@ -73,6 +82,7 @@ export function App() {
       setTrackIndex(next.tracks[0].index);
       setView("original");
       setPreferredTarget(1);
+      setPickingByTrack({});
       setLoaded({ ...next, id });
     } catch (error) {
       if (id === request.current)
@@ -88,6 +98,16 @@ export function App() {
 
   const arrangement = result?.arrangement;
   const visibleScore = view === "original" ? loaded?.score : arrangement?.score;
+  const pickingStyle = pickingByTrack[trackIndex] ?? "unspecified";
+  const pickingTrack = visibleScore?.tracks[trackIndex];
+  const showPickingAdvice = pickingStyle !== "unspecified";
+  const separatedBars = useMemo(
+    () =>
+      showPickingAdvice && pickingTrack
+        ? separatedAttackBars(pickingTrack)
+        : [],
+    [showPickingAdvice, pickingTrack],
+  );
   const visibleCapos = [
     ...new Set(
       visibleScore?.tracks[trackIndex].staves
@@ -248,6 +268,47 @@ export function App() {
                     </>
                   ) : (
                     <p class="rule-note">All bars meet the Beginner limits.</p>
+                  )}
+                  <label for="picking-style">Picking style</label>
+                  <select
+                    id="picking-style"
+                    value={pickingStyle}
+                    aria-describedby="picking-advice"
+                    onChange={(event) =>
+                      setPickingByTrack({
+                        ...pickingByTrack,
+                        [trackIndex]: event.currentTarget.value as PickingStyle,
+                      })
+                    }
+                  >
+                    {Object.entries(pickingStyles).map(([value, name]) => (
+                      <option key={value} value={value}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <p class="rule-note" id="picking-advice" aria-live="polite">
+                    {pickingAdvice[pickingStyle]} Style is advisory. Grades use
+                    the score.
+                  </p>
+                  {visibleScore && separatedBars.length > 0 && (
+                    <details class="rule-note">
+                      <summary>
+                        Simultaneous notes on separated strings ·{" "}
+                        {separatedBars.length}{" "}
+                        {separatedBars.length === 1 ? "bar" : "bars"}
+                      </summary>
+                      <p>
+                        {separatedBars
+                          .map((index) => {
+                            const bar = visibleScore.masterBars[index];
+                            return bar.isAnacrusis
+                              ? "Pickup"
+                              : bar.barNumberText || index + 1;
+                          })
+                          .join(", ")}
+                      </p>
+                    </details>
                   )}
                 </>
               )}
