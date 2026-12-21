@@ -22,4 +22,4 @@ pnpm build
 
 Use `pnpm format` to format the project and `pnpm preview` to preview the build. The GitHub Pages workflow uses `apps/web/dist`. Enable GitHub Actions as the Pages source on a repository with Pages support.
 
-See [PROGRESS.md](PROGRESS.md) for the handoff, [SPEC.md](docs/SPEC.md) for acceptance criteria, and [PLAN.md](docs/PLAN.md) for milestones.
+See [SPEC.md](docs/SPEC.md) for acceptance criteria and [PLAN.md](docs/PLAN.md) for milestones.
