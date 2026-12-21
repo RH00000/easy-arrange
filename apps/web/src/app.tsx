@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "preact/hooks";
 import type { model } from "@coderline/alphatab";
 import { arrange, planArrangements } from "@easy-arrange/engine";
-import { exportScore } from "./export-score";
+import { exportScore, tuxGuitarPickupMeter } from "./export-score";
 import { extensions, importScore } from "./import-score";
 import {
   pickingAdvice,
@@ -104,8 +104,11 @@ export function App() {
 
   const arrangement = result?.arrangement;
   const arrangementScore = arrangement?.score;
+  const hasPickup = arrangementScore?.masterBars[0]?.isAnacrusis;
+  const pickupMeter =
+    hasPickup && tuxGuitarPickupMeter(arrangementScore, trackIndex);
 
-  function downloadArrangement() {
+  function downloadArrangement(format: "gp7" | "tuxguitar" = "gp7") {
     if (!arrangementScore || !loaded || !level || busy) return;
     setFailedExport(null);
     try {
@@ -114,6 +117,7 @@ export function App() {
         trackIndex,
         loaded.fileName,
         levelNames[level],
+        format,
       );
       const link = document.createElement("a");
       const url = URL.createObjectURL(file);
@@ -456,14 +460,26 @@ export function App() {
                   class="play-button"
                   type="button"
                   disabled={busy}
-                  onClick={downloadArrangement}
+                  onClick={() => downloadArrangement()}
                 >
                   Download GP7
                 </button>
+                {pickupMeter && (
+                  <button
+                    class="play-button"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => downloadArrangement("tuxguitar")}
+                  >
+                    Download for TuxGuitar
+                  </button>
+                )}
                 <span class="rule-note">
                   Selected track only. Layout and some notation may change.
-                  {arrangementScore.masterBars[0]?.isAnacrusis &&
-                    " TuxGuitar may pad the pickup to a full bar."}
+                  {pickupMeter
+                    ? ` The TuxGuitar copy writes the pickup as ${pickupMeter.numerator}/${pickupMeter.denominator} to preserve its length.`
+                    : hasPickup &&
+                      " A timing-compatible TuxGuitar download is unavailable for this pickup."}
                 </span>
                 {failedExport === arrangementScore && (
                   <span class="import-error" role="alert">

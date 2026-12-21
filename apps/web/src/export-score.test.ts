@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { importer, model } from "@coderline/alphatab";
+import { importer, midi, model, Settings } from "@coderline/alphatab";
 import { arrange, trackNotes, validateTiming } from "@easy-arrange/engine";
 import { expect, it } from "vitest";
-import { exportScore } from "./export-score";
+import { exportScore, tuxGuitarPickupMeter } from "./export-score";
 import { importScore } from "./import-score";
 
 it("keeps meter, repeat and tempo changes in the downloaded file", async () => {
@@ -92,4 +92,70 @@ it("uses the source filename for a missing title", () => {
     "source - Intermediate.gp",
   );
   expect(score.title).toBe("");
+});
+
+it("keeps Timing Study's playback in both GP7 downloads", async () => {
+  const source = importer.ScoreLoader.loadAlphaTex(
+    readFileSync(
+      new URL(
+        "../../../packages/engine/fixtures/timing-study.alphatex",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const { score } = arrange(source, 0, 1);
+  const compatible = exportScore(
+    score,
+    0,
+    "timing-study.gp",
+    "Beginner",
+    "tuxguitar",
+  );
+  const regular = exportScore(score, 0, "timing-study.gp", "Beginner");
+  const { score: fromRegular } = await importScore(regular);
+  const { score: fromCompatible } = await importScore(compatible);
+
+  expect(regular.name).toBe("Timing Study - Beginner.gp");
+  expect(compatible.name).toBe("Timing Study - Beginner - TuxGuitar.gp");
+  validateTiming(score, fromRegular);
+  expect(fromRegular.masterBars[0].calculateDuration(false)).toBe(1920);
+  expect(fromCompatible.masterBars[0].calculateDuration(false)).toBe(480);
+  expect(
+    fromCompatible.masterBars.map((bar) => [
+      bar.timeSignatureNumerator,
+      bar.timeSignatureDenominator,
+      bar.start,
+      bar.calculateDuration(),
+    ]),
+  ).toEqual([
+    [1, 8, 0, 480],
+    [2, 4, 480, 1920],
+    [2, 4, 2400, 1920],
+    [2, 4, 4320, 1920],
+  ]);
+
+  function noteEvents(version: model.Score) {
+    const file = new midi.MidiFile();
+    const handler = new midi.AlphaSynthMidiFileHandler(file, true);
+    new midi.MidiFileGenerator(version, new Settings(), handler).generate();
+    return file.events.flatMap((event) =>
+      event instanceof midi.NoteOnEvent || event instanceof midi.NoteOffEvent
+        ? [[event.tick, event.noteKey, event.type]]
+        : [],
+    );
+  }
+  expect(noteEvents(fromRegular)).toEqual(noteEvents(score));
+  expect(noteEvents(fromCompatible)).toEqual(noteEvents(score));
+  expect(score.masterBars[0].timeSignatureDenominator).toBe(4);
+});
+
+it("offers a TuxGuitar meter only when the pickup fits a standard short bar", () => {
+  const fullBar = importer.ScoreLoader.loadAlphaTex("0.1.1");
+  const tupletPickup = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\ts (2 4) \ac :8 0.2{tu 3} | 0.2.2`,
+  );
+  expect(tupletPickup.masterBars[0].calculateDuration()).toBe(320);
+  expect(tuxGuitarPickupMeter(fullBar, 0)).toBeNull();
+  expect(tuxGuitarPickupMeter(tupletPickup, 0)).toBeNull();
 });
