@@ -94,7 +94,7 @@ function attackTicks(beat: model.Beat) {
   return beat.displayDuration / (2 - 0.5 ** beat.dots);
 }
 
-function noteEnd(note: model.Note) {
+export function noteEnd(note: model.Note) {
   const beat = note.beat;
   const start = beat.absolutePlaybackStart;
   const end = start + beat.playbackDuration;
@@ -130,8 +130,7 @@ function barMetrics() {
   };
 }
 
-/** Measures a finalized track in score order. Reported bar numbers are one-based. */
-export function measurePassage(track: model.Track) {
+function measureTrack(track: model.Track) {
   const masterBars = track.score.masterBars;
   const bars = masterBars.map(barMetrics);
   const starts = new Map<number, model.Beat[]>();
@@ -225,6 +224,23 @@ export function measurePassage(track: model.Track) {
     }
   }
 
+  return { bars, techniques };
+}
+
+export function difficultChordBars(
+  track: model.Track,
+  limits: { chordSize: number; fretSpan: number },
+) {
+  return measureTrack(track).bars.flatMap((bar, index) =>
+    bar.chordSize > limits.chordSize || bar.fretSpan > limits.fretSpan
+      ? [index + 1]
+      : [],
+  );
+}
+
+/** Measures a finalized track in score order. Reported bar numbers are one-based. */
+export function measurePassage(track: model.Track) {
+  const { bars, techniques } = measureTrack(track);
   function locations(matches: (bar: (typeof bars)[number]) => boolean) {
     return bars.flatMap((bar, index) => (matches(bar) ? [index + 1] : []));
   }

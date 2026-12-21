@@ -1,4 +1,6 @@
 import { model } from "@coderline/alphatab";
+import { difficultChordBars, difficultyProfiles } from "./passage";
+import { planVoicings } from "./voicing";
 
 export { difficultyProfiles, measurePassage } from "./passage";
 
@@ -29,7 +31,7 @@ function dropOrnaments(track: model.Track) {
   return removed;
 }
 
-function unlinkGraceNote(note: model.Note) {
+function unlinkNote(note: model.Note) {
   if (note.tieOrigin) note.tieOrigin.tieDestination = note.tieDestination;
   if (note.tieDestination) {
     note.tieDestination.tieOrigin = note.tieOrigin;
@@ -63,7 +65,7 @@ function dropGraceNotes(track: model.Track) {
       affectedVoices.set(beat.voice, beat);
     }
     for (const note of [...beat.notes]) {
-      unlinkGraceNote(note);
+      unlinkNote(note);
       beat.removeNote(note);
       removed++;
     }
@@ -102,6 +104,43 @@ function findMelodyCandidates(track: model.Track): ReadonlySet<model.Note> {
     }
   }
   return candidates;
+}
+
+function applyVoicings(track: model.Track, level: 1 | 2) {
+  const { removed, moved } = planVoicings(
+    trackNotes(track),
+    findMelodyCandidates(track),
+    difficultyProfiles[level],
+  );
+  const edited = new Set<model.Beat>();
+  for (const note of removed) {
+    unlinkNote(note);
+    note.beat.removeNote(note);
+    edited.add(note.beat);
+  }
+  for (const [note, position] of moved) {
+    note.string = position.string;
+    note.fret = position.fret;
+    note.leftHandFinger = model.Fingers.Unknown;
+    note.rightHandFinger = model.Fingers.Unknown;
+    edited.add(note.beat);
+  }
+  for (const beat of edited) {
+    if (beat.isRest) beat.overrideDisplayDuration = beat.displayDuration;
+    beat.barreShape = model.BarreShape.None;
+    beat.barreFret = -1;
+    const chord = beat.chord;
+    if (chord) {
+      const label = new model.Chord();
+      label.name = chord.name;
+      label.showName = chord.showName;
+      label.showDiagram = false;
+      label.showFingering = false;
+      beat.chordId = label.uniqueId;
+      beat.voice.bar.staff.addChord(beat.chordId, label);
+    }
+  }
+  return { chordNotesRemoved: removed.length, notesRefingered: moved.size };
 }
 
 function measureVoice(voice: model.Voice): [number, number] {
@@ -152,6 +191,9 @@ export function arrange(
       score: original,
       ornamentsRemoved: 0,
       graceNotesRemoved: 0,
+      chordNotesRemoved: 0,
+      notesRefingered: 0,
+      difficultChordBars: [],
       melodyCandidates: findMelodyCandidates(track),
     };
   }
@@ -167,8 +209,22 @@ export function arrange(
     );
     validateTiming(original, score);
   }
-  const melodyCandidates = findMelodyCandidates(score.tracks[trackIndex]);
   const ornamentsRemoved = dropOrnaments(score.tracks[trackIndex]);
   validateTiming(original, score);
-  return { score, ornamentsRemoved, graceNotesRemoved, melodyCandidates };
+  const voicing = applyVoicings(score.tracks[trackIndex], level);
+  if (voicing.chordNotesRemoved > 0 || voicing.notesRefingered > 0) {
+    score = model.JsonConverter.jsObjectToScore(
+      model.JsonConverter.scoreToJsObject(score),
+    );
+    validateTiming(original, score);
+  }
+  const arranged = score.tracks[trackIndex];
+  return {
+    score,
+    ornamentsRemoved,
+    graceNotesRemoved,
+    ...voicing,
+    melodyCandidates: findMelodyCandidates(arranged),
+    difficultChordBars: difficultChordBars(arranged, difficultyProfiles[level]),
+  };
 }

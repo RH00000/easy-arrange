@@ -81,6 +81,11 @@ export function App() {
   const visibleScore = view === "original" ? loaded?.score : arrangement?.score;
   const ornaments = arrangement?.ornamentsRemoved ?? 0;
   const graceNotes = arrangement?.graceNotesRemoved ?? 0;
+  const difficultBars =
+    arrangement?.difficultChordBars.map((number) => {
+      const bar = arrangement.score.masterBars[number - 1];
+      return bar.isAnacrusis ? "the pickup" : `bar ${bar.barNumberText}`;
+    }) ?? [];
   const sourceTitle =
     loaded?.score.title.trim() || loaded?.fileName.replace(/\.[^.]+$/, "");
 
@@ -206,8 +211,8 @@ export function App() {
                 <option value={3}>3 · Original</option>
               </select>
               <p class="rule-note">
-                Beginner and intermediate remove grace notes, turns, and
-                mordents.
+                Beginner and intermediate simplify ornaments, chords, and wide
+                fret stretches.
               </p>
             </section>
           </aside>
@@ -278,6 +283,12 @@ export function App() {
             {view === "arrangement" && result?.error && (
               <p class="score-alert" role="alert">
                 {result.error}
+              </p>
+            )}
+            {view === "arrangement" && difficultBars.length > 0 && (
+              <p class="score-alert" role="status">
+                Above the selected level in {difficultBars.join(", ")}. The
+                melody is preserved.
               </p>
             )}
             {visibleScore ? (

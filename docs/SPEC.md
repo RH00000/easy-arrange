@@ -31,8 +31,8 @@ Measure attack density in half-open quarter-note windows from the start of each 
 ## F3 · Simplification engine
 
 - **Flow:** Score the passage, run ordered level-specific rules, re-finger the result, and validate its timing and difficulty before presenting it.
-- **Edge cases:** Preserve empty and pickup bars, tuplets, ties, repeats, voices and alignment. If no qualifying arrangement can be generated, surface the failure and keep access to the original.
-- **Acceptance:** Each rule and final output preserves bar count and duration in musical ticks, including per-bar timing and voice durations. Level 1 never exceeds the approved limits. Add original/simplified pairs for each rule to PROGRESS.md under **Blockers / needs Richard** for musical resemblance by ear.
+- **Edge cases:** Preserve empty and pickup bars, tuplets, ties, repeats, voices and alignment. Keep candidate melody pitches exact and try equivalent fingerings and accompaniment reduction. If the arrangement still exceeds a limit, flag the difficult bars and keep both the practice arrangement and the original available.
+- **Acceptance:** Each rule and final output preserves bar count and duration in musical ticks, including per-bar timing and voice durations. An arrangement meets a difficulty level only when it satisfies the approved limits. Flag an arrangement with remaining violations as above the requested level. Add original/simplified pairs for each rule to PROGRESS.md under **Blockers / needs Richard** for musical resemblance by ear.
 
 ## F4 · Compare and practice
 
@@ -58,7 +58,6 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Melody preservation.** When preserving the melody conflicts with a target limit, may the engine omit or octave-shift melody notes, or should it report that it cannot meet that level?
 - **Capo and transposition.** What maximum capo fret and transposition policy are acceptable?
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?

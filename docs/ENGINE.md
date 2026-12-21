@@ -10,25 +10,25 @@ The pass measures overlapping musical intervals across tablature voices and stav
 
 ## Rule order
 
-| Order | Rule                                                | Scope                                                                                                                                         |
-| ----- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | Drop ornaments and grace notes                      | Levels 1 and 2 clear turns and mordents and remove grace notes. Silent slots preserve the original beat positions and borrowed playback time. |
-| 2     | Reduce chords to root, fifth and octave             | Planned. Use chord context, retain a melody note when possible, and avoid changing sounding duration.                                         |
-| 3     | Choose a capo to turn barre shapes into open shapes | Planned. Evaluate allowed capo positions without changing sounding pitch unless approved in SPEC.                                             |
-| 4     | Remove stretches beyond the level's fret span       | Planned. Try equivalent string positions first and respect the approved melody policy.                                                        |
-| 5     | Simplify rhythm from sixteenths to eighths          | Planned. Replace or merge events on-grid while preserving each bar and voice duration.                                                        |
-| 6     | Keep melody on top                                  | Candidate annotation is implemented. Final melody and voicing validation is planned.                                                          |
+| Order | Rule                                                | Scope                                                                                                                                                                |
+| ----- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Drop ornaments and grace notes                      | Levels 1 and 2 clear turns and mordents and remove grace notes. Silent slots preserve the original beat positions and borrowed playback time.                        |
+| 2     | Reduce chords to root, fifth and octave             | Prefer the root, fifth, and octave when trimming accompaniment. Use a chord label when present and the bass as a fallback.                                           |
+| 3     | Choose a capo to turn barre shapes into open shapes | Planned. Evaluate allowed capo positions without changing sounding pitch unless approved in SPEC.                                                                    |
+| 4     | Remove stretches beyond the level's fret span       | Try equivalent pitches on other strings and trim accompaniment if needed. Keep candidate melody pitches and flag bars that remain above the chord size or fret span. |
+| 5     | Simplify rhythm from sixteenths to eighths          | Planned. Replace or merge events on-grid while preserving each bar and voice duration.                                                                               |
+| 6     | Keep melody on top                                  | Candidate annotation is implemented. Final melody and voicing validation is planned.                                                                                 |
 
 `arrange` returns `melodyCandidates` as a read-only set of note references from the returned track. It selects the highest sounding pitch among fretted or open-string attacks at each written onset across voices, with score order breaking equal-pitch ties. It skips grace notes and dead notes and carries candidate annotations through ties. The annotations do not change pitch, notation, or playback.
 
-Rules that alter the melody depend on the open melody decision. Prefer small rules with original alphaTex fixtures for both ordinary cases and edge cases. After a rule changes duration fields, recompute derived timing before validation using alphaTab's documented finalization semantics.
+Chord size and fret span are solved together at attacks across voices. Keep a single string assignment through a tie and leave existing sustained fingerings in place. Available positions use the imported tuning and a 24-fret baseline, extended to the highest fret already used on the staff. Changed chord diagrams are hidden while their names remain. The timing check runs on the rebuilt score.
 
 ## Re-fingering
 
-Use dynamic programming over feasible string/fret assignments and hand positions for successive attacks. Enforce unique strings for simultaneous tones, approved span and barre limits, and stable positions for held and tied notes. Cost transitions by hand movement and string changes, then backtrack the lowest-cost valid path with deterministic tie breaking. Preserve pitch and duration. Report an infeasible level if no candidate survives after approved reductions.
+The planned global pass uses dynamic programming over feasible string/fret assignments and hand positions for successive attacks. Enforce unique strings for simultaneous tones, approved span and barre limits, and stable positions for held and tied notes. Cost transitions by hand movement and string changes, then backtrack the lowest-cost valid path with deterministic tie breaking. Preserve pitch and duration. Flag any remaining difficulty violations in the practice arrangement.
 
 ## Timing and listening
 
 The validator compares master-bar count, start and duration and each track/staff/bar/voice's summed display and playback ticks. Per-bar and voice checks catch changes that cancel at score level. Timing Study covers the pickup, triplets, two voices, a tie, and alternate repeat endings. Grace Study checks exact beat timing and MIDI attacks when removing leading, cross-bar, and on-beat grace notes.
 
-Run `pnpm test` for engine checks. Run `pnpm fixture:gp` for Ornament Study or `pnpm fixture:gp grace-study` for Grace Study. Log a Richard listening check for every rule output and name the source fixture or song under **Blockers / needs Richard** in PROGRESS.md.
+Run `pnpm test` for engine checks. Run `pnpm fixture:gp` for Ornament Study, `pnpm fixture:gp grace-study` for Grace Study, or `pnpm fixture:gp voicing-study` for Voicing Study. Log a Richard listening check for every rule output and name the source fixture or song under **Blockers / needs Richard** in PROGRESS.md.

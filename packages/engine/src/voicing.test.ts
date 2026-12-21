@@ -1,0 +1,139 @@
+import { readFileSync } from "node:fs";
+import { importer, midi, model, Settings } from "@coderline/alphatab";
+import { expect, it } from "vitest";
+import { arrange, measurePassage, validateTiming } from "./index";
+
+function study() {
+  return importer.ScoreLoader.loadAlphaTex(
+    readFileSync(
+      new URL("../fixtures/voicing-study.alphatex", import.meta.url),
+      "utf8",
+    ),
+  );
+}
+
+function pitches(notes: Iterable<model.Note>) {
+  return [...notes].map((note) => note.realValue).sort((a, b) => a - b);
+}
+
+function midiAttacks(score: model.Score) {
+  const file = new midi.MidiFile();
+  const handler = new midi.AlphaSynthMidiFileHandler(file, true);
+  new midi.MidiFileGenerator(score, new Settings(), handler).generate();
+  return file.events
+    .filter((event) => event instanceof midi.NoteOnEvent)
+    .map((event) => [event.tick, event.noteKey])
+    .sort(
+      ([aTick, aPitch], [bTick, bPitch]) => aTick - bTick || aPitch - bPitch,
+    );
+}
+
+it.each([
+  { level: 1, pitchesToKeep: [40, 47, 64] },
+  { level: 2, pitchesToKeep: [40, 47, 52, 64] },
+] as const)(
+  "reduces the E chord and preserves melody and timing at level $level",
+  ({ level, pitchesToKeep }) => {
+    const original = study();
+    const result = arrange(original, 0, level);
+    const chord = result.score.tracks[0].staves[0].bars[0].voices[0].beats[0];
+    expect(pitches(chord.notes)).toEqual(pitchesToKeep);
+    expect(chord.chord).toMatchObject({ name: "E", showDiagram: false });
+    expect(result.chordNotesRemoved).toBe(6 - pitchesToKeep.length);
+    expect(result.difficultChordBars).toEqual([3]);
+
+    const firstChord = original.tracks[0].staves[0].bars[0].voices[0].beats[0];
+    expect(pitches(firstChord.notes)).toEqual([40, 47, 52, 56, 59, 64]);
+    expect(firstChord.chord?.showDiagram).toBe(true);
+    expect(midiAttacks(result.score)).toEqual(
+      midiAttacks(original).filter(
+        ([tick, pitch]) =>
+          tick !== 0 || pitchesToKeep.some((kept) => kept === pitch),
+      ),
+    );
+    expect(() => validateTiming(original, result.score)).not.toThrow();
+  },
+);
+
+it("moves a wide chord to equivalent pitches before dropping notes", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\capo 2 :1 (2.5 9.4)`,
+  );
+  const result = arrange(original, 0, 1);
+  expect(measurePassage(original.tracks[0]).fretSpan.value).toBe(7);
+  expect(
+    measurePassage(result.score.tracks[0]).fretSpan.value,
+  ).toBeLessThanOrEqual(3);
+  expect(result.chordNotesRemoved).toBe(0);
+  expect(result.notesRefingered).toBeGreaterThan(0);
+  expect(result.difficultChordBars).toEqual([]);
+  expect(midiAttacks(result.score)).toEqual(midiAttacks(original));
+});
+
+it("preserves a tied accompaniment's whole chain or removes it from both beats", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    ":4 (0.6 2.5 2.4 1.3 0.2 0.1) (-.6 -.5 -.4 -.3 -.2 -.1) r r",
+  );
+  const { score } = arrange(original, 0, 1);
+  const [attack, continuation] =
+    score.tracks[0].staves[0].bars[0].voices[0].beats;
+  expect(pitches(attack.notes)).toEqual([40, 47, 64]);
+  expect(pitches(continuation.notes)).toEqual(pitches(attack.notes));
+  expect(continuation.notes.map((note) => note.tieOrigin)).toEqual(
+    attack.notes,
+  );
+  expect(() => validateTiming(original, score)).not.toThrow();
+});
+
+it("preserves two overlapping melody candidates in a difficult bar", () => {
+  const { score, melodyCandidates, difficultChordBars } = arrange(
+    study(),
+    0,
+    1,
+  );
+  const bar = score.tracks[0].staves[0].bars[2];
+  const heldMelody = bar.voices[0].beats[0].notes[0];
+  const upperMelody = bar.voices[1].beats[1].notes[0];
+  expect(difficultChordBars).toEqual([3]);
+  expect(melodyCandidates.has(heldMelody)).toBe(true);
+  expect(melodyCandidates.has(upperMelody)).toBe(true);
+  expect([heldMelody.realValue, upperMelody.realValue]).toEqual([41, 88]);
+  expect(heldMelody.beat.playbackDuration).toBe(1920);
+  expect(upperMelody.beat.playbackStart).toBe(960);
+});
+
+it("reduces accompaniment held across a later attack in another voice", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\ts (2 4) :2 (0.6 2.5 2.4) | r
+\voice
+:4 r 0.1 | r.2`,
+  );
+  const { score, difficultChordBars, chordNotesRemoved } = arrange(
+    original,
+    0,
+    1,
+  );
+  expect(chordNotesRemoved).toBe(1);
+  expect(difficultChordBars).toEqual([]);
+  expect(measurePassage(score.tracks[0]).chordSize.value).toBe(3);
+  expect(midiAttacks(score)).toEqual([
+    [0, 40],
+    [0, 52],
+    [960, 64],
+  ]);
+  expect(() => validateTiming(original, score)).not.toThrow();
+});
+
+it("moves tied notes together when re-fingering a wide stretch", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    ":4 (2.5 9.4) (-.5 -.4) r r",
+  );
+  const { score, notesRefingered, chordNotesRemoved } = arrange(original, 0, 1);
+  const [attack, tied] = score.tracks[0].staves[0].bars[0].voices[0].beats;
+  expect(notesRefingered).toBeGreaterThan(0);
+  expect(chordNotesRemoved).toBe(0);
+  expect(tied.notes.map((note) => [note.string, note.fret])).toEqual(
+    attack.notes.map((note) => [note.string, note.fret]),
+  );
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
+});
