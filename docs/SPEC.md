@@ -15,6 +15,8 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 - **Edge cases:** Duplicate or empty names remain distinguishable. Percussion and tracks without playable guitar notation follow F1. Switches always arrange from the imported score.
 - **Acceptance:** The Original view uses the identical imported model. Show the original's grade and the bars that exceed the next lower profile. Show the arrangement's measured grade and any failed target checks. Switching picking style updates the practice guidance and preserves grades, grade reasons, targets and the displayed score. A warm level change renders in under 2 seconds on the agreed desktop benchmark with a representative four-minute song.
 
+The level-switch benchmark uses desktop Chrome on Richard's Windows machine and the original [Level Switch Study](../packages/engine/fixtures/level-switch-study.alphatex). Its 80 written bars in 4/4 at 80 BPM include arpeggios, chords, upper-position passages, and full barres. The production preview displays a 4:00 playback duration and offers both targets.
+
 ### Difficulty definitions
 
 | Metric                                                                        | 1 · Beginner                                            | 2 · Intermediate                                                   | 3 · Advanced |
@@ -68,5 +70,5 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 - **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check could undergrade both Brouwer No. 3 files when slowed. The [picking selector pilot](DIFFICULTY.md#advisory-picking-selector-pilot) uses the chosen style for practice guidance. [Fixed-tempo player checks](DIFFICULTY.md#player-check-without-a-teacher) can document which bars and techniques cause trouble. Gather independent evidence across players and held-out pieces before scoring those demands.
 
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
-- **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
+- **External editor.** Which editor and version define the export sign-off?
 - **Publishing.** Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?

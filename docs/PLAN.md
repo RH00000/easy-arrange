@@ -35,7 +35,8 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 - [x] **F2, F3** Apply the approved Beginner onset and four-string rules to source grading and arrangement validation. Rerun the published pilot and regression suite.
 - [x] **F2** Compare hand-position and picking-demand trials on the three repertoire mismatches, both Brouwer No. 3 encodings, and the controls. Record the grades and bars for review.
 - [x] **F2** Add a per-track advisory picking selector and compare all three styles on controlled examples, both Brouwer No. 3 encodings, and held-out repertoire.
-- [ ] **F2, F4** Benchmark level switching on the agreed four-minute score, then add selectable loop bounds and test comparison and playback.
+- [x] **F2** Benchmark level switching on the agreed four-minute score in desktop Chrome.
+- [ ] **F4** Add selectable loop bounds and test comparison and playback.
 
 ## Week 4 · export and public release
 
