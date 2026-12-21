@@ -33,6 +33,8 @@ function plainBeat(beat: model.Beat, melody: ReadonlySet<model.Note>) {
         !note.isTieDestination &&
         !note.tieOrigin &&
         !note.tieDestination &&
+        !note.hammerPullOrigin &&
+        !note.slideOrigin &&
         !note.slurOrigin &&
         !note.slurDestination &&
         !note.hasEffectSlur &&

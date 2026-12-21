@@ -16,7 +16,7 @@ The pass measures overlapping musical intervals across tablature voices and stav
 
 | Order | Rule                                                | Scope                                                                                                                                                                  |
 | ----- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | Drop ornaments and grace notes                      | Levels 1 and 2 clear turns and mordents and remove grace notes. Silent slots preserve the original beat positions and borrowed playback time.                          |
+| 1     | Drop ornaments and grace notes                      | Levels 1 and 2 clear turns and mordents and remove grace notes. Silent slots preserve the original beat positions and borrowed playback time. A grace note under a ringing let-ring note stays and is flagged, because its silent slot would cut the ring short.                          |
 | 2     | Search capo and fingerings                          | Try a full-pitch arrangement first so a capo can preserve an entire chord by replacing a barre. |
 | 3     | Reduce chords and wide stretches                    | If the search finds no feasible path, try equivalent pitches locally and prefer root, fifth and octave when trimming accompaniment. Preserve melody candidates and approved open shapes. Retry the search after a local edit. |
 | 4     | Simplify accompaniment rhythm                      | Merge eligible short accompaniment and rests within an eighth-note cell for Beginner or a sixteenth-note cell for Intermediate. Keep melody onsets, durations, pitches and ties. |
@@ -24,7 +24,7 @@ The pass measures overlapping musical intervals across tablature voices and stav
 
 `arrange` returns `melodyCandidates` as a read-only set of note references from the returned track. It selects the highest sounding pitch among fretted or open-string attacks at each written onset across voices, with score order breaking equal-pitch ties. It skips grace notes and dead notes and carries candidate annotations through ties. The annotations do not change pitch, notation, or playback.
 
-Chord size and fret span are solved together at attacks across voices. Keep a single string assignment through a tie and leave existing sustained fingerings in place. Available positions use the imported tuning and a 24-fret baseline, extended to the highest fret already used on the staff. Changed chord diagrams are hidden while their names remain. The timing check runs on the rebuilt score.
+Chord size and fret span are solved together at attacks across voices. Keep a single string assignment through a tie and leave existing sustained fingerings in place. Available positions use the imported tuning and a 24-fret baseline, extended to the highest fret already used on the staff. Changed chord diagrams are hidden while their names remain. Notes between the ends of a hammer-on or pull-off keep their fingering so the link still reaches its target. Chord reduction leaves at least the top note of each beat under a ringing let-ring note. The timing check runs on the rebuilt score.
 
 ## Re-fingering
 

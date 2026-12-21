@@ -45,7 +45,19 @@ export function readAttacks(
   melody: ReadonlySet<model.Note>,
 ) {
   const attacks: Attack[] = [];
-  for (const note of notes) {
+  const allNotes = [...notes];
+  // alphaTab relinks a hammer-on to the next note on its string, so notes in between must stay put.
+  const insideHammer = new Set<model.Beat>();
+  for (const { beat, hammerPullDestination } of allNotes) {
+    if (!hammerPullDestination) continue;
+    for (
+      let next = beat.nextBeat;
+      next && next !== hammerPullDestination.beat;
+      next = next.nextBeat
+    )
+      insideHammer.add(next);
+  }
+  for (const note of allNotes) {
     const staff = note.beat.voice.bar.staff;
     if (!staff.isStringed || staff.isPercussion || note.isTieDestination)
       continue;
@@ -62,6 +74,8 @@ export function readAttacks(
       chain.some(
         (part) =>
           fixedFingering(part) ||
+          part.beat.graceType !== model.GraceType.None ||
+          insideHammer.has(part.beat) ||
           part.string !== note.string ||
           part.beat.voice.bar.staff !== staff,
       );
@@ -86,6 +100,18 @@ export function readAttacks(
     });
   }
   return attacks.sort((a, b) => a.start - b.start);
+}
+
+/** The later beats in the voice that start while a let-ring note still sounds. */
+export function* beatsUnderRing(note: model.Note) {
+  if (!note.isLetRing) return;
+  const end = noteEnd(note);
+  for (
+    let next = note.beat.nextBeat;
+    next && next.absolutePlaybackStart < end;
+    next = next.nextBeat
+  )
+    yield next;
 }
 
 function span(positions: Iterable<Position>) {
@@ -223,6 +249,18 @@ export function planVoicings(
   const limits = difficultyProfiles[level];
   const attacks = readAttacks(notes, melody);
   protectLetRingCutoffs(attacks);
+  // An emptied beat becomes a rest, which would cut off a ringing note. Keep its top note.
+  const attackOf = new Map(
+    attacks.flatMap((attack) => attack.notes.map((note) => [note, attack])),
+  );
+  for (const note of attackOf.keys()) {
+    for (const { notes } of beatsUnderRing(note)) {
+      if (!notes.length) continue;
+      const top = notes.reduce((a, b) => (b.realValue > a.realValue ? b : a));
+      const attack = attackOf.get(top);
+      if (attack) attack.required = true;
+    }
+  }
   const stringStarts = new Map<string, number[]>();
   const highestFret = new Map<model.Staff, number>();
   for (const attack of attacks) {

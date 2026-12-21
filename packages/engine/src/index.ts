@@ -2,7 +2,7 @@ import { model } from "@coderline/alphatab";
 import { difficultyWarnings, gradeTrack, noteEnd } from "./passage";
 import { planRefingering } from "./refingering";
 import { simplifyRhythm } from "./rhythm";
-import { planVoicings, type Position } from "./voicing";
+import { beatsUnderRing, planVoicings, type Position } from "./voicing";
 
 export {
   difficultyProfiles,
@@ -66,8 +66,19 @@ function unlinkNote(note: model.Note) {
 function dropGraceNotes(track: model.Track) {
   let removed = 0;
   const affectedVoices = new Map<model.Voice, model.Beat>();
+  // The silent slot would cut off a ringing note, so those grace notes stay and get flagged.
+  const underRing = new Set<model.Beat>();
+  for (const note of trackNotes(track)) {
+    if (note.beat.graceType !== model.GraceType.None) continue;
+    for (const beat of beatsUnderRing(note)) underRing.add(beat);
+  }
   for (const beat of trackBeats(track)) {
-    if (beat.graceType === model.GraceType.None || !beat.notes.length) continue;
+    if (
+      beat.graceType === model.GraceType.None ||
+      !beat.notes.length ||
+      underRing.has(beat)
+    )
+      continue;
     if (!beat.isEmpty && !affectedVoices.has(beat.voice)) {
       affectedVoices.set(beat.voice, beat);
     }

@@ -425,6 +425,43 @@ describe("Rhythm Study", () => {
     validateTiming(original, result.score);
   });
 
+  it("keeps a hammer-on aimed at its note across another string's attack", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      ":8 0.2{h} 5.3 3.2 0.1 :2 r",
+    );
+    for (const level of [1, 2] as const) {
+      const [origin] = trackNotes(arrange(original, 0, level).score.tracks[0]);
+      expect(origin.hammerPullDestination?.fret).toBe(3);
+    }
+  });
+
+  it("keeps the landing note of a hammer-on in the accompaniment", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
+      :8 0.1 :16 0.1 0.1 :4 r | :2 r
+      \voice :16 0.6{h} 0.4 r 3.6 :4 r | :2 r`);
+    const notes = [...trackNotes(arrange(original, 0, 1).score.tracks[0])];
+    expect(
+      notes.find((note) => note.isHammerPullOrigin)?.hammerPullDestination
+        ?.realValue,
+    ).toBe(43);
+  });
+
+  it.each([
+    ["a grace note", ":4 5.3{lr} 7.2{gr} 8.2 5.1 r"],
+    [
+      "a dropped bass beat",
+      String.raw`\voice :4 r (0.1 1.2 0.3) 0.1 0.1
+        \voice :4 3.5{lr} 2.4 3.5 r`,
+    ],
+  ])("keeps a let-ring note sounding through %s", (_name, tex) => {
+    const original = importer.ScoreLoader.loadAlphaTex(tex);
+    for (const level of [1, 2] as const) {
+      const result = arrange(original, 0, level);
+      expect(melodyMidi(result.score)).toEqual(melodyMidi(original));
+      expect(result.difficultBars).toEqual([1]);
+    }
+  });
+
   it("flags accompaniment held above a later melody attack", () => {
     const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
       :4 0.1 0.3 | :2 r

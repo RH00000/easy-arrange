@@ -73,6 +73,12 @@ function count(amount: number, noun: string) {
   return `${amount} ${noun}${amount === 1 ? "" : "s"}`;
 }
 
+function barLabel(bar: model.MasterBar) {
+  return bar.isAnacrusis
+    ? "Pickup"
+    : `Bar ${bar.barNumberText || bar.index + 1}`;
+}
+
 export function App() {
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
@@ -195,13 +201,16 @@ export function App() {
   ];
   const ornaments = arrangement?.ornamentsRemoved ?? 0;
   const graceNotes = arrangement?.graceNotesRemoved ?? 0;
+  const chordNotes = arrangement?.chordNotesRemoved ?? 0;
   const rhythmCells = arrangement?.rhythmCellsSimplified ?? 0;
+  const movedNotes = arrangement?.notesRefingered ?? 0;
   const difficultyWarnings = arrangement?.difficultyWarnings ?? [];
   const sourceTitle =
     loaded?.score.title.trim() || loaded?.fileName.replace(/\.[^.]+$/, "");
   const removed = [
     ornaments > 0 && count(ornaments, "ornament"),
     graceNotes > 0 && count(graceNotes, "grace note"),
+    chordNotes > 0 && count(chordNotes, "chord note"),
   ].filter(Boolean);
 
   const filePanel = (
@@ -314,7 +323,8 @@ export function App() {
                   <ul>
                     {plan.grade.reasons.map(({ bar, reasons }) => (
                       <li key={bar}>
-                        <b>Bar {bar}:</b> {reasons.join(". ")}
+                        <b>{barLabel(loaded.score.masterBars[bar - 1])}:</b>{" "}
+                        {reasons.join(". ")}
                       </li>
                     ))}
                   </ul>
@@ -435,6 +445,12 @@ export function App() {
                   .{removed.length > 0 && ` Removed ${removed.join(" and ")}.`}
                   {rhythmCells > 0 &&
                     ` Simplified ${count(rhythmCells, "accompaniment rhythm")}.`}
+                  {movedNotes > 0 &&
+                    ` Moved ${count(movedNotes, "note")} to new positions.`}
+                  {!removed.length &&
+                    !rhythmCells &&
+                    !movedNotes &&
+                    " Nothing could be simplified, so this is the same as your original."}
                 </p>
                 <div class="downloads">
                   <button
@@ -481,13 +497,7 @@ export function App() {
                         const measure = arrangement.score.masterBars[bar - 1];
                         return (
                           <li key={bar}>
-                            <b>
-                              {measure.isAnacrusis
-                                ? "Pickup"
-                                : `Bar ${measure.barNumberText || bar}`}
-                              :
-                            </b>{" "}
-                            {reasons.join(". ")}
+                            <b>{barLabel(measure)}:</b> {reasons.join(". ")}
                           </li>
                         );
                       })}
