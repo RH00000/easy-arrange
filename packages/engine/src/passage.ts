@@ -166,6 +166,7 @@ function barMetrics() {
     barreWidth: 0,
     fullBarre: false,
     shortestAttackTicks: Infinity,
+    shortestMelodyAttackTicks: Infinity,
     melodyCovered: false,
   };
 }
@@ -249,10 +250,14 @@ function measureTrack(
         if (end > tick) sounding.set(note, end);
         if (note.isTieDestination) continue;
         if (!countAsStrum) quarterAttacks++;
-        bar.shortestAttackTicks = Math.min(
-          bar.shortestAttackTicks,
-          attackTicks(beat),
-        );
+        const ticks = attackTicks(beat);
+        bar.shortestAttackTicks = Math.min(bar.shortestAttackTicks, ticks);
+        if (melody?.has(note)) {
+          bar.shortestMelodyAttackTicks = Math.min(
+            bar.shortestMelodyAttackTicks,
+            ticks,
+          );
+        }
         frettedAttack ||= note.isStringed && note.fret > 0;
       }
     }
@@ -306,35 +311,67 @@ export function difficultyWarnings(
   const limits = difficultyProfiles[level];
   const { bars, techniques } = measureTrack(track, level === 1, melody);
   const allowedTechniques = new Set<string>(limits.techniques);
-  const difficultBars = new Set<number>();
+  const techniquesByBar = new Map<number, string[]>();
   for (const [technique, locations] of techniques) {
     if (!allowedTechniques.has(technique)) {
-      for (const location of locations) difficultBars.add(location);
+      for (const location of locations) {
+        const found = techniquesByBar.get(location) ?? [];
+        found.push(technique);
+        techniquesByBar.set(location, found);
+      }
     }
   }
   const difficultChordBars: number[] = [];
-  bars.forEach((bar, index) => {
-    if (
-      bar.chordSizeOutsideOpenShape > limits.chordSize ||
-      bar.fretSpan > limits.fretSpan ||
-      bar.positionShifts > limits.positionShifts ||
-      bar.barreWidth > limits.barreWidth ||
-      (bar.fullBarre && !limits.allowFullBarres)
-    ) {
-      difficultChordBars.push(index + 1);
-      difficultBars.add(index + 1);
+  const warnings = bars.flatMap((bar, index) => {
+    const number = index + 1;
+    const reasons: string[] = [];
+    if (bar.chordSizeOutsideOpenShape > limits.chordSize) {
+      reasons.push(
+        `${bar.chordSizeOutsideOpenShape} notes sounding together (limit ${limits.chordSize})`,
+      );
     }
-    if (
-      bar.attacksPerQuarter > limits.attacksPerQuarter ||
-      bar.shortestAttackTicks < limits.shortestAttackTicks ||
-      bar.melodyCovered
-    ) {
-      difficultBars.add(index + 1);
+    if (bar.fretSpan > limits.fretSpan) {
+      reasons.push(`${bar.fretSpan}-fret stretch (limit ${limits.fretSpan})`);
     }
+    if (bar.positionShifts > limits.positionShifts) {
+      reasons.push(
+        `${bar.positionShifts} hand position shifts (limit ${limits.positionShifts} per bar)`,
+      );
+    }
+    if (bar.fullBarre && !limits.allowFullBarres) {
+      reasons.push("Full barre exceeds the level");
+    } else if (bar.barreWidth > limits.barreWidth) {
+      reasons.push(
+        `Barre covers ${bar.barreWidth} strings (limit ${limits.barreWidth})`,
+      );
+    }
+    if (reasons.length) difficultChordBars.push(number);
+    if (bar.shortestAttackTicks < limits.shortestAttackTicks) {
+      const subdivision = level === 1 ? "eighth notes" : "sixteenth notes";
+      reasons.push(
+        bar.shortestMelodyAttackTicks < limits.shortestAttackTicks
+          ? `Fast melody kept at its original timing (notes shorter than ${subdivision})`
+          : `Notes shorter than ${subdivision}`,
+      );
+    }
+    if (bar.attacksPerQuarter > limits.attacksPerQuarter) {
+      reasons.push(
+        `${bar.attacksPerQuarter} attacks in one quarter-note beat (limit ${limits.attacksPerQuarter})`,
+      );
+    }
+    if (bar.melodyCovered)
+      reasons.push("Accompaniment sounds above the melody");
+    const unsupported = techniquesByBar.get(number);
+    if (unsupported)
+      reasons.push(
+        `Techniques above this level include ${unsupported.join(", ")}`,
+      );
+    return reasons.length ? [{ bar: number, reasons }] : [];
   });
   return {
     difficultChordBars,
-    difficultBars: [...difficultBars].sort((a, b) => a - b),
+    difficultBars: warnings.map(({ bar }) => bar),
+    difficultyWarnings: warnings,
   };
 }
 

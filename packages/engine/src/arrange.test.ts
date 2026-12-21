@@ -313,6 +313,18 @@ describe("Rhythm Study", () => {
       const bars = result.score.tracks[0].staves[0].bars;
       expect(result.rhythmCellsSimplified).toBe(cells);
       expect(result.difficultBars).toEqual(warnings);
+      if (level === 1) {
+        expect(result.difficultyWarnings[0]).toEqual({
+          bar: 1,
+          reasons: ["4 attacks in one quarter-note beat (limit 3)"],
+        });
+        expect(result.difficultyWarnings[1]).toMatchObject({ bar: 2 });
+        expect(result.difficultyWarnings[1].reasons).toContain(
+          "Fast melody kept at its original timing (notes shorter than eighth notes)",
+        );
+      } else {
+        expect(result.difficultyWarnings).toEqual([]);
+      }
       expect(bars[2].voices[1].beats[0].playbackDuration).toBe(bassTicks);
       expect(bars[2].voices[1].beats[0].displayDuration).toBe(bassTicks);
       expect(bars[2].voices[0].beats[1].notes[0].tieOrigin).toBe(
@@ -357,6 +369,9 @@ describe("Rhythm Study", () => {
     const result = arrange(original, 0, 2);
     expect(result.difficultChordBars).toEqual([]);
     expect(result.difficultBars).toEqual([1]);
+    expect(result.difficultyWarnings).toEqual([
+      { bar: 1, reasons: ["Accompaniment sounds above the melody"] },
+    ]);
     expect(result.melodyCandidates.size).toBe(2);
     expect([...result.melodyCandidates].map((note) => note.realValue)).toEqual([
       64, 55,

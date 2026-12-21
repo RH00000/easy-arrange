@@ -32,7 +32,7 @@ The global pass uses dynamic programming over successive attacks across voices. 
 
 The rhythm pass merges straight, contiguous short beats that fill a complete grid cell in a voice. It can sustain an on-grid accompaniment attack through repeated tones or a rest, or leave a cell silent when it starts with a rest and only contains eligible accompaniment. It protects melody candidates, ties, tuplets, swing and technique-sensitive material. Extending accompaniment through a rest requires that no intervening attack in another voice on the same staff needs that space.
 
-The engine compares melody pitch, bar and voice position, display and playback ticks, release and tie links against the melody after grace removal. Final warnings combine voicing limits, attacks per quarter, shortest attacked subdivision, disallowed techniques and cases where sounding accompaniment covers the melody. A fast melody can remain audible at its original timing in a flagged bar.
+The engine compares melody pitch, bar and voice position, display and playback ticks, release and tie links against the melody after grace removal. Final warnings report the applicable voicing limits, attacks per quarter, shortest attacked subdivision, disallowed techniques and cases where sounding accompaniment covers the melody. A separate minimum for melody attacks lets a warning identify fast melody that kept its timing.
 
 ## Timing and listening
 

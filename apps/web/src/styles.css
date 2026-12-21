@@ -422,6 +422,15 @@ h1 em {
 .difficulty-warning strong {
   font-size: 1rem;
 }
+.difficulty-warning ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  max-block-size: 10rem;
+  overflow-y: auto;
+}
+.difficulty-warning li + li {
+  margin-block-start: 4px;
+}
 .tab-note {
   margin: 14px 26px 0;
   color: #4e5c4d;

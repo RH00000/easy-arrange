@@ -231,6 +231,7 @@ export function arrange(
       rhythmCellsSimplified: 0,
       difficultChordBars: [],
       difficultBars: [],
+      difficultyWarnings: [],
       melodyCandidates: findMelodyCandidates(track),
     };
   }

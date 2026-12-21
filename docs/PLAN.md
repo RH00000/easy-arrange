@@ -28,7 +28,8 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 - [x] **F3** Simplify rhythm and apply the final melody-on-top and difficulty validation.
 - [x] **F3 · Richard verified** Listen to Original and Beginner in Capo Study to check the F chord, sustained tie and following melody after capo search and re-fingering.
 - [x] **F3 · Richard verified** Listen to Original and Intermediate in Capo Study to confirm the restored full F voicing and sustained tie.
-- [ ] **F3 · needs Richard** Compare Original with Beginner and Intermediate in Rhythm Study. Listen for the held melody and quick notes over the simpler bass rhythm.
+- [x] **F3 · Richard verified** Compare Original with Beginner and Intermediate in Rhythm Study. Listen for the held melody and quick notes over the simpler bass rhythm.
+- [x] **F2, F3** Explain why each bar exceeds the selected level, including when fast melody keeps its original timing.
 - [ ] **F2, F4** Benchmark level switching on the agreed four-minute score, then add selectable loop bounds and test comparison and playback.
 
 ## Week 4 · export and public release

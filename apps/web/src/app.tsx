@@ -89,11 +89,7 @@ export function App() {
   const ornaments = arrangement?.ornamentsRemoved ?? 0;
   const graceNotes = arrangement?.graceNotesRemoved ?? 0;
   const rhythmCells = arrangement?.rhythmCellsSimplified ?? 0;
-  const difficultBars =
-    arrangement?.difficultBars.map((number) => {
-      const bar = arrangement.score.masterBars[number - 1];
-      return bar.isAnacrusis ? "the pickup" : `bar ${bar.barNumberText}`;
-    }) ?? [];
+  const difficultyWarnings = arrangement?.difficultyWarnings ?? [];
   const sourceTitle =
     loaded?.score.title.trim() || loaded?.fileName.replace(/\.[^.]+$/, "");
 
@@ -299,15 +295,30 @@ export function App() {
                 {result.error}
               </p>
             )}
-            {view === "arrangement" && difficultBars.length > 0 && (
-              <div class="score-alert difficulty-warning" role="status">
-                <strong>Difficulty warning</strong>
-                <span>
-                  Above {level === 1 ? "Beginner" : "Intermediate"} in{" "}
-                  {difficultBars.join(", ")}. The melody is preserved.
-                </span>
-              </div>
-            )}
+            {view === "arrangement" &&
+              arrangement &&
+              difficultyWarnings.length > 0 && (
+                <div class="score-alert difficulty-warning" role="status">
+                  <strong>Difficulty warning</strong>
+                  <span>Above {level === 1 ? "Beginner" : "Intermediate"}</span>
+                  <ul aria-label="Difficulty reasons by bar" tabIndex={0}>
+                    {difficultyWarnings.map(({ bar, reasons }) => {
+                      const measure = arrangement.score.masterBars[bar - 1];
+                      return (
+                        <li key={bar}>
+                          <b>
+                            {measure.isAnacrusis
+                              ? "Pickup"
+                              : `Bar ${measure.barNumberText || bar}`}
+                          </b>
+                          {" · "}
+                          {reasons.join(" · ")}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
             {visibleScore ? (
               <ScorePlayer
                 score={visibleScore}
