@@ -1,0 +1,12 @@
+\title "Export Study"
+\tempo 96
+\track "Guide guitar"
+\ts (4 4) :1 0.6 |
+\ts (3 4) \tempo 120 \ro 0.5.2{d} |
+\rc 2 0.4.2{d} |
+\ts (2 4) 0.3.2
+\track "Practice guitar"
+:4 0.6 2.5{umordent} 2.4 0.3 |
+1.2.8{tu 3} 0.2.8{tu 3} 2.3.8{tu 3} 2.4.2 |
+0.3.4 2.3.4 0.3.4 |
+(0.6 2.5 2.4).2

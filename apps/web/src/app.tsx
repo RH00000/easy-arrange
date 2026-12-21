@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from "preact/hooks";
+import type { model } from "@coderline/alphatab";
 import { arrange, planArrangements } from "@easy-arrange/engine";
+import { exportScore } from "./export-score";
 import { extensions, importScore } from "./import-score";
 import {
   pickingAdvice,
@@ -47,6 +49,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
+  const [failedExport, setFailedExport] = useState<model.Score | null>(null);
 
   const plan = useMemo(
     () => loaded && planArrangements(loaded.score.tracks[trackIndex]),
@@ -76,6 +79,7 @@ export function App() {
   async function openFile(file: File) {
     const id = ++request.current;
     setError("");
+    setFailedExport(null);
     setBusy(true);
     try {
       const next = await importScore(file);
@@ -99,6 +103,34 @@ export function App() {
   }
 
   const arrangement = result?.arrangement;
+  const arrangementScore = arrangement?.score;
+
+  function downloadArrangement() {
+    if (!arrangementScore || !loaded || !level || busy) return;
+    setFailedExport(null);
+    try {
+      const file = exportScore(
+        arrangementScore,
+        trackIndex,
+        loaded.fileName,
+        levelNames[level],
+      );
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(file);
+      link.href = url;
+      link.download = file.name;
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+      }
+    } catch {
+      setFailedExport(arrangementScore);
+    }
+  }
+
   const visibleScore = view === "original" ? loaded?.score : arrangement?.score;
   const pickingStyle = pickingByTrack[trackIndex] ?? "unspecified";
   const pickingTrack = visibleScore?.tracks[trackIndex];
@@ -414,6 +446,29 @@ export function App() {
                     {` · ${ornaments} ornament${ornaments === 1 ? "" : "s"} and ${graceNotes} grace note${graceNotes === 1 ? "" : "s"} removed`}
                     {rhythmCells > 0 &&
                       ` · ${rhythmCells} accompaniment ${rhythmCells === 1 ? "rhythm" : "rhythms"} simplified`}
+                  </span>
+                )}
+              </div>
+            )}
+            {view === "arrangement" && arrangementScore && (
+              <div class="practice-settings">
+                <button
+                  class="play-button"
+                  type="button"
+                  disabled={busy}
+                  onClick={downloadArrangement}
+                >
+                  Download GP7
+                </button>
+                <span class="rule-note">
+                  Selected track only. Layout and some notation may change.
+                  {arrangementScore.masterBars[0]?.isAnacrusis &&
+                    " TuxGuitar may pad the pickup to a full bar."}
+                </span>
+                {failedExport === arrangementScore && (
+                  <span class="import-error" role="alert">
+                    This arrangement couldn’t be exported. Try another target or
+                    score.
                   </span>
                 )}
               </div>

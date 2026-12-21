@@ -51,9 +51,9 @@ Both arranged levels preserve the same common open shapes in standard six-string
 
 ## F5 · Export
 
-- **Flow:** Download the arrangement as Guitar Pro 7 (.gp) using alphaTab's documented exporter. Keep the source in memory for comparison. See the [alphaTab exporter documentation](https://www.alphatab.net/docs/features/export/export-to-guitar-pro-7).
-- **Edge cases:** Handle missing titles, export errors and unsupported score metadata. Disclose known fidelity limits.
-- **Acceptance:** An exported arrangement reopens in Easy Arrange and in TuxGuitar or MuseScore without errors. Compare bar count and timing after re-import. Which tracks to include is open below.
+- **Flow:** Download the selected arrangement track as Guitar Pro 7 (.gp) using alphaTab's documented exporter. Keep the source in memory for comparison. See the [alphaTab exporter documentation](https://www.alphatab.net/docs/features/export/export-to-guitar-pro-7).
+- **Edge cases:** Use the source filename when the score has no title. Show an error if export fails. The single-track file omits embedded backing audio, and GP7 export can change layout and some notation. TuxGuitar 1.6.6 and 2.1.1 pad the Timing Study pickup to a full bar. Easy Arrange preserves its written length.
+- **Acceptance:** An exported arrangement reopens in Easy Arrange and TuxGuitar without errors. Compare bar count and timing after re-import.
 
 ## F6 · Privacy and hosting
 
@@ -69,6 +69,4 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 - **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check could undergrade both Brouwer No. 3 files when slowed. The [picking selector pilot](DIFFICULTY.md#advisory-picking-selector-pilot) uses the chosen style for practice guidance. [Fixed-tempo player checks](DIFFICULTY.md#player-check-without-a-teacher) can document which bars and techniques cause trouble. Gather independent evidence across players and held-out pieces before scoring those demands.
 
-- **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
-- **External editor.** Which editor and version define the export sign-off?
 - **Publishing.** Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?

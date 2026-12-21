@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const name = process.argv[2] ?? "ornament-study";
 const studies = [
+  "export-study",
   "ornament-study",
   "grace-study",
   "voicing-study",
