@@ -1,21 +1,19 @@
 import { importer, type model } from "@coderline/alphatab";
 import { trackNotes } from "@easy-arrange/engine";
 
+const musicXmlExtensions = [".musicxml", ".xml", ".mxl"];
 export const extensions = [
   ".gp3",
   ".gp4",
   ".gp5",
   ".gpx",
   ".gp",
-  ".musicxml",
-  ".xml",
-  ".mxl",
+  ...musicXmlExtensions,
 ];
 
 export async function importScore(file: File) {
-  if (
-    !extensions.some((extension) => file.name.toLowerCase().endsWith(extension))
-  ) {
+  const name = file.name.toLowerCase();
+  if (!extensions.some((extension) => name.endsWith(extension))) {
     throw new Error("Choose a Guitar Pro or MusicXML file.");
   }
   if (file.size === 0) throw new Error("This file is empty.");
@@ -43,6 +41,11 @@ export async function importScore(file: File) {
     return false;
   });
   if (!score.masterBars.length || !tracks.length) {
+    if (musicXmlExtensions.some((extension) => name.endsWith(extension))) {
+      throw new Error(
+        "No playable tablature was found. Export the MusicXML with a tablature staff, explicit string tuning, and each note’s string and fret.",
+      );
+    }
     throw new Error(
       "This score has no playable tablature track with string and fret assignments.",
     );

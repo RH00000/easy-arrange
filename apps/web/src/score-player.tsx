@@ -1,5 +1,6 @@
 import {
   AlphaTabApi,
+  PlayerMode,
   ScrollMode,
   StaveProfile,
   synth,
@@ -26,6 +27,7 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
   const [playing, setPlaying] = useState(false);
   const [rendered, setRendered] = useState(false);
   const [error, setError] = useState("");
+  const [renderDelayed, setRenderDelayed] = useState(false);
   const [time, setTime] = useState({ current: 0, end: 0 });
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
       core: { fontDirectory: `${base}font/` },
       display: { staveProfile: StaveProfile.ScoreTab, padding: [24, 28] },
       player: {
-        enablePlayer: true,
+        playerMode: PlayerMode.EnabledSynthesizer,
         soundFont: `${base}soundfont/sonivox.sf2`,
         scrollMode: ScrollMode.Off,
       },
@@ -43,7 +45,15 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
     api.error.on(() =>
       setError("The score or playback assets could not be loaded."),
     );
-    api.renderFinished.on(() => setRendered(true));
+    const renderDeadline = window.setTimeout(
+      () => setRenderDelayed(true),
+      12_000,
+    );
+    api.renderFinished.on(() => {
+      window.clearTimeout(renderDeadline);
+      setRenderDelayed(false);
+      setRendered(true);
+    });
     api.playerReady.on(() => {
       api.changeTrackSolo([score.tracks[trackIndex]], true);
       setReady(true);
@@ -57,6 +67,7 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
     api.renderScore(score, [trackIndex]);
 
     return () => {
+      window.clearTimeout(renderDeadline);
       apiRef.current = null;
       api.destroy();
     };
@@ -104,7 +115,13 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
           {error}
         </p>
       )}
-      {!rendered && !error && (
+      {renderDelayed && !error && (
+        <p class="score-alert" role="alert">
+          The notation hasn't rendered. Reload the page if the score doesn't
+          appear.
+        </p>
+      )}
+      {!rendered && !renderDelayed && !error && (
         <p class="score-alert" role="status">
           Rendering score…
         </p>
@@ -113,7 +130,7 @@ export function ScorePlayer({ score, trackIndex, speed, loop }: Props) {
         class="notation"
         ref={surface}
         aria-label="Guitar score"
-        aria-busy={!rendered && !error}
+        aria-busy={!rendered && !renderDelayed && !error}
       />
     </>
   );
