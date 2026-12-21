@@ -68,5 +68,3 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 ## Open questions
 
 - **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check could undergrade both Brouwer No. 3 files when slowed. The [picking selector pilot](DIFFICULTY.md#advisory-picking-selector-pilot) uses the chosen style for practice guidance. [Fixed-tempo player checks](DIFFICULTY.md#player-check-without-a-teacher) can document which bars and techniques cause trouble. Gather independent evidence across players and held-out pieces before scoring those demands.
-
-- **Publishing.** Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?

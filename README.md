@@ -2,6 +2,8 @@
 
 Open a Guitar Pro or MusicXML tab and compare the original with an ornament-free practice version. File contents stay in browser memory. The first slice removes turns and mordents for beginner and intermediate, and gives you the unmodified score at the original level.
 
+Try it at [rh00000.github.io/easy-arrange](https://rh00000.github.io/easy-arrange/).
+
 ## Run locally
 
 Use Node.js 22.12+ and pnpm 9.15.0.

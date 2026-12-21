@@ -42,5 +42,5 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 
 - [x] **F5** Add a local GP7 download and round-trip tests, then verify in the agreed external editor.
 - [x] **F1, F4, F5** Run the browser acceptance matrix and resolve remaining import, comparison and export failures.
-- [ ] **F6** Verify Pages deployment under the project path and confirm zero score data leaves the browser.
+- [x] **F6** Verify Pages deployment under the project path and confirm zero score data leaves the browser.
 - [ ] **F3, F6 · needs Richard** Confirm remaining listening checks and the release decision.
