@@ -64,7 +64,7 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Difficulty calibration.** The [whole-piece pilot](DIFFICULTY.md#whole-piece-calibration-pilot) informed the approved Beginner onset and four-string rules. Gather teacher labels for tempo, picking, and hand-position demands before revising those checks. See the [remaining comparisons](DIFFICULTY.md#teacher-review).
+- **Difficulty calibration.** The [follow-up pilot](DIFFICULTY.md#follow-up-pilot) found that a hand-position estimate plus a speed check matched the target pieces at selected tempos. It undergraded both Brouwer No. 3 files when slowed, and the string-skip check flagged parts of Carulli's Andantino. Gather teacher labels for tempo, picking and hand-position demands before revising those checks or considering a picking-style input.
 
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?

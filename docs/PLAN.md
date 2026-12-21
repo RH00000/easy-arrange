@@ -33,6 +33,7 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 - [x] **F2, F3** Grade the original before offering easier targets, regrade and verify the outputs, and document the published standards and calibration gaps.
 - [x] **F2** Compare the current grade and candidate rules on complete scores across all three published reference bands. Present the proposal for approval.
 - [x] **F2, F3** Apply the approved Beginner onset and four-string rules to source grading and arrangement validation. Rerun the published pilot and regression suite.
+- [x] **F2** Compare hand-position and picking-demand trials on the three repertoire mismatches, both Brouwer No. 3 encodings, and the controls. Record the grades and bars for review.
 - [ ] **F2, F4** Benchmark level switching on the agreed four-minute score, then add selectable loop bounds and test comparison and playback.
 
 ## Week 4 · export and public release

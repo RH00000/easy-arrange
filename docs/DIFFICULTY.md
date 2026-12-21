@@ -74,6 +74,46 @@ The pilot used the production grader as the baseline and edited copies of the me
 
 After Richard approved onset counting and the four-string allowance, the production grader matched the pilot candidate on all seven works, all five controls, and all four alternate GP5 imports. The waltz passed Beginner with no flagged bars. Agreement with the published reference bands was 4/7.
 
+## Follow-up pilot
+
+I regraded the three unresolved repertoire cases and both encodings of Brouwer No. 3 from the first pilot. I used the same written bars and added Brouwer No. 7 as a held-out Intermediate study from the same GPX collection. The experiments used a copy of the grader in `.generated/`. The table lists the grade and its grade-setting bars. For Intermediate, these bars failed Beginner. For Advanced, they failed Intermediate.
+
+- **Hand model.** Intersect the four-fret hand positions available at successive fretted attacks, carrying the range over barlines. Count a move in the receiving bar when the ranges no longer intersect. Keep the existing span checks and numeric shift limits. This is a lower bound on movement over the written bars. It lacks left-hand finger assignments and does not account for preparation during rests or expanded repeat paths.
+- **Hand model plus speed trial.** For Beginner only, replace the current rhythmic ceilings with a sixteenth-note floor and a trial ceiling of five distinct onsets per second. Estimate the peak rate from the busiest quarter-note window times quarter-note BPM divided by 60. Use the file's initial tempo as a fixed assumption for the Brouwer studies and the other encoded controls, and test 60 and 84 BPM scenarios for Carulli's Andantino and Sor's lesson. The table uses 60 BPM for those two transcriptions. These are sensitivity tests without teacher-confirmed tempos. The Villa-Lobos No. 8 file contains tempo changes, so its trial holds the initial tempo fixed. Its Advanced grade is set by the trials' Intermediate checks, which do not use tempo.
+
+| Complete piece | Published band | Production grade and bars | Hand model and bars | Hand model plus speed and bars |
+| --- | --- | --- | --- | --- |
+| Carulli, Andantino, Op. 241 No. 5 | RCM 1 · Beginner | **Advanced** · 9, 11, 15 | **Intermediate** · 1–16 | **Beginner** · none at 60 BPM. **Intermediate** · 1–16 at 84 BPM. |
+| Sor, Leçon in C, Op. 60 No. 1 | ABRSM 1 · Beginner | **Intermediate** · 7, 10, 13–16 | **Beginner** · none | **Beginner** · none at 60 or 84 BPM |
+| Brouwer, Estudio No. 6 · GPX | RCM 6 · Intermediate | **Advanced** · 1–7, 16–17 | **Intermediate** · 1–17 | **Intermediate** · 1–17 at file tempo 120 BPM |
+| Brouwer, Estudio No. 3 · GPX | RCM 5 · Intermediate | **Intermediate** · 1–4, 7–12 | **Beginner** · none | **Intermediate** · 1–14 at file tempo 200 BPM |
+| Brouwer, Estudio No. 3 · GP5 | RCM 5 · Intermediate | **Advanced** · 1, 3, 7, 9, 11 | **Beginner** · none | **Intermediate** · 1–13 at file tempo 200 BPM |
+| Brouwer, Estudio No. 7 · GPX (held out) | [RCM 6 · Intermediate](https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=41) | **Intermediate** · 1–5, 8–9, 12–18, 21–25 | **Intermediate** · same bars | **Intermediate** · same bars at file tempo 220 BPM |
+
+Carulli and Sor needed zero moves under the hand model. Each Brouwer No. 3 file needed one move in bars 7–10, within the Beginner limit of one per bar. Brouwer No. 6 needed one move in each of bars 4, 7, 9, 12, 14 and 16, with five of those on the first fretted attack after a barline. That corrects the misleading bar-local shift counts while preserving some evidence of changes in hand location.
+
+The speed trial matched both Brouwer No. 3 files at their encoded tempo. Their peak rate was 6.67 onsets per second. At quarter note = 120 they both fell to 4 onsets per second and were graded Beginner with no flags. Brouwer No. 6 also fell to Beginner at 60 BPM. The grade can depend on a file's playback setting, which may be set for practice.
+
+### Picking technique and a tempo-independent check
+
+Classical guitar commonly uses the thumb and fingers. Brouwer No. 3 specifically works a thumb, index and middle finger pattern. Hybrid picking uses a pick alongside free fingers and is a different way of producing attacks. The app grades the notes and certain marked effects, such as brush and rasgueado. It has no picking-style input or profile in the grading path. The rhythm simplifier checks explicit pick strokes before merging beats, and re-fingering clears stale finger annotations on notes it moves. [Yamaha on classical right-hand technique](https://hub.yamaha.com/music-educators/instruments/guitars-education/the-basics-of-teaching-classical-guitar/) · [Berklee on hybrid picking](https://assets.online.berklee.edu/handbooks/berklee-online-guitar-handbook.pdf#page=52) · [Marmara thesis on Brouwer No. 3](https://katalog.marmara.edu.tr/veriler/yordambt/cokluortam/3A/T0052399.pdf#page=47)
+
+The GPX files had right-hand finger labels on 6 of 184 attacks in Brouwer No. 3 and 12 of 210 in No. 6. No. 3 in GP5 had zero labels on 130 attacks. None of these imports marked pick strokes. A control that adds finger labels and then adds pick strokes to identical notes confirms the production grade stays the same. Sparse or missing marks give weak evidence of how a player actually attacks the strings.
+
+| Work | Within-bar transitions to a disjoint set of strings | Transitions skipping at least one string | Treble onsets over a held bass note |
+| --- | ---: | ---: | ---: |
+| Carulli, Andantino | 91% | 32% | 45 |
+| Sor, Leçon in C | 77% | 26% | 0 |
+| Brouwer No. 6 · GPX | 100% | 31% | 96 |
+| Brouwer No. 3 · GPX | 65% | 64% | 97 |
+| Brouwer No. 3 · GP5 | 66% | 64% | 40 |
+
+The counts use successive attacked string sets within each written bar. A skip means even the nearest pair of strings has at least one string between them. The held-bass count uses the earlier bass attacks' modeled releases. These measures describe the tab layout and overlap and do not identify a player's fingers or pick.
+
+I also tried flagging any bar with at least eight onsets and skips on at least half its successive transitions. At 60 BPM this kept Brouwer No. 3 Intermediate in both encodings (GPX bars 1–13, GP5 bars 1–12), but it also raised the Andantino to Intermediate (bars 7, 13–14) and still let Brouwer No. 6 grade Beginner. The share of crossings alone is also a poor match for these bands, since the Andantino changes strings on a greater share of transitions than No. 3. Keep these measurements advisory until players annotate the actual right-hand pattern, voicing and performance tempo.
+
+Carulli's Waltz remained Beginner with no flags at 100 BPM. All five original controls retained the same grades and flags in both models and the skip check at 60 BPM. The four-fretted-note and large-shift controls were Intermediate at bar 1. The lightly fretted four-note control was Beginner without flags. The full barre and fast melody were Advanced at bar 1. Both Villa-Lobos controls remained Advanced. The model reduced their flagged bars from 35 to 31 for No. 8 and from 34 to 10 for No. 5.
+
 ## Fidelity and workflow checks
 
 The engine protects the highest pitched non-grace attack at each onset and follows its ties. It compares the protected notes directly with the import for sounding pitch, written and playback onset and duration, release, tie links, dynamics and accents. It checks every retained attack for a matching source pitch, onset, voice, dynamics and accent. It also compares bar start and duration, meter, swing, pickups, repeats, endings and per-voice tick totals. These checks can detect wrong pitches, displaced attacks and measures that still have the right total duration but a different meter.
