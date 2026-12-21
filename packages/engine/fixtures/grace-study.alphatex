@@ -1,0 +1,9 @@
+\title "Grace Study"
+\artist "Easy Arrange"
+\tempo 90
+\ts (2 4) \ac :8 7.2{gr bb} (2.5 0.1) |
+:4 (3.5 1.2) 3.2 |
+:8 8.1{gr bb} :4 0.1 :8 9.2{gr ob} :4 1.1 |
+:4 5.2 -.2
+\voice
+r.8 | :4 5.1 r | :2 3.5 | :2 3.5

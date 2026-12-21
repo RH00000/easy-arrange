@@ -26,7 +26,7 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 | Techniques                                                                    | Ordinary fretted/open notes, chords, rests and ties | Beginner techniques plus hammer-ons, pull-offs, slides and vibrato | As imported  |
 | Shortest attacked subdivision                                                 | Eighth note                                         | Sixteenth note                                                     | As imported  |
 
-Measure attack density in half-open quarter-note windows from the start of each bar using all voices. Ties count only at the initial attack. Measure changes between consecutive fretted positions in each bar, ignoring open-only events. The player reports only implemented simplification; the ornament-only slice does not certify either difficulty level.
+Measure attack density in half-open quarter-note windows from the start of each bar using all voices. Ties count only at the initial attack. Measure changes between consecutive fretted positions in each bar, ignoring open-only events. The player reports the simplification it applies. Full difficulty certification requires final validation.
 
 ## F3 · Simplification engine
 

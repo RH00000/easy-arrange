@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { exporter, importer, model, Settings } from "@coderline/alphatab";
+import { exporter, importer, midi, model, Settings } from "@coderline/alphatab";
 import { describe, expect, it } from "vitest";
 import { arrange, trackNotes, validateTiming } from "./index";
 
@@ -40,11 +40,10 @@ describe("ornament rule and timing validator", () => {
 
   it("returns the exact original object at level 3", () => {
     const original = study();
-    expect(arrange(original, 0, 3)).toEqual({
-      score: original,
-      ornamentsRemoved: 0,
-    });
-    expect(arrange(original, 0, 3).score).toBe(original);
+    const result = arrange(original, 0, 3);
+    expect(result.score).toBe(original);
+    expect(result.ornamentsRemoved).toBe(0);
+    expect(result.graceNotesRemoved).toBe(0);
   });
 
   it("rejects a missing bar", () => {
@@ -76,6 +75,105 @@ describe("ornament rule and timing validator", () => {
     expect(ornaments(imported.tracks[0])).toHaveLength(2);
     expect(() => validateTiming(original, imported)).not.toThrow();
     expect(arrange(imported, 0, 1).ornamentsRemoved).toBe(2);
+  });
+});
+
+describe("Grace Study", () => {
+  function attacks(score: model.Score) {
+    const file = new midi.MidiFile();
+    const handler = new midi.AlphaSynthMidiFileHandler(file, true);
+    new midi.MidiFileGenerator(score, settings, handler).generate();
+    return file.events
+      .filter((event) => event instanceof midi.NoteOnEvent)
+      .map((event) => [event.tick, event.noteKey]);
+  }
+
+  it.each([1, 2] as const)(
+    "silences leading, cross-bar and on-beat grace notes at level %s",
+    (level) => {
+      const original = study("grace-study");
+      const { score, graceNotesRemoved } = arrange(original, 0, level);
+      expect(graceNotesRemoved).toBe(3);
+
+      const profile = (version: model.Score) =>
+        version.tracks[0].staves[0].bars.map((bar) =>
+          bar.voices.map((voice) =>
+            voice.beats.map((beat) => [
+              beat.displayStart,
+              beat.displayDuration,
+              beat.playbackStart,
+              beat.playbackDuration,
+            ]),
+          ),
+        );
+      expect(profile(score)).toEqual(profile(original));
+      expect(() => validateTiming(original, score)).not.toThrow();
+
+      const removedPitches = [...trackNotes(original.tracks[0])]
+        .filter((note) => note.beat.graceType !== model.GraceType.None)
+        .map((note) => note.realValue);
+      expect(removedPitches).toHaveLength(3);
+      expect(
+        attacks(original).filter(([, pitch]) => removedPitches.includes(pitch)),
+      ).toHaveLength(3);
+      expect(attacks(score)).toEqual(
+        attacks(original).filter(
+          ([, pitch]) => !removedPitches.includes(pitch),
+        ),
+      );
+      expect(
+        [...trackNotes(score.tracks[0])].every(
+          (note) => note.beat.graceType === model.GraceType.None,
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it("tags the highest sounding attack across voices and its tied continuation", () => {
+    const original = study("grace-study");
+    const { score, melodyCandidates } = arrange(original, 0, 1);
+    const bars = score.tracks[0].staves[0].bars;
+    const otherVoice = bars[1].voices[1].beats[0].notes[0];
+    expect(melodyCandidates.has(otherVoice)).toBe(true);
+    expect(
+      bars[1].voices[0].beats[0].notes.some((note) =>
+        melodyCandidates.has(note),
+      ),
+    ).toBe(false);
+    expect(melodyCandidates.has(bars[0].voices[0].beats[1].notes[1])).toBe(
+      true,
+    );
+    const tiedBeats = bars[3].voices[0].beats;
+    expect(tiedBeats.every((beat) => melodyCandidates.has(beat.notes[0]))).toBe(
+      true,
+    );
+    const arrangedNotes = new Set(trackNotes(score.tracks[0]));
+    expect([...melodyCandidates].every((note) => arrangedNotes.has(note))).toBe(
+      true,
+    );
+  });
+
+  it("keeps a grace-only pickup's duration and the following bar's start", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      String.raw`\ts (2 4) \ac :8 7.2{gr bb} | :2 1.2`,
+    );
+    const { score, graceNotesRemoved } = arrange(original, 0, 1);
+    expect(graceNotesRemoved).toBe(1);
+    expect(score.masterBars.map((bar) => bar.start)).toEqual([0, 120]);
+    expect([...trackNotes(score.tracks[0])]).toHaveLength(1);
+    expect(() => validateTiming(original, score)).not.toThrow();
+  });
+
+  it("keeps a main note that was tied from a removed bend grace", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      ":4 5.2{gr b} -.2 2.3 4.3 5.3",
+    );
+    const { score, melodyCandidates } = arrange(original, 0, 1);
+    const main = score.tracks[0].staves[0].bars[0].voices[0].beats[1].notes[0];
+    expect(main.tieOrigin).toBeNull();
+    expect(main.isTieDestination).toBe(false);
+    expect(melodyCandidates.has(main)).toBe(true);
+    expect(attacks(score)[0]).toEqual([480, main.realValue]);
   });
 });
 

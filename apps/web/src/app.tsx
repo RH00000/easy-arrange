@@ -80,6 +80,7 @@ export function App() {
   const arrangement = result?.arrangement;
   const visibleScore = view === "original" ? loaded?.score : arrangement?.score;
   const ornaments = arrangement?.ornamentsRemoved ?? 0;
+  const graceNotes = arrangement?.graceNotesRemoved ?? 0;
   const sourceTitle =
     loaded?.score.title.trim() || loaded?.fileName.replace(/\.[^.]+$/, "");
 
@@ -205,7 +206,8 @@ export function App() {
                 <option value={3}>3 · Original</option>
               </select>
               <p class="rule-note">
-                Beginner and intermediate currently remove turns and mordents.
+                Beginner and intermediate remove grace notes, turns, and
+                mordents.
               </p>
             </section>
           </aside>
@@ -268,7 +270,7 @@ export function App() {
                   <span class="rule-result" role="status">
                     {level === 3
                       ? "Original level"
-                      : `${ornaments} ornament${ornaments === 1 ? "" : "s"} removed`}
+                      : `${ornaments} ornament${ornaments === 1 ? "" : "s"} and ${graceNotes} grace note${graceNotes === 1 ? "" : "s"} removed`}
                   </span>
                 )}
               </div>
