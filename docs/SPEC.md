@@ -60,7 +60,7 @@ Piano/MIDI-to-guitar conversion (v2), audio input, a tab library or search, acco
 
 ## Open questions
 
-- **Capo and transposition.** What maximum capo fret and transposition policy are acceptable?
+- **Capo and transposition.** Proposal for Levels 1 and 2: evaluate fret 0 (no capo) through fret 5, using one capo setting for the selected track and preserving the exact sounding pitches of retained notes. Include the imported setting as a baseline even if it is above fret 5. Change capo only for a more playable arrangement under the selected level's limits and re-fingering costs. Prefer the imported setting on ties, then the lowest fret. Leave key changes out of v1. Awaiting Richard's approval.
 - **Export scope.** Should GP7 export contain the selected arrangement track alone or the entire score with that track replaced?
 - **Benchmark and external editor.** Which desktop/browser, four-minute benchmark score and external editor/version define the performance and export sign-off?
 - **Publishing.** Does the GitHub account support Pages from a private repository, and should the published site be publicly accessible from that repository?
