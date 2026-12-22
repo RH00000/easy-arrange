@@ -4,7 +4,7 @@ Open a Guitar Pro or MusicXML guitar tab, get a Beginner or Intermediate version
 
 Difficulty grades are estimates and haven't been checked by guitarists yet. Bars that are still too hard are flagged with the reasons.
 
-Try it at [rh00000.github.io/easy-arrange](https://rh00000.github.io/easy-arrange/). There's a sample if you don't have a tab file. Send feedback through [GitHub issues](https://github.com/RH00000/easy-arrange/issues/new).
+Try it at [rh00000.github.io/easy-arrange](https://rh00000.github.io/easy-arrange/). There's a sample if you don't have a tab file. Send feedback through [this form](https://docs.google.com/forms/d/e/1FAIpQLSdFnGo6D4Qc6-cOrFdCpUZ5qzq98vmH24c064Y5DjxXhOSqWg/viewform), which needs no account, or [GitHub issues](https://github.com/RH00000/easy-arrange/issues/new).
 
 ## Run locally
 

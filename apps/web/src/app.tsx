@@ -343,11 +343,19 @@ export function App() {
         <p>
           Your files stay on this computer.{" "}
           <a
+            href="https://docs.google.com/forms/d/e/1FAIpQLSdFnGo6D4Qc6-cOrFdCpUZ5qzq98vmH24c064Y5DjxXhOSqWg/viewform"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Give feedback
+          </a>{" "}
+          or{" "}
+          <a
             href="https://github.com/RH00000/easy-arrange/issues/new"
             target="_blank"
             rel="noreferrer"
           >
-            Give feedback on GitHub
+            report on GitHub
           </a>
         </p>
       </header>

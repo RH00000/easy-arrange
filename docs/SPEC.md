@@ -58,7 +58,7 @@ Both arranged levels preserve the same common open shapes in standard six-string
 
 ## F6 · Privacy and hosting
 
-- **Flow:** Open the static GitHub Pages site without signing in. The header links to a new GitHub issue for feedback, which opens in a new tab so the open score is kept. Assets are served with the site, and score data lives in browser memory.
+- **Flow:** Open the static GitHub Pages site without signing in. The header links to a Google Form for feedback, which needs no account, and to a new GitHub issue. Both open in a new tab so the open score is kept. Assets are served with the site, and score data lives in browser memory.
 - **Edge cases:** Reload clears the workspace. A project-site base path must load fonts, worker/worklet and soundfont. Explain missing playback assets in the UI.
 - **Acceptance:** A production build works under a project path and deploys from GitHub Actions on main. No analytics, application accounts, uploads, durable score storage or third-party runtime requests.
 
