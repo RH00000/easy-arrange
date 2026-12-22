@@ -89,6 +89,7 @@ export function App() {
   const [pickingByTrack, setPickingByTrack] = useState<
     Partial<Record<number, PickingStyle>>
   >({});
+  const [thinFast, setThinFast] = useState(false);
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
   const [tone, setTone] = useState<GuitarTone>("written");
@@ -110,7 +111,7 @@ export function App() {
     if (!loaded || !level) return null;
     try {
       return {
-        arrangement: arrange(loaded.score, trackIndex, level),
+        arrangement: arrange(loaded.score, trackIndex, level, thinFast),
         error: "",
       };
     } catch (error) {
@@ -122,7 +123,7 @@ export function App() {
             : "The arrangement couldn't be prepared.",
       };
     }
-  }, [loaded, trackIndex, level]);
+  }, [loaded, trackIndex, level, thinFast]);
 
   async function openFile(file: File) {
     const id = ++request.current;
@@ -137,6 +138,7 @@ export function App() {
       setPreferredTarget(1);
       setPickingByTrack({});
       setTone("written");
+      setThinFast(false);
       setLoopBars({ start: 0, end: next.score.masterBars.length - 1 });
       setLoaded({ ...next, id });
     } catch (error) {
@@ -202,6 +204,7 @@ export function App() {
         .map((staff) => staff.capo),
     ),
   ];
+  const fastNotes = arrangement?.fastNotesRemoved ?? 0;
   const ornaments = arrangement?.ornamentsRemoved ?? 0;
   const graceNotes = arrangement?.graceNotesRemoved ?? 0;
   const chordNotes = arrangement?.chordNotesRemoved ?? 0;
@@ -211,6 +214,7 @@ export function App() {
   const sourceTitle =
     loaded?.score.title.trim() || loaded?.fileName.replace(/\.[^.]+$/, "");
   const removed = [
+    fastNotes > 0 && count(fastNotes, "fast note"),
     ornaments > 0 && count(ornaments, "ornament"),
     graceNotes > 0 && count(graceNotes, "grace note"),
     chordNotes > 0 && count(chordNotes, "chord note"),
@@ -351,6 +355,22 @@ export function App() {
                       </option>
                     ))}
                   </select>
+                  <label class="check">
+                    <input
+                      type="checkbox"
+                      checked={thinFast}
+                      aria-describedby="thin-note"
+                      onChange={(event) => {
+                        setThinFast(event.currentTarget.checked);
+                        setView("arrangement");
+                      }}
+                    />
+                    Thin out fast melody
+                  </label>
+                  <p class="note" id="thin-note">
+                    Keeps the first note of each fast group and holds it. The
+                    notes you still play keep their pitch and timing.
+                  </p>
                 </>
               ) : (
                 <p class="note">
@@ -517,7 +537,7 @@ export function App() {
                 speed={speed}
                 tone={tone}
                 loopBars={loop ? loopBars : null}
-                key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? level : 3}`}
+                key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? `${level}:${thinFast}` : 3}`}
               >
                 <label>
                   Speed

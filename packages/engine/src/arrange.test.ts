@@ -435,6 +435,82 @@ describe("Rhythm Study", () => {
     }
   });
 
+  it.each([
+    ["sixteenths", ":16 0.1 1.1 3.1 5.1 :4 0.1 :2 r", 1, [0, 480, 960], 2],
+    ["eighth triplets", ":8 {tu 3} 0.1 1.1 3.1 :4 0.1 :2 r", 1, [0, 960], 2],
+    [
+      "thirty-seconds at Intermediate",
+      ":32 0.1 1.1 3.1 5.1 :8 0.1 :4 r :2 r",
+      2,
+      [0, 240, 480],
+      2,
+    ],
+    [
+      "a tie out of the cell",
+      ":16 0.1 1.1 3.1 5.1 -.1 r r r :2 r",
+      1,
+      [0, 480, 720],
+      1,
+    ],
+    [
+      "a tie that passes through the cell",
+      ":32 0.1 1.1 -.1 -.1 :8 -.1 :4 0.1 :2 r",
+      1,
+      [0, 120, 960],
+      0,
+    ],
+    [
+      "a rest on the beat",
+      ":16 r 1.1 3.1 5.1 :4 0.1 :2 r",
+      1,
+      [240, 480, 960],
+      1,
+    ],
+    ["a dotted rhythm", "0.1.8 {d} 1.1.16 :4 0.1 :2 r", 1, [0, 720, 960], 0],
+  ] as const)(
+    "thins fast melody on request: %s",
+    (_name, tex, level, onsets, removed) => {
+      const original = importer.ScoreLoader.loadAlphaTex(tex);
+      const attacks = (score: model.Score) =>
+        [...trackNotes(score.tracks[0])]
+          .filter((note) => !note.isTieDestination)
+          .map((note) => [note.beat.absolutePlaybackStart, note.realValue]);
+      const kept = arrange(original, 0, level);
+      expect(kept.fastNotesRemoved).toBe(0);
+      expect(attacks(kept.score)).toEqual(attacks(original));
+
+      const thinned = arrange(original, 0, level, true);
+      expect(thinned.fastNotesRemoved).toBe(removed);
+      expect(attacks(thinned.score)).toEqual(
+        attacks(original).filter(([tick]) =>
+          (onsets as readonly number[]).includes(tick),
+        ),
+      );
+      validateTiming(original, thinned.score);
+    },
+  );
+
+  it("does not thin a note held from a grace note", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      "3.1.16 {gr} 0.2.16 (-.1 1.3).16 -.1.8 0.1.4 r.2",
+    );
+    const result = arrange(original, 0, 1, true);
+    expect(result.fastNotesRemoved).toBe(0);
+    validateTiming(original, result.score);
+  });
+
+  it("holds a thinned note and clears its link to a removed note", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      ":16 5.1{h} 7.1 8.1{sl} 10.1 :4 0.1 :2 r",
+    );
+    const { score, difficultBars } = arrange(original, 0, 1, true);
+    const [first, second] = trackNotes(score.tracks[0]);
+    expect(first.beat.playbackDuration).toBe(480);
+    expect(first.isHammerPullOrigin).toBe(false);
+    expect(second.slideTarget).toBeNull();
+    expect(difficultBars).toEqual([]);
+  });
+
   it("keeps the landing note of a hammer-on in the accompaniment", () => {
     const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
       :8 0.1 :16 0.1 0.1 :4 r | :2 r

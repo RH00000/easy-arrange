@@ -1,5 +1,10 @@
 import { model } from "@coderline/alphatab";
-import { difficultyWarnings, gradeTrack, noteEnd } from "./passage";
+import {
+  difficultyProfiles,
+  difficultyWarnings,
+  gradeTrack,
+  noteEnd,
+} from "./passage";
 import { planRefingering } from "./refingering";
 import { simplifyRhythm } from "./rhythm";
 import { beatsUnderRing, planVoicings, type Position } from "./voicing";
@@ -94,6 +99,69 @@ function dropGraceNotes(track: model.Track) {
     // An entirely empty voice contributes no duration to a pickup bar.
     if (voice.beats.every((beat) => beat.isEmpty))
       firstGraceBeat.isEmpty = false;
+  }
+  return removed;
+}
+
+const cellDurations = new Map([
+  [240, model.Duration.Sixteenth],
+  [480, model.Duration.Eighth],
+  [960, model.Duration.Quarter],
+]);
+
+/** Keeps the first attack of each too-fast rhythm cell and holds it for the whole cell. */
+function thinFastNotes(track: model.Track, level: 1 | 2) {
+  const ticks = difficultyProfiles[level].shortestAttackTicks;
+  let removed = 0;
+  for (const staff of track.staves) {
+    if (!staff.isStringed || staff.isPercussion) continue;
+    for (const { beats } of staff.bars.flatMap((bar) => bar.voices)) {
+      for (let i = 0; i < beats.length; i++) {
+        const first = beats[i];
+        if (
+          first.graceType !== model.GraceType.None ||
+          first.displayDuration >= ticks ||
+          !first.notes.some(isRetainedAttack)
+        )
+          continue;
+        for (const [cell, duration] of cellDurations) {
+          // A tuplet may only line up with the beat again after a longer cell.
+          if (cell < ticks || (cell > ticks && !first.hasTuplet)) continue;
+          const end = first.displayStart + cell;
+          const last = beats.findIndex(
+            (beat, index) =>
+              index > i &&
+              beat.graceType === model.GraceType.None &&
+              beat.displayStart + beat.displayDuration === end,
+          );
+          if (first.displayStart % cell || last < 0) continue;
+          const dropped = beats.slice(i + 1, last + 1);
+          const attacks = dropped
+            .flatMap((beat) => beat.notes)
+            .filter(isRetainedAttack);
+          if (
+            !attacks.length ||
+            dropped.some((beat) => beat.automations.length) ||
+            // Dropping these would turn a held note into a new attack.
+            attacks.some((note) => {
+              let held = note;
+              while (held.tieDestination) held = held.tieDestination;
+              return !dropped.includes(held.beat);
+            })
+          )
+            break;
+          for (const note of dropped.flatMap((beat) => beat.notes))
+            unlinkNote(note);
+          beats.splice(i + 1, dropped.length);
+          first.duration = duration;
+          first.dots = 0;
+          first.tupletNumerator = -1;
+          first.tupletDenominator = -1;
+          removed += attacks.length;
+          break;
+        }
+      }
+    }
   }
   return removed;
 }
@@ -289,12 +357,14 @@ export function arrange(
   original: model.Score,
   trackIndex: number,
   level: Level,
+  thinFast = false,
 ) {
   const track = original.tracks[trackIndex];
   if (!track) throw new Error("Choose a valid track.");
   if (level === 3) {
     return {
       score: original,
+      fastNotesRemoved: 0,
       ornamentsRemoved: 0,
       graceNotesRemoved: 0,
       chordNotesRemoved: 0,
@@ -308,7 +378,6 @@ export function arrange(
     };
   }
 
-  const originalMelody = melodyTiming(findMelodyCandidates(track));
   const originalAttacks = new Map<string, number>();
   for (const note of trackNotes(track)) {
     if (!isRetainedAttack(note)) continue;
@@ -319,6 +388,21 @@ export function arrange(
     model.JsonConverter.scoreToJsObject(original),
   );
   validateTiming(original, score);
+  const fastNotesRemoved = thinFast
+    ? thinFastNotes(score.tracks[trackIndex], level)
+    : 0;
+  if (fastNotesRemoved > 0) {
+    score = model.JsonConverter.jsObjectToScore(
+      model.JsonConverter.scoreToJsObject(score),
+    );
+    validateTiming(original, score);
+  }
+  // Later rules must protect the melody that thinning left. Every attack is still checked against the import.
+  const originalMelody = melodyTiming(
+    findMelodyCandidates(
+      fastNotesRemoved > 0 ? score.tracks[trackIndex] : track,
+    ),
+  );
   const graceNotesRemoved = dropGraceNotes(score.tracks[trackIndex]);
   if (graceNotesRemoved > 0) {
     score = model.JsonConverter.jsObjectToScore(
@@ -396,6 +480,7 @@ export function arrange(
   }
   return {
     score,
+    fastNotesRemoved,
     ornamentsRemoved,
     graceNotesRemoved,
     chordNotesRemoved,

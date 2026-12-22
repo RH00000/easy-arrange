@@ -1,7 +1,7 @@
 import {
   AlphaTabApi,
   PlayerMode,
-  ScrollMode,
+  type rendering,
   StaveProfile,
   synth,
   type model,
@@ -33,6 +33,7 @@ export function ScorePlayer({
   children,
 }: Props) {
   const surface = useRef<HTMLDivElement>(null);
+  const transport = useRef<HTMLDivElement>(null);
   const apiRef = useRef<AlphaTabApi | null>(null);
   const loadedTone = useRef(tone);
   const resume = useRef<{ tick: number; playing: boolean } | null>(null);
@@ -52,10 +53,37 @@ export function ScorePlayer({
       player: {
         playerMode: PlayerMode.EnabledSynthesizer,
         soundFont: `${base}soundfont/sonivox.sf2`,
-        scrollMode: ScrollMode.Off,
       },
     });
     apiRef.current = api;
+    let followedLine: number | undefined;
+    // Keeps the line being played just below the sticky controls.
+    function follow({ barBounds }: rendering.BeatBounds) {
+      followedLine = barBounds.masterBarBounds.realBounds.y;
+      window.scrollTo({
+        top:
+          window.scrollY +
+          surface.current!.getBoundingClientRect().top +
+          followedLine -
+          transport.current!.offsetHeight -
+          12,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
+    // alphaTab's own scrolling also moves the page when a score opens.
+    api.customScrollHandler = {
+      forceScrollTo: follow,
+      onBeatCursorUpdating(beat) {
+        if (
+          api.playerState === synth.PlayerState.Playing &&
+          beat.barBounds.masterBarBounds.realBounds.y !== followedLine
+        )
+          follow(beat);
+      },
+      [Symbol.dispose]() {},
+    };
     api.error.on(() =>
       setError("The score or playback assets could not be loaded."),
     );
@@ -83,9 +111,11 @@ export function ScorePlayer({
       api.tickPosition = tick;
       if (playing) api.play();
     });
-    api.playerStateChanged.on((event) =>
-      setPlaying(event.state === synth.PlayerState.Playing),
-    );
+    api.playerStateChanged.on((event) => {
+      const started = event.state === synth.PlayerState.Playing;
+      setPlaying(started);
+      if (started) api.scrollToCursor();
+    });
     api.playerPositionChanged.on((event) =>
       setTime({ current: event.currentTime, end: event.endTime }),
     );
@@ -148,7 +178,7 @@ export function ScorePlayer({
 
   return (
     <>
-      <div class="transport">
+      <div class="transport" ref={transport}>
         <button
           class="button primary play-button"
           type="button"
