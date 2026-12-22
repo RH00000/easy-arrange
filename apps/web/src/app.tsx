@@ -7,7 +7,7 @@ import {
   tuxGuitarPickupMeter,
 } from "./export-score";
 import { guitarTones, type GuitarTone } from "./guitar-tone";
-import { extensions, importScore } from "./import-score";
+import { extensions, importScore, notationStaves } from "./import-score";
 import {
   pickingAdvice,
   pickingStyles,
@@ -207,6 +207,9 @@ export function App() {
   const pickupMeter =
     hasPickup && tuxGuitarPickupMeter(arrangementScore, trackIndex);
 
+  const unsimplifiedStaff =
+    !!arrangementScore &&
+    notationStaves(arrangementScore.tracks[trackIndex]).length > 0;
   const lostBends = useMemo(
     () =>
       arrangementScore ? lostBendBars(arrangementScore.tracks[trackIndex]) : [],
@@ -496,6 +499,7 @@ export function App() {
                 <p role="status">
                   Graded <strong>{levelNames[arrangement.grade.level]}</strong>
                   {!difficultyWarnings.length &&
+                    !unsimplifiedStaff &&
                     ", and every target and fidelity check passed"}
                   .{removed.length > 0 && ` Removed ${removed.join(" and ")}.`}
                   {rhythmCells > 0 &&
@@ -535,6 +539,14 @@ export function App() {
                     : hasPickup &&
                       " A timing-compatible TuxGuitar download is unavailable for this pickup."}
                 </p>
+                {unsimplifiedStaff && (
+                  <p class="note">
+                    <strong>Only the tab was simplified.</strong> This track
+                    also has a notation staff with different notes. It still
+                    plays its original notes, and the download may open without
+                    showing the tab.
+                  </p>
+                )}
                 {lostBends.length > 0 && (
                   <p class="note">
                     <strong>

@@ -11,6 +11,74 @@ export const extensions = [
   ...musicXmlExtensions,
 ];
 
+function staffNotes(staff: model.Staff) {
+  return staff.bars
+    .flatMap((bar) => bar.voices)
+    .flatMap((voice) => voice.beats)
+    .flatMap((beat) => beat.notes);
+}
+
+/** Every onset and pitch the staves play. */
+function attacks(staves: model.Staff[]) {
+  const played = staves
+    .flatMap(staffNotes)
+    .filter((note) => !note.isTieDestination)
+    .map((note) => `${note.beat.absolutePlaybackStart}:${note.realValue}`);
+  return [...new Set(played)].sort().join();
+}
+
+/** Notation staves whose notes the engine can't simplify. */
+export function notationStaves(track: model.Track) {
+  return track.staves.filter(
+    (staff) =>
+      !staff.isStringed && !staff.isPercussion && staffNotes(staff).length > 0,
+  );
+}
+
+/** alphaTab puts chord names, text, lyrics and sound changes on the first staff it reads. */
+function moveAnnotations(from: model.Staff, to: model.Staff) {
+  to.showStandardNotation = true;
+  to.displayTranspositionPitch = from.displayTranspositionPitch;
+  for (const [index, bar] of from.bars.entries()) {
+    const tabBar = to.bars[index];
+    tabBar.clef = bar.clef;
+    tabBar.clefOttava = bar.clefOttava;
+    tabBar.keySignature = bar.keySignature;
+    tabBar.keySignatureType = bar.keySignatureType;
+    const tabBeats = tabBar.voices
+      .flatMap((voice) => voice.beats)
+      .sort((a, b) => a.absolutePlaybackStart - b.absolutePlaybackStart);
+    for (const beat of bar.voices.flatMap((voice) => voice.beats)) {
+      const target =
+        tabBeats.find(
+          (tab) => tab.absolutePlaybackStart >= beat.absolutePlaybackStart,
+        ) ?? tabBeats.at(-1);
+      if (!target) continue;
+      if (beat.chord && beat.chordId && !target.chordId) {
+        to.addChord(beat.chordId, beat.chord);
+        target.chordId = beat.chordId;
+      }
+      target.text ??= beat.text;
+      target.lyrics ??= beat.lyrics;
+      target.automations.push(...beat.automations);
+    }
+  }
+}
+
+/** MusicXML often writes a guitar part twice, as notation and as tab. Keeping both would double every note. */
+function dropDuplicateNotation(track: model.Track) {
+  const tabs = track.staves.filter((staff) => staff.isStringed);
+  if (!tabs.length) return;
+  const tabAttacks = attacks(tabs);
+  const duplicates = notationStaves(track).filter(
+    (staff) => attacks([staff]) === tabAttacks,
+  );
+  if (!duplicates.length) return;
+  for (const staff of duplicates) moveAnnotations(staff, tabs[0]);
+  track.staves = track.staves.filter((staff) => !duplicates.includes(staff));
+  for (const [index, staff] of track.staves.entries()) staff.index = index;
+}
+
 export async function importScore(file: File) {
   const name = file.name.toLowerCase();
   if (!extensions.some((extension) => name.endsWith(extension))) {
@@ -50,5 +118,6 @@ export async function importScore(file: File) {
       "This score has no playable tablature track with string and fret assignments.",
     );
   }
+  tracks.forEach(dropDuplicateNotation);
   return { score, tracks, fileName: file.name };
 }
