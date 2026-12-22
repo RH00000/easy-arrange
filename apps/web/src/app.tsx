@@ -368,8 +368,9 @@ export function App() {
                     Thin out fast melody
                   </label>
                   <p class="note" id="thin-note">
-                    Keeps the first note of each fast group and holds it. The
-                    notes you still play keep their pitch and timing.
+                    Keeps the first note or chord of each fast group and holds
+                    it, skipping muted hits before it. The notes you still play
+                    keep their pitch and timing.
                   </p>
                 </>
               ) : (

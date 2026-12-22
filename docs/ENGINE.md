@@ -22,7 +22,7 @@ The pass measures overlapping musical intervals across tablature voices and stav
 | 4     | Simplify accompaniment rhythm                      | Merge eligible short accompaniment and rests within an eighth-note cell for Beginner or a sixteenth-note cell for Intermediate. Keep melody onsets, durations, pitches and ties. |
 | 5     | Validate melody and difficulty                     | Compare the protected melody before and after voicing and rhythm changes. Flag bars that exceed the selected level or have accompaniment sounding above the melody. |
 
-With the fourth argument set, `arrange` first removes fast notes from every voice of the selected track. It keeps the first attack of each cell that is too fast for the target and holds it. Later melody checks compare with that thinned track. Timing and every retained attack are still checked against the import.
+With the fourth argument set, `arrange` first removes fast notes from every voice of the selected track. It keeps the first attack of each cell that is too fast for the target and holds it. Muted hits before the first pitched attack become rests, and that attack keeps its original onset, so the bar can stay flagged for short notes. Later melody checks compare with that thinned track. Timing and every retained attack are still checked against the import.
 
 `arrange` returns `melodyCandidates` as a read-only set of note references from the returned track. It selects the highest sounding pitch among fretted or open-string attacks at each written onset across voices, with score order breaking equal-pitch ties. It skips grace notes and dead notes and carries candidate annotations through ties. The annotations do not change pitch, notation, or playback.
 

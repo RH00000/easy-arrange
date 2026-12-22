@@ -467,6 +467,34 @@ describe("Rhythm Study", () => {
       1,
     ],
     ["a dotted rhythm", "0.1.8 {d} 1.1.16 :4 0.1 :2 r", 1, [0, 720, 960], 0],
+    [
+      "a chord after a muted hit",
+      ":16 x.3 (0.1 1.2 0.3) x.3 x.3 :4 0.1 :2 r",
+      1,
+      [240, 480, 960],
+      2,
+    ],
+    [
+      "a chord held over later notes",
+      ":32 x.3 (0.1 1.2) 1.1 3.1 :8 0.1 :4 0.1 :2 r",
+      1,
+      [120, 480, 960],
+      3,
+    ],
+    [
+      "a triplet that starts with a muted hit",
+      ":16 {tu 3} x.3 0.1 1.1 :8 0.1 :4 0.1 :2 r",
+      1,
+      [160, 480, 960],
+      2,
+    ],
+    [
+      "a muted hit under a ringing note",
+      ":8 3.5{lr} :16 x.3 0.1 :4 0.1 :2 r",
+      1,
+      [0, 480, 720, 960],
+      0,
+    ],
   ] as const)(
     "thins fast melody on request: %s",
     (_name, tex, level, onsets, removed) => {
@@ -489,6 +517,17 @@ describe("Rhythm Study", () => {
       validateTiming(original, thinned.score);
     },
   );
+
+  it("rests on the muted hit and holds the chord to the end of the cell", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      ":32 x.3 (0.1 1.2) 1.1 3.1 :8 0.1 :4 0.1 :2 r",
+    );
+    const { score } = arrange(original, 0, 1, true);
+    const [muted, chord] = score.tracks[0].staves[0].bars[0].voices[0].beats;
+    expect(muted.isRest).toBe(true);
+    expect(chord.notes).toHaveLength(2);
+    expect(chord.playbackDuration).toBe(360);
+  });
 
   it("does not thin a note held from a grace note", () => {
     const original = importer.ScoreLoader.loadAlphaTex(

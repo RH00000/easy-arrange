@@ -68,15 +68,21 @@ function unlinkNote(note: model.Note) {
   }
 }
 
-function dropGraceNotes(track: model.Track) {
-  let removed = 0;
-  const affectedVoices = new Map<model.Voice, model.Beat>();
-  // The silent slot would cut off a ringing note, so those grace notes stay and get flagged.
+/** Beats that would cut off a ringing note if they were silenced. */
+function findBeatsUnderRing(track: model.Track) {
   const underRing = new Set<model.Beat>();
   for (const note of trackNotes(track)) {
     if (note.beat.graceType !== model.GraceType.None) continue;
     for (const beat of beatsUnderRing(note)) underRing.add(beat);
   }
+  return underRing;
+}
+
+function dropGraceNotes(track: model.Track) {
+  let removed = 0;
+  const affectedVoices = new Map<model.Voice, model.Beat>();
+  // Grace notes under a ringing note stay and get flagged.
+  const underRing = findBeatsUnderRing(track);
   for (const beat of trackBeats(track)) {
     if (
       beat.graceType === model.GraceType.None ||
@@ -109,9 +115,24 @@ const cellDurations = new Map([
   [960, model.Duration.Quarter],
 ]);
 
-/** Keeps the first attack of each too-fast rhythm cell and holds it for the whole cell. */
+/** Multiplies a beat's length, or returns false if no single note value fits. */
+function stretchBeat(beat: model.Beat, factor: number) {
+  if (factor === 1) return true;
+  const dots = Number.isInteger(Math.log2(factor)) ? 0 : 1;
+  const duration = (beat.duration * (dots ? 1.5 : 1)) / factor;
+  if (!(duration in model.Duration) || (dots && beat.dots)) return false;
+  beat.duration = duration;
+  beat.dots += dots;
+  return true;
+}
+
+/**
+ * Keeps the first attack of each too-fast rhythm cell and holds it for the whole cell.
+ * Muted hits give way to the first pitched attack, which stays at its own onset.
+ */
 function thinFastNotes(track: model.Track, level: 1 | 2) {
   const ticks = difficultyProfiles[level].shortestAttackTicks;
+  const underRing = findBeatsUnderRing(track);
   let removed = 0;
   for (const staff of track.staves) {
     if (!staff.isStringed || staff.isPercussion) continue;
@@ -135,28 +156,51 @@ function thinFastNotes(track: model.Track, level: 1 | 2) {
               beat.displayStart + beat.displayDuration === end,
           );
           if (first.displayStart % cell || last < 0) continue;
-          const dropped = beats.slice(i + 1, last + 1);
-          const attacks = dropped
+          const pitched = beats.findIndex(
+            (beat, index) =>
+              index >= i &&
+              index <= last &&
+              beat.notes.some((note) => !note.isDead && isRetainedAttack(note)),
+          );
+          const keptIndex = pitched < 0 ? i : pitched;
+          const kept = beats[keptIndex];
+          const dropped = beats.slice(keptIndex + 1, last + 1);
+          const mutedHits = beats
+            .slice(i, keptIndex)
             .flatMap((beat) => beat.notes)
-            .filter(isRetainedAttack);
+            .filter((note) => note.isDead && isRetainedAttack(note));
+          const attacks = [
+            ...mutedHits,
+            ...dropped.flatMap((beat) => beat.notes).filter(isRetainedAttack),
+          ];
           if (
             !attacks.length ||
             dropped.some((beat) => beat.automations.length) ||
+            mutedHits.some((note) => underRing.has(note.beat)) ||
             // Dropping these would turn a held note into a new attack.
             attacks.some((note) => {
               let held = note;
               while (held.tieDestination) held = held.tieDestination;
-              return !dropped.includes(held.beat);
+              return !dropped.includes(held.beat) && !mutedHits.includes(held);
             })
           )
             break;
+          if (kept === first) {
+            first.duration = duration;
+            first.dots = 0;
+            first.tupletNumerator = -1;
+            first.tupletDenominator = -1;
+          } else if (
+            !stretchBeat(kept, (end - kept.displayStart) / kept.displayDuration)
+          )
+            break;
+          for (const note of mutedHits) {
+            unlinkNote(note);
+            note.beat.removeNote(note);
+          }
           for (const note of dropped.flatMap((beat) => beat.notes))
             unlinkNote(note);
-          beats.splice(i + 1, dropped.length);
-          first.duration = duration;
-          first.dots = 0;
-          first.tupletNumerator = -1;
-          first.tupletDenominator = -1;
+          beats.splice(keptIndex + 1, dropped.length);
           removed += attacks.length;
           break;
         }
