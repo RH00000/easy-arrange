@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { importer, midi, model, Settings } from "@coderline/alphatab";
 import { arrange, trackNotes, validateTiming } from "@easy-arrange/engine";
 import { expect, it } from "vitest";
-import { exportScore, tuxGuitarPickupMeter } from "./export-score";
+import {
+  exportScore,
+  lostBendBars,
+  tuxGuitarPickupMeter,
+} from "./export-score";
 import { importScore } from "./import-score";
 
 it("keeps meter, repeat and tempo changes in the downloaded file", async () => {
@@ -158,4 +162,32 @@ it("offers a TuxGuitar meter only when the pickup fits a standard short bar", ()
   expect(tupletPickup.masterBars[0].calculateDuration()).toBe(320);
   expect(tuxGuitarPickupMeter(fullBar, 0)).toBeNull();
   expect(tuxGuitarPickupMeter(tupletPickup, 0)).toBeNull();
+});
+
+it("lists exactly the bends and whammy bar moves the download drops", async () => {
+  const score = importer.ScoreLoader.loadAlphaTex(
+    String.raw`:2 7.3{be (custom 0 0 15 4 30 0 60 4)} 5.3 |
+      7.3{be (custom 0 0 10 4 20 0 30 4 60 0)} 7.3{be (custom 0 0 10 4 20 0 30 4 60 0)} |
+      7.3{tbe (custom 0 0 10 -4 20 0 30 -4 60 0)} 5.3`,
+  );
+  const effects = (track: model.Track) =>
+    [...trackNotes(track)].map(
+      (note) => note.hasBend || note.beat.hasWhammyBar,
+    );
+  const track = score.tracks[0];
+  expect(effects(track)).toEqual([true, false, true, true, true, false]);
+  expect(lostBendBars(track)).toEqual([1, 1, 2]);
+
+  const { score: reopened } = await importScore(
+    exportScore(score, 0, "bends.gp", "Beginner"),
+  );
+  expect(effects(reopened.tracks[0])).toEqual([
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  expect(lostBendBars(reopened.tracks[0])).toEqual([]);
 });

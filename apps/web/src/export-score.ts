@@ -17,6 +17,25 @@ export function tuxGuitarPickupMeter(score: model.Score, trackIndex: number) {
   return null;
 }
 
+/** The bar index of each bend or whammy bar move that alphaTab's GP7 exporter silently skips. */
+export function lostBendBars(track: model.Track) {
+  const maxPoints = 4;
+  const beats = track.staves
+    .flatMap((staff) => staff.bars)
+    .flatMap((bar) => bar.voices)
+    .flatMap((voice) => voice.beats);
+  return beats
+    .flatMap((beat) =>
+      [
+        beat.hasWhammyBar && beat.whammyBarPoints,
+        ...beat.notes.map((note) => note.hasBend && note.bendPoints),
+      ]
+        .filter((points) => points && points.length > maxPoints)
+        .map(() => beat.voice.bar.index),
+    )
+    .sort((a, b) => a - b);
+}
+
 export function exportScore(
   score: model.Score,
   trackIndex: number,

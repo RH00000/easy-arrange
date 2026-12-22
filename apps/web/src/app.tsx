@@ -1,7 +1,11 @@
 import { useMemo, useRef, useState } from "preact/hooks";
 import type { model } from "@coderline/alphatab";
 import { arrange, planArrangements } from "@easy-arrange/engine";
-import { exportScore, tuxGuitarPickupMeter } from "./export-score";
+import {
+  exportScore,
+  lostBendBars,
+  tuxGuitarPickupMeter,
+} from "./export-score";
 import { guitarTones, type GuitarTone } from "./guitar-tone";
 import { extensions, importScore } from "./import-score";
 import {
@@ -78,6 +82,15 @@ function barLabel(bar: model.MasterBar) {
   return bar.isAnacrusis
     ? "Pickup"
     : `Bar ${bar.barNumberText || bar.index + 1}`;
+}
+
+function barList(score: model.Score, indexes: number[]) {
+  return indexes
+    .map((index) => {
+      const bar = score.masterBars[index];
+      return bar.isAnacrusis ? "Pickup" : bar.barNumberText || index + 1;
+    })
+    .join(", ");
 }
 
 export function App() {
@@ -158,6 +171,12 @@ export function App() {
   const hasPickup = arrangementScore?.masterBars[0]?.isAnacrusis;
   const pickupMeter =
     hasPickup && tuxGuitarPickupMeter(arrangementScore, trackIndex);
+
+  const lostBends = useMemo(
+    () =>
+      arrangementScore ? lostBendBars(arrangementScore.tracks[trackIndex]) : [],
+    [arrangementScore, trackIndex],
+  );
 
   function downloadArrangement(format: "gp7" | "tuxguitar" = "gp7") {
     if (!arrangementScore || !loaded || !level || busy) return;
@@ -408,16 +427,7 @@ export function App() {
                     Notes together on separated strings in{" "}
                     {count(separatedBars.length, "bar")}
                   </summary>
-                  <p>
-                    {separatedBars
-                      .map((index) => {
-                        const bar = visibleScore.masterBars[index];
-                        return bar.isAnacrusis
-                          ? "Pickup"
-                          : bar.barNumberText || index + 1;
-                      })
-                      .join(", ")}
-                  </p>
+                  <p>{barList(visibleScore, separatedBars)}</p>
                 </details>
               )}
             </section>
@@ -504,6 +514,18 @@ export function App() {
                     : hasPickup &&
                       " A timing-compatible TuxGuitar download is unavailable for this pickup."}
                 </p>
+                {lostBends.length > 0 && (
+                  <p class="note">
+                    <strong>
+                      Downloads will be missing{" "}
+                      {count(lostBends.length, "bend")}.
+                    </strong>{" "}
+                    The GP7 export can’t save bends or whammy bar moves this
+                    detailed. The notes stay, and playback here keeps the bends.
+                    Bars affected:{" "}
+                    {barList(arrangementScore, [...new Set(lostBends)])}.
+                  </p>
+                )}
                 {failedExport === arrangementScore && (
                   <p class="error" role="alert">
                     This arrangement couldn’t be exported. Try another target or
