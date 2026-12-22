@@ -1,6 +1,8 @@
 # Easy Arrange
 
-Open a Guitar Pro or MusicXML tab and compare the original with an ornament-free practice version. File contents stay in browser memory. The first slice removes turns and mordents for beginner and intermediate, and gives you the unmodified score at the original level.
+Open a Guitar Pro or MusicXML guitar tab, get a Beginner or Intermediate version that keeps the timing, and compare it with the original. You can slow playback down, loop bars, change the guitar tone and download the arrangement as a Guitar Pro 7 file. Files are read in your browser and never uploaded.
+
+Difficulty grades are estimates and haven't been checked by guitarists yet. Bars that are still too hard are flagged with the reasons.
 
 Try it at [rh00000.github.io/easy-arrange](https://rh00000.github.io/easy-arrange/).
 
@@ -25,3 +27,7 @@ pnpm build
 Use `pnpm format` to format the project and `pnpm preview` to preview the build. The GitHub Pages workflow uses `apps/web/dist`. Enable GitHub Actions as the Pages source on a repository with Pages support.
 
 See [SPEC.md](docs/SPEC.md) for acceptance criteria and [PLAN.md](docs/PLAN.md) for milestones.
+
+## Licence
+
+Easy Arrange is available under the [MIT licence](LICENSE), copyright Richard Huang. It uses [alphaTab](https://github.com/CoderLine/alphaTab) (MPL-2.0), and its bundled fonts and soundfont keep their own licences.
