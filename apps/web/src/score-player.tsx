@@ -196,7 +196,7 @@ export function ScorePlayer({
         >
           Stop
         </button>
-        <output class="timer" aria-label="Playback position">
+        <output class="timer" aria-label="Playback position" aria-live="off">
           {clockTime(time.current)} / {clockTime(time.end)}
         </output>
         {children}

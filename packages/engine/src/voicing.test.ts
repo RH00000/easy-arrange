@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { importer, midi, model, Settings } from "@coderline/alphatab";
+import { exporter, importer, midi, model, Settings } from "@coderline/alphatab";
 import { expect, it } from "vitest";
 import { arrange, measurePassage, trackNotes, validateTiming } from "./index";
 import { planVoicings } from "./voicing";
@@ -331,3 +331,35 @@ it.each([
     validateTiming(original, score);
   },
 );
+
+it("re-fingers late bars of a long, busy part", () => {
+  const frets = [5, 8, 5, 7, 5, 7, 5, 8, 5, 8, 5, 7, 5, 7, 5, 7];
+  let seed = 7;
+  const bar = () =>
+    ":16 " +
+    frets
+      .map((fret) => {
+        seed = (seed * 48271) % 2147483647;
+        return `${fret + (seed % 3 === 0 ? 7 : 0)}.${1 + (seed % 6)}`;
+      })
+      .join(" ");
+  const hard = ":8 14.4 5.2 14.4 5.2 14.4 5.2 14.4 5.2";
+  const original = importer.ScoreLoader.loadAlphaTex(
+    [...Array.from({ length: 40 }, bar), hard].join(" | "),
+  );
+  const { score, difficultyWarnings } = arrange(original, 0, 2);
+  expect(difficultyWarnings.find(({ bar }) => bar === 41)).toBeUndefined();
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
+});
+
+it("keeps a slide's target when the arrangement is reopened", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(":4 5.3{sl} 8.4 7.3 r");
+  const { score } = arrange(original, 0, 1);
+  const reopened = importer.ScoreLoader.loadScoreFromBytes(
+    new exporter.Gp7Exporter().export(score, new Settings()),
+  );
+  const target = (from: model.Score) =>
+    [...trackNotes(from.tracks[0])][0].slideTarget?.realValue;
+  expect(target(original)).toBe(62);
+  expect(target(reopened)).toBe(62);
+});

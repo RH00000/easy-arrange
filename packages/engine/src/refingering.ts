@@ -140,7 +140,10 @@ function search(
     },
   ];
   const masterBars = staffOf(attacks[0]).track.score.masterBars;
-  let totalBudget = Math.max(12_000, attacks.length * 120);
+  // Running out here would look like an unplayable track, or leave every later bar unsearched.
+  let totalBudget = byPassage
+    ? Infinity
+    : Math.max(48_000, attacks.length * 480);
   let bar = 0;
   let index = 0;
   while (index < attacks.length) {

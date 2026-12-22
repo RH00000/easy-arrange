@@ -46,16 +46,18 @@ export function readAttacks(
 ) {
   const attacks: Attack[] = [];
   const allNotes = [...notes];
-  // alphaTab relinks a hammer-on to the next note on its string, so notes in between must stay put.
-  const insideHammer = new Set<model.Beat>();
-  for (const { beat, hammerPullDestination } of allNotes) {
-    if (!hammerPullDestination) continue;
-    for (
-      let next = beat.nextBeat;
-      next && next !== hammerPullDestination.beat;
-      next = next.nextBeat
-    )
-      insideHammer.add(next);
+  // alphaTab relinks a hammer-on or slide to the next note on its string, so notes in between must stay put.
+  const insideLink = new Set<model.Beat>();
+  for (const { beat, hammerPullDestination, slideTarget } of allNotes) {
+    for (const target of [hammerPullDestination, slideTarget]) {
+      if (!target) continue;
+      for (
+        let next = beat.nextBeat;
+        next && next !== target.beat;
+        next = next.nextBeat
+      )
+        insideLink.add(next);
+    }
   }
   for (const note of allNotes) {
     const staff = note.beat.voice.bar.staff;
@@ -75,7 +77,7 @@ export function readAttacks(
         (part) =>
           fixedFingering(part) ||
           part.beat.graceType !== model.GraceType.None ||
-          insideHammer.has(part.beat) ||
+          insideLink.has(part.beat) ||
           part.string !== note.string ||
           part.beat.voice.bar.staff !== staff,
       );
