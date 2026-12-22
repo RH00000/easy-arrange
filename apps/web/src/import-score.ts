@@ -45,7 +45,9 @@ function moveAnnotations(from: model.Staff, to: model.Staff) {
     tabBar.clefOttava = bar.clefOttava;
     tabBar.keySignature = bar.keySignature;
     tabBar.keySignatureType = bar.keySignatureType;
-    const tabBeats = tabBar.voices
+    // Playback skips an empty voice when another one has notes.
+    const filled = tabBar.voices.filter((voice) => !voice.isEmpty);
+    const tabBeats = (filled.length ? filled : tabBar.voices)
       .flatMap((voice) => voice.beats)
       .sort((a, b) => a.absolutePlaybackStart - b.absolutePlaybackStart);
     for (const beat of bar.voices.flatMap((voice) => voice.beats)) {
@@ -65,13 +67,23 @@ function moveAnnotations(from: model.Staff, to: model.Staff) {
   }
 }
 
+/** A pickup or split bar is as long as its longest staff, so removing that staff would shift later bars. */
+function setsBarLength(staff: model.Staff, tabs: model.Staff[]) {
+  return staff.bars.some(
+    (bar, index) =>
+      bar.masterBar.isAnacrusis &&
+      bar.calculateDuration() >
+        Math.max(...tabs.map((tab) => tab.bars[index].calculateDuration())),
+  );
+}
+
 /** MusicXML often writes a guitar part twice, as notation and as tab. Keeping both would double every note. */
 function dropDuplicateNotation(track: model.Track) {
   const tabs = track.staves.filter((staff) => staff.isStringed);
   if (!tabs.length) return;
   const tabAttacks = attacks(tabs);
   const duplicates = notationStaves(track).filter(
-    (staff) => attacks([staff]) === tabAttacks,
+    (staff) => attacks([staff]) === tabAttacks && !setsBarLength(staff, tabs),
   );
   if (!duplicates.length) return;
   for (const staff of duplicates) moveAnnotations(staff, tabs[0]);

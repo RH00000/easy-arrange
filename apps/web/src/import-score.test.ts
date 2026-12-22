@@ -30,8 +30,8 @@ function notes(staff: number, size: number) {
   return beat.repeat(4);
 }
 
-function twoStaves(notationSize: number) {
-  const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>TAB</sign><line>5</line></clef><staff-details number="2"><staff-lines>6</staff-lines>${tuning}</staff-details></attributes><harmony><root><root-step>A</root-step></root><kind text="m">minor</kind></harmony>${notes(1, notationSize)}<backup><duration>4</duration></backup>${notes(2, 5)}</measure></part></score-partwise>`;
+function twoStaves(notationSize: number, laterBars = "") {
+  const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>TAB</sign><line>5</line></clef><staff-details number="2"><staff-lines>6</staff-lines>${tuning}</staff-details></attributes><harmony><root><root-step>A</root-step></root><kind text="m">minor</kind></harmony>${notes(1, notationSize)}<backup><duration>4</duration></backup>${notes(2, 5)}</measure>${laterBars}</part></score-partwise>`;
   return new File([xml], "two-staves.musicxml");
 }
 
@@ -76,4 +76,43 @@ it("keeps a notation staff that differs from the tab", async () => {
   const { score } = await importScore(twoStaves(4));
   expect(score.tracks[0].staves).toHaveLength(2);
   expect(notationStaves(score.tracks[0])).toHaveLength(1);
+});
+
+const full = "<backup><duration>4</duration></backup>";
+
+it("keeps a notation staff that sets the length of a short bar", async () => {
+  const quarter = (staff: number) =>
+    notes(staff, 1).split("</note>")[0] + "</note>";
+  const rest =
+    "<note><rest/><duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>";
+  const { score } = await importScore(
+    twoStaves(
+      5,
+      `<measure number="X1" implicit="yes">${quarter(1)}${rest}<backup><duration>2</duration></backup>${quarter(2)}</measure><measure number="2">${notes(1, 5)}${full}${notes(2, 5)}</measure>`,
+    ),
+  );
+  expect(() => arrange(score, 0, 1)).not.toThrow();
+  expect(notationStaves(score.tracks[0])).toHaveLength(1);
+});
+
+it("moves chord names and sound changes to a beat that plays", async () => {
+  const secondVoice = notes(2, 5).replaceAll("<voice>5<", "<voice>6<");
+  const { score } = await importScore(
+    twoStaves(
+      5,
+      `<measure number="2"><harmony><root><root-step>B</root-step></root><kind text="m">minor</kind></harmony><sound><midi-instrument id="P1"><midi-program>31</midi-program></midi-instrument></sound>${notes(1, 5)}${full}${secondVoice}</measure>`,
+    ),
+  );
+  const [staff, ...others] = score.tracks[0].staves;
+  expect(others).toEqual([]);
+  const beats = staff.bars[1].voices.flatMap((voice) => voice.beats);
+  const named = beats.filter((beat) => beat.chord);
+  expect(named.map((beat) => beat.chord?.name)).toEqual(["Bm"]);
+  expect(named[0].notes).toHaveLength(5);
+  expect(
+    named[0].automations.some(
+      ({ type, value }) =>
+        type === model.AutomationType.Instrument && value === 30,
+    ),
+  ).toBe(true);
 });

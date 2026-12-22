@@ -541,10 +541,10 @@ export function App() {
                 </p>
                 {unsimplifiedStaff && (
                   <p class="note">
-                    <strong>Only the tab was simplified.</strong> This track
-                    also has a notation staff with different notes. It still
-                    plays its original notes, and the download may open without
-                    showing the tab.
+                    <strong>The notation staff wasn’t fully simplified.</strong>{" "}
+                    This track also has a notation staff that doesn’t match the
+                    tab. Its chords and rhythms are unchanged and still play,
+                    and the download may open without showing the tab.
                   </p>
                 )}
                 {lostBends.length > 0 && (
