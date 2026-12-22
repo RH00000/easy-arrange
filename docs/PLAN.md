@@ -6,7 +6,7 @@ Budget about two hours per working day starting January 2027, with public v1 tar
 
 - [x] **F1–F6** Scaffold the workspaces, acceptance contract, handoff and GitHub workflows.
 - [x] **F1, F2, F3, F4** Verify the ornament-only upload, compare and playback slice with an original GP7 file generated from alphaTex.
-- [ ] **F3 · needs Richard** Listen to Original and Beginner for Ornament Study to check whether removing turns and mordents preserves the phrase.
+- [x] **F3 · Richard verified** Listen to Original and Beginner for Ornament Study to check whether removing turns and mordents preserves the phrase.
 
 ## Week 1 · import and level foundations
 
