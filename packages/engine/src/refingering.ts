@@ -24,6 +24,8 @@ type State = {
   shifts: number;
   cost: number;
   edits: number;
+  keepsBar: boolean;
+  keptBars: number;
 };
 
 function staffOf(attack: Attack) {
@@ -39,11 +41,21 @@ function barreReplaced(beat: model.Beat, capo: number) {
   );
 }
 
+function isBetter(a: State, b: State, byPassage: boolean) {
+  // Moving as little as possible keeps playable bars close to the kept bars around them.
+  const order = byPassage
+    ? [a.keptBars - b.keptBars, a.edits - b.edits, a.cost - b.cost]
+    : [a.cost - b.cost, a.edits - b.edits];
+  return (order.find((difference) => difference !== 0) ?? 0) < 0;
+}
+
+/** By passage, a bar with no playable path keeps its current fingering and the search goes on. */
 function search(
   attacks: Attack[],
   staffFrets: Map<model.Staff, number>,
   capo: number | undefined,
   level: 1 | 2,
+  byPassage: boolean,
 ) {
   const limits = difficultyProfiles[level];
   const choices = new Map<Attack, Position[]>();
@@ -68,8 +80,11 @@ function search(
           barreWidth(beat) > limits.barreWidth,
       ) &&
       !replacesBarre
-    )
-      return;
+    ) {
+      if (!byPassage) return;
+      choices.set(attack, []);
+      continue;
+    }
     if (
       attack.fixed ||
       ringingStaves.has(staff) ||
@@ -120,6 +135,8 @@ function search(
       shifts: 0,
       cost: 0,
       edits: 0,
+      keepsBar: false,
+      keptBars: 0,
     },
   ];
   const masterBars = staffOf(attacks[0]).track.score.masterBars;
@@ -127,9 +144,11 @@ function search(
   let bar = 0;
   let index = 0;
   while (index < attacks.length) {
+    const firstAttack = index === 0;
     const tick = attacks[index].start;
     const previousBar = bar;
     while (masterBars[bar + 1]?.start <= tick) bar++;
+    const startsBar = firstAttack || bar !== previousBar;
     const starts: Attack[] = [];
     while (attacks[index]?.start === tick) starts.push(attacks[index++]);
     const isOpenChord = (shape: Shape) => {
@@ -146,11 +165,41 @@ function search(
         )
       );
     };
+    const nextTick = attacks[index]?.start ?? Infinity;
     const next = new Map<string, State>();
+    function add(state: State) {
+      const { hand, shifts, strings, held, keepsBar } = state;
+      const key = `${keepsBar}:${hand?.low}-${hand?.high}:${shifts}:${strings}:${held.map(({ position }) => position.key).join(",")}`;
+      const best = next.get(key);
+      if (!best || isBetter(state, best, byPassage)) next.set(key, state);
+    }
     // ponytail: keep pathological voicing layers bounded, revisit with the four-minute benchmark.
     let budget = 12_000;
     for (const previous of states) {
       const held = previous.held.filter(({ attack }) => attack.end > tick);
+      if (
+        byPassage &&
+        (startsBar || previous.keepsBar) &&
+        held.every(({ attack, position }) => position === attack.original)
+      ) {
+        const fresh = starts.map((attack) => ({
+          attack,
+          position: attack.original,
+        }));
+        add({
+          ...previous,
+          previous,
+          fresh,
+          held: [...held, ...fresh].filter(
+            ({ attack }) => attack.end > nextTick,
+          ),
+          hand: undefined,
+          shifts: 0,
+          keepsBar: true,
+          keptBars: previous.keptBars + Number(startsBar),
+        });
+      }
+      if (!startsBar && previous.keepsBar) continue;
       const occupied = new Set(held.map(({ position }) => position.key));
       const fresh: Shape = [];
       function place(i: number, low: number, high: number) {
@@ -219,43 +268,31 @@ function search(
           previous.edits +
           fresh.filter(({ attack, position }) => position !== attack.original)
             .length;
-        const nextTick = attacks[index]?.start ?? Infinity;
-        const sustaining = sounding.filter(
-          ({ attack }) => attack.end > nextTick,
-        );
-        const key = `${hand?.low}-${hand?.high}:${shifts}:${strings}:${sustaining.map(({ position }) => position.key).join(",")}`;
-        const best = next.get(key);
-        if (
-          !best ||
-          cost < best.cost ||
-          (cost === best.cost && edits < best.edits)
-        ) {
-          next.set(key, {
-            previous,
-            fresh: [...fresh],
-            held: sustaining,
-            hand,
-            strings,
-            shifts,
-            cost,
-            edits,
-          });
-        }
+        add({
+          previous,
+          fresh: [...fresh],
+          held: sounding.filter(({ attack }) => attack.end > nextTick),
+          hand,
+          strings,
+          shifts,
+          cost,
+          edits,
+          keepsBar: false,
+          keptBars: previous.keptBars,
+        });
       }
 
       const frets = held
         .map(({ position }) => position.fret)
         .filter((fret) => fret > 0);
       place(0, Math.min(Infinity, ...frets), Math.max(0, ...frets));
-      if (budget < 0 || totalBudget < 0) return;
+      if (!byPassage && (budget < 0 || totalBudget < 0)) return;
     }
     if (!next.size) return;
     states = [...next.values()];
   }
 
-  let best = states.reduce((a, b) =>
-    a.cost < b.cost || (a.cost === b.cost && a.edits <= b.edits) ? a : b,
-  );
+  let best = states.reduce((a, b) => (isBetter(b, a, byPassage) ? b : a));
   const { cost } = best;
   const moved = new Map<model.Note, Position>();
   while (best.previous) {
@@ -269,7 +306,11 @@ function search(
   return { cost, moved };
 }
 
-export function planRefingering(notes: model.Note[], level: 1 | 2) {
+export function planRefingering(
+  notes: model.Note[],
+  level: 1 | 2,
+  byPassage = false,
+) {
   const attacks = readAttacks(notes, new Set());
   if (!attacks.length) return;
   protectLetRingCutoffs(attacks);
@@ -290,7 +331,8 @@ export function planRefingering(notes: model.Note[], level: 1 | 2) {
   );
   const candidates = [
     undefined,
-    ...[0, 1, 2, 3, 4, 5].filter(
+    // Kept bars need the imported capo.
+    ...(byPassage ? [] : [0, 1, 2, 3, 4, 5]).filter(
       (fret) =>
         !staves.every((staff) => staff.capo === fret) &&
         [...fixedCapos].every((staff) => staff.capo === fret),
@@ -299,7 +341,7 @@ export function planRefingering(notes: model.Note[], level: 1 | 2) {
   let best:
     (ReturnType<typeof search> & { capo: number | undefined }) | undefined;
   for (const capo of candidates) {
-    const result = search(attacks, staffFrets, capo, level);
+    const result = search(attacks, staffFrets, capo, level, byPassage);
     if (result && (!best || result.cost < best.cost))
       best = { ...result, capo };
   }

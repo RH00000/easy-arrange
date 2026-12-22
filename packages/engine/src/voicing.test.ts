@@ -294,3 +294,40 @@ it("counts a note moved by both fingering passes once", () => {
   expect([...trackNotes(score.tracks[0])]).toHaveLength(4);
   expect(notesRefingered).toBe(4);
 });
+
+// These leaps have no closer position at any capo.
+const hardBar = ":4 1.6 20.1 2.6 20.1";
+
+it.each([
+  { name: "wide leaps", hard: hardBar },
+  {
+    name: "a full barre",
+    hard: ":1 (6.6 8.5 8.4){barre 6 full}",
+  },
+  {
+    name: "a note held into it",
+    hard: ":8 -.2 1.6 20.1 2.6 20.1 1.6 20.1 2.6",
+  },
+])(
+  "re-fingers the bars around $name and keeps the rest in place",
+  ({ hard }) => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      `:4 5.2 7.2 5.2 7.2 | ${hard} | :4 1.1 9.3 1.1 9.3`,
+    );
+    const { score, difficultBars } = arrange(original, 0, 1);
+    const positions = (from: model.Score) =>
+      from.tracks[0].staves[0].bars.map((bar) =>
+        bar.voices[0].beats.flatMap((beat) =>
+          beat.notes.map((note) => `${note.fret}.${note.string}`),
+        ),
+      );
+    const [easy, kept, fixed] = positions(score);
+    const [easyBefore, keptBefore, fixedBefore] = positions(original);
+    expect(easy).toEqual(easyBefore);
+    expect(kept).toEqual(keptBefore);
+    expect(fixed).not.toEqual(fixedBefore);
+    expect(difficultBars).toEqual([2]);
+    expect(midiAttacks(score)).toEqual(midiAttacks(original));
+    validateTiming(original, score);
+  },
+);

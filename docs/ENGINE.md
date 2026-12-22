@@ -30,7 +30,9 @@ Chord size and fret span are solved together at attacks across voices. Keep a si
 
 ## Re-fingering
 
-The global pass uses dynamic programming over successive attacks across voices. Each state keeps the hand position, shifts used in the bar, recent strings, and assignments for notes still sounding at the next attack. Each pitch determines its fret for a given string and capo. The search enforces unique strings per staff, stable held and tied notes, and the level's chord size, fret span, barre and position-shift limits. Fret effort, stretches, hand movement and string changes contribute to path cost. Ties prefer the imported capo and then the lower fret. The engine keeps technique-sensitive fingerings fixed and bounds the search for dense scores. If no full path is found it uses the local pass.
+The global pass uses dynamic programming over successive attacks across voices. Each state keeps the hand position, shifts used in the bar, recent strings, and assignments for notes still sounding at the next attack. Each pitch determines its fret for a given string and capo. The search enforces unique strings per staff, stable held and tied notes, and the level's chord size, fret span, barre and position-shift limits. Fret effort, stretches, hand movement and string changes contribute to path cost. Ties prefer the imported capo and then the lower fret. The engine keeps technique-sensitive fingerings fixed and bounds the search for dense scores. If no full path is found it uses the local pass and tries again.
+
+If there is still no full path, the engine re-fingers by passage at the imported capo. Every bar gets a second option that keeps its current fingering and skips the limits, as long as any note held into it also stayed in place. The search keeps the fewest bars it can, then moves the fewest notes, then takes the lowest cost. Bars that already fit usually stay put, so the hand stays near the kept bars around them. A bar whose search runs out of budget may also be kept.
 
 ## Rhythm and final validation
 

@@ -502,6 +502,7 @@ export function arrange(
       plan = planRefingering([...trackNotes(trackToArrange)], level);
     }
   }
+  plan ??= planRefingering([...trackNotes(trackToArrange)], level, true);
   if (plan && (plan.moved.size || plan.capos.size)) {
     applyVoicings(trackToArrange, plan);
     score = model.JsonConverter.jsObjectToScore(
