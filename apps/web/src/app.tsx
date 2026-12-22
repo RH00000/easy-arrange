@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { model } from "@coderline/alphatab";
-import { arrange, planArrangements } from "@easy-arrange/engine";
+import { arrange, barLabel, planArrangements } from "@easy-arrange/engine";
 import {
   exportScore,
   lostBendBars,
@@ -78,10 +78,9 @@ function count(amount: number, noun: string) {
   return `${amount} ${noun}${amount === 1 ? "" : "s"}`;
 }
 
-function barLabel(bar: model.MasterBar) {
-  return bar.isAnacrusis
-    ? "Pickup"
-    : `Bar ${bar.barNumberText || bar.index + 1}`;
+// A file can be dropped far down the score, out of sight of the file panel.
+function scrollToError(element: HTMLElement | null) {
+  element?.scrollIntoView({ block: "nearest" });
 }
 
 function barList(score: model.Score, indexes: number[]) {
@@ -166,6 +165,42 @@ export function App() {
     }
   }
 
+  // Without this, the browser leaves the page to open a file dropped outside the panel.
+  useEffect(() => {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const hasFile = (event: DragEvent) =>
+      event.dataTransfer?.types.includes("Files");
+    window.addEventListener(
+      "dragover",
+      (event) => {
+        if (!hasFile(event)) return;
+        event.preventDefault();
+        setDragging(true);
+      },
+      { signal },
+    );
+    window.addEventListener(
+      "dragleave",
+      (event) => {
+        if (!event.relatedTarget) setDragging(false);
+      },
+      { signal },
+    );
+    window.addEventListener(
+      "drop",
+      (event) => {
+        if (!hasFile(event)) return;
+        event.preventDefault();
+        setDragging(false);
+        const file = event.dataTransfer?.files[0];
+        if (file) void openFile(file);
+      },
+      { signal },
+    );
+    return () => listeners.abort();
+  }, []);
+
   const arrangement = result?.arrangement;
   const arrangementScore = arrangement?.score;
   const hasPickup = arrangementScore?.masterBars[0]?.isAnacrusis;
@@ -243,20 +278,6 @@ export function App() {
     <section
       class={`drop-zone${dragging ? " dragging" : ""}`}
       aria-label="Guitar tab file"
-      onDragOver={(event) => {
-        event.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-          setDragging(false);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        setDragging(false);
-        const file = event.dataTransfer?.files[0];
-        if (file) void openFile(file);
-      }}
     >
       <p class="file-name">{loaded?.fileName ?? "Drop a tab here"}</p>
       {!loaded && (
@@ -283,7 +304,7 @@ export function App() {
       />
       {busy && <p role="status">Opening file…</p>}
       {error && (
-        <p class="error" role="alert">
+        <p class="error" role="alert" ref={scrollToError}>
           {error}
         </p>
       )}

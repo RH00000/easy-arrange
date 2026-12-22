@@ -4,7 +4,7 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 
 ## F1 · Import
 
-- **Flow:** Choose or drop a local Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp) or MusicXML (.musicxml, .xml, .mxl) score. Read and parse it in the browser, then show the first eligible track.
+- **Flow:** Choose or drop a local Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp) or MusicXML (.musicxml, .xml, .mxl) score. Read and parse it in the browser, then show the first eligible track. A file can be dropped anywhere on the page.
 - **Limits and edge cases:** V1 caps are 10 MiB on disk, 1,000 master bars, and 64 tracks. A track is eligible if it has a non-percussion tablature staff with at least one playable string/fret assignment. Alternate tunings and different string counts are allowed. MusicXML needs tablature with explicit tuning and string/fret assignments. Reject empty files, unsupported extensions, malformed scores and scores with no usable guitar tablature with actionable messages. Keep the previous score if a replacement fails.
 - **Acceptance:** Each listed format opens from a known-good file. Corrupt, oversized and unsupported files display errors. DevTools shows zero requests carrying the filename, file contents or parsed score.
 

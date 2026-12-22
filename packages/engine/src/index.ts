@@ -400,6 +400,13 @@ function timing(score: model.Score) {
   };
 }
 
+/** Names a bar the way the score prints it. A pickup has no number. */
+export function barLabel(bar: model.MasterBar) {
+  return bar.isAnacrusis
+    ? "Pickup"
+    : `Bar ${bar.barNumberText || bar.index + 1}`;
+}
+
 /** Validates structure and timing in musical ticks for every bar and voice. */
 export function validateTiming(
   original: model.Score,
@@ -413,7 +420,7 @@ export function validateTiming(
   for (const [index, bar] of source.bars.entries()) {
     if (JSON.stringify(bar) !== JSON.stringify(result.bars[index])) {
       throw new Error(
-        `Bar ${index + 1}: meter, repeat structure, or timing changed.`,
+        `${barLabel(original.masterBars[index])}: meter, repeat structure, or timing changed.`,
       );
     }
   }
@@ -534,7 +541,7 @@ export function arrange(
       JSON.stringify(finalMelody.get(bar)?.sort())
     ) {
       throw new Error(
-        `Bar ${bar + 1}: melody pitch, timing, tie, or accent changed.`,
+        `${barLabel(original.masterBars[bar])}: melody pitch, timing, tie, or accent changed.`,
       );
     }
   }
@@ -544,7 +551,7 @@ export function arrange(
     const count = originalAttacks.get(key) ?? 0;
     if (!count) {
       throw new Error(
-        `Bar ${note.beat.voice.bar.index + 1}: an attack has a new pitch, onset, or accent.`,
+        `${barLabel(note.beat.voice.bar.masterBar)}: an attack has a new pitch, onset, or accent.`,
       );
     }
     originalAttacks.set(key, count - 1);

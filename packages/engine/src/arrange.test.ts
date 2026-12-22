@@ -126,6 +126,23 @@ describe("ornament rule and timing validator", () => {
     expect(() => validateTiming(original, changed)).toThrow(/bar 1.*meter/i);
   });
 
+  it.each([
+    { index: 0, label: "Pickup" },
+    { index: 1, label: "Bar 1" },
+    { index: 2, label: "Bar 1a" },
+  ])(
+    "names $label as printed when a score has a pickup",
+    ({ index, label }) => {
+      const tex = String.raw`\ts (2 4) \ac :4 0.1 | 0.1 0.1 | \barNumber "1a" 0.1 0.1`;
+      const original = importer.ScoreLoader.loadAlphaTex(tex);
+      const changed = importer.ScoreLoader.loadAlphaTex(tex);
+      changed.masterBars[index].repeatCount = 2;
+      expect(() => validateTiming(original, changed)).toThrow(
+        `${label}: meter`,
+      );
+    },
+  );
+
   it("rejects a shorter voice with the same master bars", () => {
     const original = study();
     const changed = study();
