@@ -114,6 +114,14 @@ I also tried flagging any bar with at least eight onsets and skips on at least h
 
 Carulli's Waltz remained Beginner with no flags at 100 BPM. All five original controls retained the same grades and flags in both models and the skip check at 60 BPM. The four-fretted-note and large-shift controls were Intermediate at bar 1. The lightly fretted four-note control was Beginner without flags. The full barre and fast melody were Advanced at bar 1. Both Villa-Lobos controls remained Advanced. The model reduced their flagged bars from 35 to 31 for No. 8 and from 34 to 10 for No. 5.
 
+## Hand-position rule in production
+
+Richard approved counting shifts by four-fret hand position on 2026-12-21, after an audit of five popular songs. The implementation restarts at each bar, as in the first pilot, because the limits are per bar. Under the old rule, 681 of 867 Beginner bars flagged for shifts had all their fretted notes within four adjacent frets. The grader and the re-fingering search now share the new rule.
+
+- **Published works.** Grades matched the first pilot's hand-position column on the six pieces rerun. Both Brouwer No. 3 files now grade Beginner, below their published Intermediate level. Sor's lesson was not rerun.
+- **Popular songs.** The five files have 26 playable tracks. Tracks graded Beginner rose from 0 to 3, Intermediate from 1 to 4, and Advanced fell from 25 to 19. The first two guitar parts of "Every Breath You Take" are among the new Beginner grades, which a guitarist should confirm.
+- **Limits.** The rule doesn't count a move that happens across a barline, and it ignores tempo and finger assignments.
+
 ## Advisory picking selector pilot
 
 The browser offers Fingerstyle, Flatpicking, Hybrid picking and Unspecified. The choice is local to the selected track in the open file. It changes the practice tip and leaves scoring, arrangement generation and playback with the existing engine. The advisory lists bars in the displayed version that contain attacks on separated strings of one tablature staff at the same playback tick. It skips tie continuations, grace notes, dead notes and marked brushes or rasgueado. The list is a score observation that can be interpreted differently for each style.

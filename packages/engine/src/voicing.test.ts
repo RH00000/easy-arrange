@@ -285,3 +285,12 @@ it("chooses a common hand position across attacks without disturbing another tra
   expect(midiAttacks(score)).toEqual(midiAttacks(original));
   validateTiming(original, score);
 });
+
+it("counts a note moved by both fingering passes once", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    ":2 (5.6) (8.2 0.4 6.5 3.6)",
+  );
+  const { score, notesRefingered } = arrange(original, 0, 1);
+  expect([...trackNotes(score.tracks[0])]).toHaveLength(4);
+  expect(notesRefingered).toBe(4);
+});

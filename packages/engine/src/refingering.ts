@@ -4,6 +4,8 @@ import {
   difficultyProfiles,
   isLightFourNoteVoicing,
   matchesApprovedOpenShape,
+  placeHand,
+  type HandRange,
 } from "./passage";
 import {
   protectLetRingCutoffs,
@@ -17,7 +19,7 @@ type State = {
   previous?: State;
   fresh: Shape;
   held: Shape;
-  hand: number;
+  hand: HandRange | undefined;
   strings: number[];
   shifts: number;
   cost: number;
@@ -110,7 +112,15 @@ function search(
   }
 
   let states: State[] = [
-    { fresh: [], held: [], hand: 0, strings: [], shifts: 0, cost: 0, edits: 0 },
+    {
+      fresh: [],
+      held: [],
+      hand: undefined,
+      strings: [],
+      shifts: 0,
+      cost: 0,
+      edits: 0,
+    },
   ];
   const masterBars = staffOf(attacks[0]).track.score.masterBars;
   let totalBudget = Math.max(12_000, attacks.length * 120);
@@ -179,11 +189,11 @@ function search(
           )
         )
           return;
-        const previousHand = bar === previousBar ? previous.hand : 0;
+        const previousHand = bar === previousBar ? previous.hand : undefined;
         const frettedAttack = fresh.some(({ position }) => position.fret > 0);
-        const hand = frettedAttack ? low : previousHand;
-        const movement =
-          previousHand && hand ? Math.abs(previousHand - hand) : 0;
+        const { hand, movement } = frettedAttack
+          ? placeHand(previousHand, low, high)
+          : { hand: previousHand, movement: 0 };
         const shifts =
           (bar === previousBar ? previous.shifts : 0) + Number(movement > 0);
         if (shifts > limits.positionShifts) return;
@@ -213,7 +223,7 @@ function search(
         const sustaining = sounding.filter(
           ({ attack }) => attack.end > nextTick,
         );
-        const key = `${hand}:${shifts}:${strings}:${sustaining.map(({ position }) => position.key).join(",")}`;
+        const key = `${hand?.low}-${hand?.high}:${shifts}:${strings}:${sustaining.map(({ position }) => position.key).join(",")}`;
         const best = next.get(key);
         if (
           !best ||

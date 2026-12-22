@@ -21,7 +21,7 @@ it("measures overlapping voices, half-open attack windows and tied notes", () =>
     fretSpan: { value: 5, bars: [1] },
     attacksPerQuarter: { value: 3, bars: [1] },
     chordSize: { value: 3, bars: [1] },
-    positionShifts: { value: 1, bars: [2] },
+    positionShifts: { value: 0, bars: [] },
     shortestAttackTicks: { value: 480, bars: [1, 2] },
   });
 });
@@ -109,6 +109,27 @@ it("resets fretting position at each bar and ignores open-only events", () => {
   expect(measure(":4 2.6 0.5 2.6 r | 8.6 r 0.4 8.6")).toMatchObject({
     fretSpan: { value: 0, bars: [] },
     positionShifts: { value: 0, bars: [] },
+  });
+});
+
+it.each([
+  ["four adjacent frets", ":4 5.6 8.5 6.4 7.3", 0],
+  ["a fifth fret", ":4 5.6 8.5 9.4 6.3", 1],
+  ["notes that drift out of one position", ":4 5.6 7.6 9.6 11.6", 1],
+  ["a jump and back", ":4 1.6 9.6 1.6 9.6", 3],
+  ["a wide stretch, then its lowest fret", ":4 (1.6 6.5) 1.6 r r", 0],
+  ["a wide stretch, then its highest fret", ":4 (1.6 6.5) 6.5 r r", 1],
+] as const)(
+  "counts a hand shift only outside four frets: %s",
+  (_name, tab, shifts) => {
+    expect(measure(tab).positionShifts.value).toBe(shifts);
+  },
+);
+
+it("counts tied notes that keep sounding under a later beat", () => {
+  expect(measure(":4 (1.6 3.5 3.4) 8.1 (-.6 -.5 -.4) r")).toMatchObject({
+    chordSize: { value: 4, bars: [1] },
+    fretSpan: { value: 7, bars: [1] },
   });
 });
 

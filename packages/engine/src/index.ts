@@ -297,7 +297,32 @@ function applyVoicings(
       beat.voice.bar.staff.addChord(beat.chordId, label);
     }
   }
-  return { chordNotesRemoved: removed.length, notesRefingered: moved.size };
+}
+
+/** Counts arranged notes whose string or fret differs from the import, once each. */
+function countMovedNotes(original: model.Track, arranged: model.Track) {
+  const key = (note: model.Note) => {
+    const { bar, index } = note.beat.voice;
+    return [
+      bar.staff.index,
+      bar.index,
+      index,
+      note.beat.displayStart,
+      note.realValue,
+      note.string,
+      note.fret,
+    ].join(":");
+  };
+  const unmoved = new Map<string, number>();
+  for (const note of trackNotes(original))
+    unmoved.set(key(note), (unmoved.get(key(note)) ?? 0) + 1);
+  let moved = 0;
+  for (const note of trackNotes(arranged)) {
+    const left = unmoved.get(key(note)) ?? 0;
+    if (left) unmoved.set(key(note), left - 1);
+    else moved++;
+  }
+  return moved;
 }
 
 function measureVoice(voice: model.Voice): [number, number] {
@@ -416,14 +441,15 @@ export function arrange(
   const beforeVoicing = findMelodyCandidates(trackToArrange);
   let plan = planRefingering([...trackNotes(trackToArrange)], level);
   let chordNotesRemoved = 0;
-  let notesRefingered = 0;
   if (!plan) {
-    const local = applyVoicings(
-      trackToArrange,
-      planVoicings(trackNotes(trackToArrange), beforeVoicing, level),
+    const local = planVoicings(
+      trackNotes(trackToArrange),
+      beforeVoicing,
+      level,
     );
-    ({ chordNotesRemoved, notesRefingered } = local);
-    if (chordNotesRemoved || notesRefingered) {
+    applyVoicings(trackToArrange, local);
+    chordNotesRemoved = local.removed.length;
+    if (chordNotesRemoved || local.moved.size) {
       score = model.JsonConverter.jsObjectToScore(
         model.JsonConverter.scoreToJsObject(score),
       );
@@ -433,7 +459,7 @@ export function arrange(
     }
   }
   if (plan && (plan.moved.size || plan.capos.size)) {
-    notesRefingered += applyVoicings(trackToArrange, plan).notesRefingered;
+    applyVoicings(trackToArrange, plan);
     score = model.JsonConverter.jsObjectToScore(
       model.JsonConverter.scoreToJsObject(score),
     );
@@ -484,7 +510,7 @@ export function arrange(
     ornamentsRemoved,
     graceNotesRemoved,
     chordNotesRemoved,
-    notesRefingered,
+    notesRefingered: countMovedNotes(track, arranged),
     rhythmCellsSimplified,
     melodyCandidates,
     grade: gradeTrack(arranged),

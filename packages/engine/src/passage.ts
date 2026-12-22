@@ -173,6 +173,38 @@ export function noteEnd(note: model.Note) {
   return sustainedUntil;
 }
 
+/** The end of a note including its later ties, which keep sounding under other beats. */
+function tiedEnd(note: model.Note) {
+  let end = noteEnd(note);
+  for (let next = note.tieDestination; next; next = next.tieDestination)
+    end = Math.max(end, noteEnd(next));
+  return end;
+}
+
+/** The lowest frets where the index finger can sit while a four-fret hand reaches every note. */
+export type HandRange = { low: number; high: number };
+
+/** Narrows the hand range to the sounding frets, or starts a new one when the hand has to move. */
+export function placeHand(
+  previous: HandRange | undefined,
+  lowest: number,
+  highest: number,
+) {
+  // A wider stretch is anchored at its lowest fret and checked against the span limit.
+  const low = Math.max(1, Math.min(lowest, highest - 3));
+  if (!previous) return { hand: { low, high: lowest }, movement: 0 };
+  const movement = Math.max(low - previous.high, previous.low - lowest, 0);
+  return {
+    hand: movement
+      ? { low, high: lowest }
+      : {
+          low: Math.max(low, previous.low),
+          high: Math.min(lowest, previous.high),
+        },
+    movement,
+  };
+}
+
 function barMetrics() {
   return {
     fretSpan: 0,
@@ -225,13 +257,13 @@ function measureTrack(
   const sounding = new Map<model.Note, number>();
   const openChordOrigins = new WeakMap<model.Note, model.Beat>();
   let barIndex = 0;
-  let lastPosition: number | undefined;
+  let hand: HandRange | undefined;
   let lastQuarter = -1;
   let quarterAttacks = 0;
   for (const [tick, beats] of [...starts].sort(([a], [b]) => a - b)) {
     while (masterBars[barIndex + 1]?.start <= tick) {
       barIndex++;
-      lastPosition = undefined;
+      hand = undefined;
       lastQuarter = -1;
     }
     const bar = bars[barIndex];
@@ -262,7 +294,8 @@ function measureTrack(
           : note.tieOrigin && openChordOrigins.get(note.tieOrigin);
         if (origin) openChordOrigins.set(note, origin);
         recordTechniques(noteTechniques(note), barIndex + 1);
-        const end = noteEnd(note);
+        if (note.tieOrigin) sounding.delete(note.tieOrigin);
+        const end = tiedEnd(note);
         if (end > tick) sounding.set(note, end);
         if (note.isTieDestination) continue;
         hasAttack = true;
@@ -321,9 +354,9 @@ function measureTrack(
     if (lowest < Infinity) {
       bar.fretSpan = Math.max(bar.fretSpan, highest - lowest);
       if (frettedAttack) {
-        if (lastPosition !== undefined && lastPosition !== lowest)
-          bar.positionShifts++;
-        lastPosition = lowest;
+        const placed = placeHand(hand, lowest, highest);
+        if (placed.movement) bar.positionShifts++;
+        hand = placed.hand;
       }
     }
   }
