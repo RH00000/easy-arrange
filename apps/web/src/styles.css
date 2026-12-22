@@ -119,6 +119,9 @@ input[type="checkbox"] {
   width: min(1480px, 100% - 64px);
   margin-inline: auto;
 }
+.masthead p a {
+  color: inherit;
+}
 .masthead {
   display: flex;
   flex-wrap: wrap;

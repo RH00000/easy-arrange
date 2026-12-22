@@ -4,9 +4,9 @@ Easy Arrange helps guitarists turn a tab they already have into a practice arran
 
 ## F1 · Import
 
-- **Flow:** Choose or drop a local Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp) or MusicXML (.musicxml, .xml, .mxl) score. Read and parse it in the browser, then show the first eligible track. A file can be dropped anywhere on the page.
+- **Flow:** Choose or drop a local Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp) or MusicXML (.musicxml, .xml, .mxl) score. Read and parse it in the browser, then show the first eligible track. A file can be dropped anywhere on the page. The start page also offers a sample, the original Level Switch Study, for visitors without a tab file.
 - **Limits and edge cases:** V1 caps are 10 MiB on disk, 1,000 master bars, and 64 tracks. A track is eligible if it has a non-percussion tablature staff with at least one playable string/fret assignment. Alternate tunings and different string counts are allowed. When a notation staff plays the same pitches at the same onsets as the tab, drop it on import and keep its chord names, text, lyrics and sound changes on the tab. If the two differ, or the notation staff sets the length of a pickup or split bar, keep both and say beside the arrangement that the notation staff wasn't fully simplified. MusicXML needs tablature with explicit tuning and string/fret assignments. Reject empty files, unsupported extensions, malformed scores and scores with no usable guitar tablature with actionable messages. Keep the previous score if a replacement fails.
-- **Acceptance:** Each listed format opens from a known-good file. Corrupt, oversized and unsupported files display errors. DevTools shows zero requests carrying the filename, file contents or parsed score.
+- **Acceptance:** Each listed format opens from a known-good file. Corrupt, oversized and unsupported files display errors. DevTools shows zero requests carrying the filename, file contents or parsed score. The sample opens without a file and offers both easier levels.
 
 ## F2 · Track and difficulty
 
@@ -58,7 +58,7 @@ Both arranged levels preserve the same common open shapes in standard six-string
 
 ## F6 · Privacy and hosting
 
-- **Flow:** Open the static GitHub Pages site without signing in. Assets are served with the site, and score data lives in browser memory.
+- **Flow:** Open the static GitHub Pages site without signing in. The header links to a new GitHub issue for feedback, which opens in a new tab so the open score is kept. Assets are served with the site, and score data lives in browser memory.
 - **Edge cases:** Reload clears the workspace. A project-site base path must load fonts, worker/worklet and soundfont. Explain missing playback assets in the UI.
 - **Acceptance:** A production build works under a project path and deploys from GitHub Actions on main. No analytics, application accounts, uploads, durable score storage or third-party runtime requests.
 

@@ -1,8 +1,8 @@
 import { midi, model, Settings } from "@coderline/alphatab";
-import { arrange } from "@easy-arrange/engine";
+import { arrange, planArrangements } from "@easy-arrange/engine";
 import { expect, it } from "vitest";
 import { exportScore } from "./export-score";
-import { importScore, notationStaves } from "./import-score";
+import { importScore, loadSample, notationStaves } from "./import-score";
 
 // Step, octave, string and fret of a five-note chord.
 const chord = [
@@ -115,4 +115,12 @@ it("moves chord names and sound changes to a beat that plays", async () => {
         type === model.AutomationType.Instrument && value === 30,
     ),
   ).toBe(true);
+});
+
+it("opens a sample that has something to simplify at both levels", async () => {
+  const { score, tracks } = await loadSample();
+  expect(planArrangements(tracks[0]).targets).toEqual([1, 2]);
+  expect(arrange(score, tracks[0].index, 1).chordNotesRemoved).toBeGreaterThan(
+    0,
+  );
 });

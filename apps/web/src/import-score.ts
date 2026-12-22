@@ -1,5 +1,6 @@
 import { importer, type model } from "@coderline/alphatab";
 import { trackNotes } from "@easy-arrange/engine";
+import sample from "../../../packages/engine/fixtures/level-switch-study.alphatex?raw";
 
 const musicXmlExtensions = [".musicxml", ".xml", ".mxl"];
 export const extensions = [
@@ -89,6 +90,12 @@ function dropDuplicateNotation(track: model.Track) {
   for (const staff of duplicates) moveAnnotations(staff, tabs[0]);
   track.staves = track.staves.filter((staff) => !duplicates.includes(staff));
   for (const [index, staff] of track.staves.entries()) staff.index = index;
+}
+
+/** An original study, so visitors without a tab file can try the app. */
+export async function loadSample() {
+  const score = importer.ScoreLoader.loadAlphaTex(sample);
+  return { score, tracks: score.tracks, fileName: "Sample tab" };
 }
 
 export async function importScore(file: File) {

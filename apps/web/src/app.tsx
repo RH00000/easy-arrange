@@ -7,7 +7,12 @@ import {
   tuxGuitarPickupMeter,
 } from "./export-score";
 import { guitarTones, type GuitarTone } from "./guitar-tone";
-import { extensions, importScore, notationStaves } from "./import-score";
+import {
+  extensions,
+  importScore,
+  loadSample,
+  notationStaves,
+} from "./import-score";
 import {
   pickingAdvice,
   pickingStyles,
@@ -137,13 +142,13 @@ export function App() {
     }
   }, [loaded, trackIndex, level, thinFast]);
 
-  async function openFile(file: File) {
+  async function open(importing: ReturnType<typeof importScore>) {
     const id = ++request.current;
     setError("");
     setFailedExport(null);
     setBusy(true);
     try {
-      const next = await importScore(file);
+      const next = await importing;
       if (id !== request.current) return;
       setTrackIndex(next.tracks[0].index);
       setView("original");
@@ -194,7 +199,7 @@ export function App() {
         event.preventDefault();
         setDragging(false);
         const file = event.dataTransfer?.files[0];
-        if (file) void openFile(file);
+        if (file) void open(importScore(file));
       },
       { signal },
     );
@@ -293,6 +298,15 @@ export function App() {
       >
         {loaded ? "Open another file" : "Choose a file"}
       </button>
+      {!loaded && (
+        <button
+          class="button"
+          type="button"
+          onClick={() => void open(loadSample())}
+        >
+          Try a sample
+        </button>
+      )}
       <input
         ref={input}
         type="file"
@@ -302,7 +316,7 @@ export function App() {
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           event.currentTarget.value = "";
-          if (file) void openFile(file);
+          if (file) void open(importScore(file));
         }}
       />
       {busy && <p role="status">Opening file…</p>}
@@ -326,7 +340,16 @@ export function App() {
           />
           Easy Arrange
         </a>
-        <p>Your files stay on this computer</p>
+        <p>
+          Your files stay on this computer.{" "}
+          <a
+            href="https://github.com/RH00000/easy-arrange/issues/new"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Give feedback on GitHub
+          </a>
+        </p>
       </header>
 
       {!loaded || !plan ? (
