@@ -203,6 +203,14 @@ it("lets Intermediate hold E and A shape barres, marked or not", () => {
   expect(grade(`\\tuning e4 b3 g3 d3 a2 d2 ${f}`)).toBe(3);
 });
 
+it.each(["(0.4 2.3 3.2 2.1){bd}", "(x.4 x.3 x.2)"])(
+  "allows strum arrows and muted notes at Intermediate but not Beginner: %s",
+  (beat) => {
+    const { tracks } = importer.ScoreLoader.loadAlphaTex(`:4 ${beat} r r r`);
+    expect(gradeTrack(tracks[0]).level).toBe(2);
+  },
+);
+
 it("encodes both approved difficulty profiles in musical ticks", () => {
   expect(difficultyProfiles).toEqual({
     1: {
@@ -225,7 +233,14 @@ it("encodes both approved difficulty profiles in musical ticks", () => {
       barreWidth: 3,
       barreShapes: true,
       shortestAttackTicks: 240,
-      techniques: ["hammer-on", "pull-off", "slide", "vibrato"],
+      techniques: [
+        "hammer-on",
+        "pull-off",
+        "slide",
+        "vibrato",
+        "brush",
+        "dead note",
+      ],
     },
   });
 });

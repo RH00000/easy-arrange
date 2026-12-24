@@ -24,7 +24,14 @@ export const difficultyProfiles = {
     barreWidth: 3,
     barreShapes: true,
     shortestAttackTicks: quarterTicks / 4,
-    techniques: ["hammer-on", "pull-off", "slide", "vibrato"],
+    techniques: [
+      "hammer-on",
+      "pull-off",
+      "slide",
+      "vibrato",
+      "brush",
+      "dead note",
+    ],
   },
 } as const;
 
