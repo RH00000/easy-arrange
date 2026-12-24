@@ -93,7 +93,8 @@ it.each([
   ],
   ["four strings with a wide span", "(0.1 0.2 1.3 5.4).1", 2],
   ["five strings", "(0.1 0.2 0.3 2.4 2.5).1", 1],
-  ["five fretted strings", "(1.1 1.2 2.3 3.4 3.5).1", 3],
+  ["five fretted strings in a barre shape", "(1.1 1.2 2.3 3.4 3.5).1", 2],
+  ["five fretted strings", "(1.1 1.2 2.3 3.4 4.5).1", 3],
 ] as const)("grades four-note allowance with %s", (_name, tab, level) => {
   const score = importer.ScoreLoader.loadAlphaTex(tab);
   expect(gradeTrack(score.tracks[0]).level).toBe(level);
@@ -190,6 +191,18 @@ it("has no shortest attack or occupied metric bars for a rest-only track", () =>
   });
 });
 
+it("lets Intermediate hold E and A shape barres, marked or not", () => {
+  const grade = (tex: string) =>
+    gradeTrack(importer.ScoreLoader.loadAlphaTex(tex).tracks[0]).level;
+  const f = ":1 (1.6 3.5 3.4 2.3 1.2 1.1)";
+  expect(grade(f)).toBe(2);
+  expect(grade(`${f}{barre 1 full}`)).toBe(2);
+  expect(grade(":1 (2.5 4.4 4.3 3.2 2.1){barre 2 full}")).toBe(2);
+  // Neither a C shape moved up two frets nor a barre in another tuning is a standard shape.
+  expect(grade(":1 (5.5 4.4 2.3 3.2 2.1){barre 2 full}")).toBe(3);
+  expect(grade(`\\tuning e4 b3 g3 d3 a2 d2 ${f}`)).toBe(3);
+});
+
 it("encodes both approved difficulty profiles in musical ticks", () => {
   expect(difficultyProfiles).toEqual({
     1: {
@@ -199,7 +212,7 @@ it("encodes both approved difficulty profiles in musical ticks", () => {
       chordFingers: 3,
       positionShifts: 1,
       barreWidth: 0,
-      allowFullBarres: false,
+      barreShapes: false,
       shortestAttackTicks: 480,
       techniques: [],
     },
@@ -210,7 +223,7 @@ it("encodes both approved difficulty profiles in musical ticks", () => {
       chordFingers: 4,
       positionShifts: 3,
       barreWidth: 3,
-      allowFullBarres: false,
+      barreShapes: true,
       shortestAttackTicks: 240,
       techniques: ["hammer-on", "pull-off", "slide", "vibrato"],
     },

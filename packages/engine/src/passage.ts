@@ -11,7 +11,7 @@ export const difficultyProfiles = {
     chordFingers: 3,
     positionShifts: 1,
     barreWidth: 0,
-    allowFullBarres: false,
+    barreShapes: false,
     shortestAttackTicks: quarterTicks / 2,
     techniques: [],
   },
@@ -22,7 +22,7 @@ export const difficultyProfiles = {
     chordFingers: 4,
     positionShifts: 3,
     barreWidth: 3,
-    allowFullBarres: false,
+    barreShapes: true,
     shortestAttackTicks: quarterTicks / 4,
     techniques: ["hammer-on", "pull-off", "slide", "vibrato"],
   },
@@ -106,14 +106,67 @@ export function isShapeOnStrings(strings: number[]) {
   );
 }
 
+// E, Em, E7, Em7, A, Am, A7 and Am7, as frets above the barre from the low string to the high one.
+const barreShapes = [
+  "022100",
+  "022000",
+  "020100",
+  "020000",
+  "002220",
+  "002210",
+  "002020",
+  "002010",
+];
+
+type Fingering = readonly { string: number; fret: number; isDead: boolean }[];
+
+/** Whether the level allows barres and these notes fit an E or A shape held behind one. */
+export function isBarreShape(
+  staff: model.Staff,
+  notes: Fingering,
+  level: 1 | 2,
+) {
+  const standard = [64, 59, 55, 50, 45, 40];
+  const pitched = notes.filter(({ isDead }) => !isDead);
+  return (
+    difficultyProfiles[level].barreShapes &&
+    staff.tuning.length === standard.length &&
+    staff.tuning.every(
+      (pitch, i) => pitch - standard[i] === staff.tuning[0] - standard[0],
+    ) &&
+    isShapeOnStrings(pitched.map(({ string }) => string)) &&
+    barreShapes.some((shape) => {
+      const barres = pitched.map(
+        ({ string, fret }) => fret - Number(shape[string - 1]),
+      );
+      return barres[0] > 0 && barres.every((fret) => fret === barres[0]);
+    })
+  );
+}
+
+/** Whether a marked barre is wider than the level allows and isn't part of an allowed shape. */
+export function isHardBarre(beat: model.Beat, level: 1 | 2) {
+  const { staff } = beat.voice.bar;
+  const width = barreWidth(beat);
+  return (
+    (width === staff.tuning.length ||
+      width > difficultyProfiles[level].barreWidth) &&
+    !isBarreShape(staff, beat.notes, level)
+  );
+}
+
 /** Open and muted strings take no finger, so a full strum can be easier than part of it. */
 export function hasEasyFingering(
   staff: model.Staff,
-  notes: readonly { string: number; fret: number; isDead: boolean }[],
+  notes: Fingering,
   level: 1 | 2,
 ) {
   const fretted = notes.filter(({ fret, isDead }) => !isDead && fret > 0);
-  if (fretted.length <= difficultyProfiles[level].chordFingers) return true;
+  if (
+    fretted.length <= difficultyProfiles[level].chordFingers ||
+    isBarreShape(staff, notes, level)
+  )
+    return true;
   // G with both treble strings fretted needs four fingers but is taught as a first chord.
   return (
     staff.tuning.join(",") === "64,59,55,50,45,40" &&
@@ -128,7 +181,8 @@ export function hasEasyFingering(
 export function isEasyChord(beat: model.Beat, level: 1 | 2) {
   return (
     isChordShape(beat) &&
-    barreWidth(beat) === 0 &&
+    (barreWidth(beat) === 0 ||
+      isBarreShape(beat.voice.bar.staff, beat.notes, level)) &&
     beat.notes.every((note) => note.isStringed && !note.isTieDestination) &&
     hasEasyFingering(beat.voice.bar.staff, beat.notes, level)
   );
@@ -222,6 +276,7 @@ function barMetrics() {
     positionShifts: 0,
     barreWidth: 0,
     fullBarre: false,
+    hardBarreWidth: 0,
     shortestAttackTicks: Infinity,
     shortestMelodyAttackTicks: Infinity,
     melodyCovered: false,
@@ -298,6 +353,8 @@ function measureTrack(
       bar.barreWidth = Math.max(bar.barreWidth, width);
       bar.fullBarre ||=
         width > 0 && width === beat.voice.bar.staff.tuning.length;
+      if (isHardBarre(beat, beginner ? 1 : 2))
+        bar.hardBarreWidth = Math.max(bar.hardBarreWidth, width);
       for (const note of beat.notes) {
         const origin = easyChord
           ? beat
@@ -400,7 +457,7 @@ export function difficultyWarnings(
     const reasons: string[] = [];
     if (bar.chordSizeOutsideEasyShape > limits.chordSize) {
       reasons.push(
-        `${bar.chordSizeOutsideEasyShape} notes sounding together (limit ${limits.chordSize}, or an easy chord with ${limits.chordFingers} fretted strings)`,
+        `${bar.chordSizeOutsideEasyShape} notes sounding together (limit ${limits.chordSize}, or an easy chord with ${limits.chordFingers} fretted strings${limits.barreShapes ? " or an E or A shape barre" : ""})`,
       );
     }
     if (bar.fretSpan > limits.fretSpan) {
@@ -411,11 +468,11 @@ export function difficultyWarnings(
         `${bar.positionShifts} hand position shifts (limit ${limits.positionShifts} per bar)`,
       );
     }
-    if (bar.fullBarre && !limits.allowFullBarres) {
+    if (bar.hardBarreWidth && bar.fullBarre) {
       reasons.push("Full barre exceeds the level");
-    } else if (bar.barreWidth > limits.barreWidth) {
+    } else if (bar.hardBarreWidth) {
       reasons.push(
-        `Barre covers ${bar.barreWidth} strings (limit ${limits.barreWidth})`,
+        `Barre covers ${bar.hardBarreWidth} strings (limit ${limits.barreWidth})`,
       );
     }
     if (reasons.length) difficultChordBars.push(number);

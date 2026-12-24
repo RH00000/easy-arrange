@@ -36,7 +36,17 @@ describe("grade-first arrangement workflow", () => {
       [1],
       [1],
     ],
-    ["Advanced", () => study("capo-study"), 3, [1, 2], [1, 1]],
+    ["a barre chord", () => study("capo-study"), 2, [1], [1]],
+    [
+      "a barre that isn't an E or A shape",
+      () =>
+        importer.ScoreLoader.loadAlphaTex(
+          ":1 (5.5 4.4 2.3 3.2 2.1){barre 2 full}",
+        ),
+      3,
+      [1, 2],
+      [1, 1],
+    ],
     [
       "one advanced passage",
       () =>

@@ -1,5 +1,10 @@
 import { model } from "@coderline/alphatab";
-import { hasEasyFingering, isChordShape, isShapeOnStrings } from "./passage";
+import {
+  hasEasyFingering,
+  isBarreShape,
+  isChordShape,
+  isShapeOnStrings,
+} from "./passage";
 import { findBeatsInsideLinks, readAttacks, type Position } from "./voicing";
 
 /** A fret for each string from low to high, or null where the string is skipped. */
@@ -10,8 +15,8 @@ type Target = { frets: Frets; name: string | undefined };
 const openPitches = [40, 45, 50, 55, 59, 64];
 const noteNames = "C C# D Eb E F F# G Ab A Bb B".split(" ");
 
-// F, Bm and B have no easy full shape, so they use a close relative that keeps the root and third.
-const openShapes: {
+// F and Bm need a barre, so Beginner uses a close relative with the same root and third.
+const basicShapes: {
   root: number;
   minor?: true;
   frets: string;
@@ -24,17 +29,18 @@ const openShapes: {
   { root: 4, frets: "022100" },
   { root: 4, minor: true, frets: "022000" },
   { root: 5, frets: "xx3210", suffix: "maj7", level: 1 },
-  { root: 5, frets: "xx3211", level: 2 },
+  { root: 5, frets: "133211", level: 2 },
   { root: 7, frets: "320003" },
   { root: 9, frets: "x02220" },
   { root: 9, minor: true, frets: "x02210" },
-  { root: 11, frets: "x21202", suffix: "7", level: 2 },
-  { root: 11, minor: true, frets: "x20202", suffix: "7" },
+  { root: 11, frets: "x24442", level: 2 },
+  { root: 11, minor: true, frets: "x20202", suffix: "7", level: 1 },
+  { root: 11, minor: true, frets: "x24432", level: 2 },
 ];
 
 const harmonyKey = ({ root, minor }: Harmony) => `${root}:${minor}`;
 
-/** The open shapes this tuning can play, by the chord they sound with the capo. */
+/** The basic shapes this tuning can play, by the chord they sound with the capo. */
 function findShapes(staff: model.Staff, capo: number, level: 1 | 2) {
   const tuning = [...staff.tuning].reverse();
   const shapes = new Map<string, Target & { substitute: boolean }>();
@@ -46,7 +52,7 @@ function findShapes(staff: model.Staff, capo: number, level: 1 | 2) {
     frets,
     suffix,
     level: only,
-  } of openShapes) {
+  } of basicShapes) {
     if (only && only !== level) continue;
     const positions = [...frets].map((fret) =>
       fret === "x" ? null : Number(fret),
@@ -276,6 +282,7 @@ function planStaff(
     const notes = own.flatMap((fret, i) =>
       fret === null ? [] : [{ string: i + 1, fret, isDead: false }],
     );
+    if (isBarreShape(staff, notes, level)) continue;
     cost += hasEasyFingering(staff, notes, level) ? 1 : 4;
   }
   const picked = movePicked(staff, strums, capo);

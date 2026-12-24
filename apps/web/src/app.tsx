@@ -24,6 +24,11 @@ import { ScorePlayer } from "./score-player";
 type Imported = Awaited<ReturnType<typeof importScore>> & { id: number };
 type View = "original" | "arrangement";
 const levelNames = { 1: "Beginner", 2: "Intermediate", 3: "Advanced" };
+const levelNotes = {
+  1: "For players who know the basic open chords but can’t play barre chords yet.",
+  2: "For players who can hold E and A shape barre chords, like F and Bm.",
+  3: "Has at least one bar above the Intermediate limits.",
+};
 
 // Each beat lists frets from the high E string down. Both bars are the engine's
 // own output for Capo Study, without the tied repeat of the chord.
@@ -410,6 +415,7 @@ export function App() {
               <p class="grade">
                 Your tab is <strong>{levelNames[plan.grade.level]}</strong>
               </p>
+              <p class="note">{levelNotes[plan.grade.level]}</p>
               {plan.grade.reasons.length > 0 && (
                 <details>
                   <summary>Why this grade?</summary>
@@ -430,6 +436,7 @@ export function App() {
                   <select
                     id="level"
                     value={level}
+                    aria-describedby="level-note"
                     onChange={(event) => {
                       setPreferredTarget(Number(event.currentTarget.value));
                       setView("arrangement");
@@ -441,6 +448,9 @@ export function App() {
                       </option>
                     ))}
                   </select>
+                  <p class="note" id="level-note" aria-live="polite">
+                    {levelNotes[level!]}
+                  </p>
                   <label class="check">
                     <input
                       type="checkbox"
@@ -483,8 +493,8 @@ export function App() {
                 Easier chords
               </label>
               <p class="note" id="easy-chords-note">
-                Swaps strummed chords for basic open shapes, like C for Cadd9,
-                and holds one strum until the chord or bar changes. It may add a
+                Swaps strummed chords for basic shapes, like C for Cadd9, and
+                holds one strum until the chord or bar changes. It may add a
                 capo. The song will sound simpler. Solo notes keep their pitch
                 and timing.
               </p>

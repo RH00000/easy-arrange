@@ -69,7 +69,16 @@ it("uses a capo to turn barre chords into open shapes and keeps the tune's pitch
   expect(pitches(staff.track.score)).toEqual(pitches(original));
 });
 
-it("uses close relatives for chords with no easy open shape", () => {
+it("keeps barre chords at Intermediate instead of adding a capo", () => {
+  const { staff } = ease(
+    ":2 (1.6 3.5 3.4 2.3 1.2 1.1) (1.5 3.4 3.3 3.2 1.1)",
+    2,
+  );
+  expect(staff.capo).toBe(0);
+  expect(read(staff)).toEqual(["F133211/2 x13331/2"]);
+});
+
+it("uses close relatives for barre chords at Beginner and real ones at Intermediate", () => {
   const tex = `:2 (1.6 3.5 3.4 2.3 1.2 1.1) (2.5 4.4 4.3 3.2 2.1) | (2.5 4.4 4.3 4.2 2.1) (0.6 2.5 2.4 0.3 0.2 0.1) | :1 (0.5 2.4 2.3 1.2 0.1) | (3.5 2.4 0.3 1.2 0.1)`;
   const beginner = ease(tex);
   expect(read(beginner.staff).slice(0, 2)).toEqual([
@@ -77,9 +86,11 @@ it("uses close relatives for chords with no easy open shape", () => {
     "x24442/2 Em022000/2",
   ]);
   expect(beginner.difficultBars).toEqual([2]);
-  expect(read(ease(tex, 2).staff).slice(0, 2)).toEqual([
-    "Fxx3211/2 Bm7x20202/2",
-    "B7x21202/2 Em022000/2",
+  const intermediate = ease(tex, 2);
+  expect(intermediate.difficultBars).toEqual([]);
+  expect(read(intermediate.staff).slice(0, 2)).toEqual([
+    "F133211/2 Bmx24432/2",
+    "Bx24442/2 Em022000/2",
   ]);
 });
 

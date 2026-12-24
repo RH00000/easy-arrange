@@ -159,11 +159,11 @@ it("moves tied notes together when re-fingering a wide stretch", () => {
 });
 
 it.each([
-  { level: 1, attacks: 1 },
-  { level: 2, attacks: 1 },
+  { level: 1, capo: 1, frets: [0, 2, 2, 1, 0, 0] },
+  { level: 2, capo: 0, frets: [1, 3, 3, 2, 1, 1] },
 ] as const)(
-  "uses the capo in place of a barre and preserves every MIDI attack and tie at level $level",
-  ({ level, attacks }) => {
+  "uses capo $capo for a barre chord and preserves every MIDI attack and tie at level $level",
+  ({ level, capo, frets }) => {
     const original = importer.ScoreLoader.loadAlphaTex(
       readFileSync(
         new URL("../fixtures/capo-study.alphatex", import.meta.url),
@@ -177,14 +177,14 @@ it.each([
     );
     const staff = score.tracks[0].staves[0];
     const [chord, tied] = staff.bars[0].voices[0].beats;
-    expect(staff.capo).toBe(1);
+    expect(staff.capo).toBe(capo);
     expect(chordNotesRemoved).toBe(0);
     expect(difficultChordBars).toEqual([]);
-    expect(chord.notes.map(({ fret }) => fret)).toEqual([0, 2, 2, 1, 0, 0]);
+    expect(chord.notes.map(({ fret }) => fret)).toEqual(frets);
     expect(tied.notes.map(({ tieOrigin }) => tieOrigin)).toEqual(chord.notes);
-    expect(chord.isBarre).toBe(false);
+    expect(chord.isBarre).toBe(capo === 0);
     expect(measurePassage(score.tracks[0], level).attacksPerQuarter.value).toBe(
-      attacks,
+      1,
     );
     expect(midiAttacks(score)).toEqual(midiAttacks(original));
     validateTiming(original, score);

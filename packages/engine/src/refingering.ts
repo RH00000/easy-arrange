@@ -4,6 +4,9 @@ import {
   difficultyProfiles,
   hasEasyFingering,
   isChordShape,
+  isBarreShape,
+  isEasyChord,
+  isHardBarre,
   isLightFourNoteVoicing,
   placeHand,
   type HandRange,
@@ -74,14 +77,7 @@ function search(
       .filter((beat) => barreWidth(beat) > 0);
     const replacesBarre =
       bars.length > 0 && bars.every((beat) => barreReplaced(beat, nextCapo));
-    if (
-      bars.some(
-        (beat) =>
-          beat.barreShape === model.BarreShape.Full ||
-          barreWidth(beat) > limits.barreWidth,
-      ) &&
-      !replacesBarre
-    ) {
+    if (bars.some((beat) => isHardBarre(beat, level)) && !replacesBarre) {
       if (!byPassage) return;
       choices.set(attack, []);
       continue;
@@ -164,6 +160,11 @@ function search(
         shape.every(({ attack }) => attack.notes[0].beat === origin) &&
         origin.notes.every((note) => !note.isTieDestination) &&
         (barreWidth(origin) === 0 ||
+          // A marked barre that stays put keeps its written frets.
+          (shape.every(
+            ({ attack, position }) => position === attack.original,
+          ) &&
+            isEasyChord(origin, level)) ||
           (capo !== undefined && barreReplaced(origin, capo))) &&
         hasEasyFingering(
           origin.voice.bar.staff,
@@ -355,6 +356,15 @@ export function planRefingering(
     const result = search(attacks, staffFrets, capo, level, byPassage);
     if (result && (!best || result.cost < best.cost))
       best = { ...result, capo };
+    // A player who can hold these barres doesn't need a capo to avoid them.
+    if (
+      result &&
+      capo === undefined &&
+      notes.some(({ beat }) =>
+        isBarreShape(beat.voice.bar.staff, beat.notes, level),
+      )
+    )
+      break;
   }
   if (!best) return;
   const capos = new Map<model.Staff, number>();
