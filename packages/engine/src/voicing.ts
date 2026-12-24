@@ -1,7 +1,7 @@
 import { model } from "@coderline/alphatab";
 import {
   difficultyProfiles,
-  isApprovedOpenChord,
+  isChordShape,
   isLightFourNoteVoicing,
   noteEnd,
 } from "./passage";
@@ -13,7 +13,8 @@ export type Attack = {
   start: number;
   end: number;
   pitch: number;
-  openChord: model.Beat | undefined;
+  /** The beat, when it is a chord held as one shape. */
+  chord: model.Beat | undefined;
   required: boolean;
   fixed: boolean;
   original: Position;
@@ -70,17 +71,14 @@ export function readAttacks(
     }
     const end = Math.max(...chain.map(noteEnd));
     if (end <= start) continue;
-    const openChord = isApprovedOpenChord(note.beat) ? note.beat : undefined;
-    const fixed =
-      openChord !== undefined ||
-      chain.some(
-        (part) =>
-          fixedFingering(part) ||
-          part.beat.graceType !== model.GraceType.None ||
-          insideLink.has(part.beat) ||
-          part.string !== note.string ||
-          part.beat.voice.bar.staff !== staff,
-      );
+    const fixed = chain.some(
+      (part) =>
+        fixedFingering(part) ||
+        part.beat.graceType !== model.GraceType.None ||
+        insideLink.has(part.beat) ||
+        part.string !== note.string ||
+        part.beat.voice.bar.staff !== staff,
+    );
     const original = {
       string: note.string,
       fret: note.isStringed ? note.fret : 0,
@@ -93,7 +91,7 @@ export function readAttacks(
       start,
       end,
       pitch: note.realValue,
-      openChord,
+      chord: isChordShape(note.beat) ? note.beat : undefined,
       required: fixed || chain.some((part) => melody.has(part)),
       fixed,
       original,
@@ -251,6 +249,10 @@ export function planVoicings(
   const limits = difficultyProfiles[level];
   const attacks = readAttacks(notes, melody);
   protectLetRingCutoffs(attacks);
+  // Part of a chord can be harder to strum than all of it, so a hard one is kept and flagged.
+  for (const attack of attacks) {
+    if (attack.chord) attack.required = attack.fixed = true;
+  }
   // An emptied beat becomes a rest, which would cut off a ringing note. Keep its top note.
   const attackOf = new Map(
     attacks.flatMap((attack) => attack.notes.map((note) => [note, attack])),
@@ -314,11 +316,8 @@ export function planVoicings(
     const tick = attacks[index].start;
     active = active.filter((attack) => !attack.removed && attack.end > tick);
     while (attacks[index]?.start === tick) active.push(attacks[index++]);
-    const openChord = active[0].openChord;
     if (
       (active.length <= limits.chordSize ||
-        (openChord &&
-          active.every((attack) => attack.openChord === openChord)) ||
         (level === 1 &&
           active.length === 4 &&
           isLightFourNoteVoicing(

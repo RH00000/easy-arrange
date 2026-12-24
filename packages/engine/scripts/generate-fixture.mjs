@@ -11,6 +11,7 @@ const studies = [
   "capo-study",
   "rhythm-study",
   "level-switch-study",
+  "strum-study",
 ];
 if (!studies.includes(name)) {
   throw new Error(`Choose one of ${studies.join(", ")}.`);

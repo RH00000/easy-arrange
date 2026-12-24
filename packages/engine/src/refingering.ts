@@ -2,8 +2,9 @@ import { model } from "@coderline/alphatab";
 import {
   barreWidth,
   difficultyProfiles,
+  hasEasyFingering,
+  isChordShape,
   isLightFourNoteVoicing,
-  matchesApprovedOpenShape,
   placeHand,
   type HandRange,
 } from "./passage";
@@ -105,7 +106,8 @@ function search(
       staff.tuning[staff.tuning.length - string] + fret + staff.capo;
     const positions: Position[] = [];
     for (let nextString = 1; nextString <= staff.tuning.length; nextString++) {
-      if (replacesBarre && nextString !== string) continue;
+      // A chord keeps its shape, so only the capo may change its frets.
+      if ((replacesBarre || attack.chord) && nextString !== string) continue;
       const nextFret =
         physicalPitch -
         staff.tuning[staff.tuning.length - nextString] -
@@ -154,17 +156,23 @@ function search(
     const startsBar = firstAttack || bar !== previousBar;
     const starts: Attack[] = [];
     while (attacks[index]?.start === tick) starts.push(attacks[index++]);
-    const isOpenChord = (shape: Shape) => {
+    const isEasyShape = (shape: Shape) => {
       const origin = shape[0].attack.notes[0].beat;
       return (
+        isChordShape(origin) &&
         shape.length === origin.notes.length &&
         shape.every(({ attack }) => attack.notes[0].beat === origin) &&
-        origin.notes.every((note) => !note.isDead && !note.isTieDestination) &&
+        origin.notes.every((note) => !note.isTieDestination) &&
         (barreWidth(origin) === 0 ||
           (capo !== undefined && barreReplaced(origin, capo))) &&
-        matchesApprovedOpenShape(
+        hasEasyFingering(
           origin.voice.bar.staff,
-          shape.map(({ position }) => position),
+          shape.map(({ attack, position }) => ({
+            string: position.string,
+            fret: position.fret,
+            isDead: attack.notes[0].isDead,
+          })),
+          level,
         )
       );
     };
@@ -228,7 +236,7 @@ function search(
         const sounding = [...held, ...fresh];
         if (
           sounding.length > limits.chordSize &&
-          !isOpenChord(sounding) &&
+          !isEasyShape(sounding) &&
           !(
             level === 1 &&
             sounding.length === 4 &&

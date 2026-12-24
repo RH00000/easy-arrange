@@ -63,14 +63,14 @@ it("moves a wide chord to equivalent pitches before dropping notes", () => {
   expect(midiAttacks(result.score)).toEqual(midiAttacks(original));
 });
 
-it("preserves a tied accompaniment's whole chain or removes it from both beats", () => {
+it("keeps a tied chord whole on both beats", () => {
   const original = importer.ScoreLoader.loadAlphaTex(
     ":4 (0.6 2.5 2.4 2.3 0.2 0.1) (-.6 -.5 -.4 -.3 -.2 -.1) r r",
   );
   const { score } = arrange(original, 0, 1);
   const [attack, continuation] =
     score.tracks[0].staves[0].bars[0].voices[0].beats;
-  expect(pitches(attack.notes)).toEqual([40, 47, 64]);
+  expect(pitches(attack.notes)).toEqual([40, 47, 52, 57, 59, 64]);
   expect(pitches(continuation.notes)).toEqual(pitches(attack.notes));
   expect(continuation.notes.map((note) => note.tieOrigin)).toEqual(
     attack.notes,
@@ -81,7 +81,7 @@ it("preserves a tied accompaniment's whole chain or removes it from both beats",
 it.each([
   { shape: "0.5 2.4 2.3 1.2 0.1", name: "A minor", size: 5 },
   { shape: "3.6 2.5 0.4 0.3 3.2 3.1", name: "G major", size: 6 },
-  { shape: "0.6 0.5 0.4 0.3 0.2 0.1", name: "six open strings", size: 3 },
+  { shape: "0.6 0.5 0.4 0.3 0.2 0.1", name: "six open strings", size: 6 },
 ])("recognizes $name from the sounding strings", ({ shape, size }) => {
   const original = importer.ScoreLoader.loadAlphaTex(`:1 (${shape})`);
   const { score, difficultChordBars } = arrange(original, 0, 1);
@@ -160,7 +160,7 @@ it("moves tied notes together when re-fingering a wide stretch", () => {
 
 it.each([
   { level: 1, attacks: 1 },
-  { level: 2, attacks: 6 },
+  { level: 2, attacks: 1 },
 ] as const)(
   "uses the capo in place of a barre and preserves every MIDI attack and tie at level $level",
   ({ level, attacks }) => {
@@ -210,25 +210,25 @@ it("flags Intermediate chord size when another voice overlaps a tied open chord"
   expect(measurePassage(score.tracks[0], 2)).toMatchObject({
     chordSize: { value: 6 },
     fretSpan: { value: 2 },
-    attacksPerQuarter: { value: 5 },
+    attacksPerQuarter: { value: 1 },
   });
   expect(difficultChordBars).toEqual([2]);
   expect(midiAttacks(score)).toEqual(midiAttacks(original));
   validateTiming(original, score);
 });
 
-it("still limits an unapproved six-note shape to four tones in Intermediate", () => {
+it("keeps and flags a chord with too many fretted strings", () => {
   const original = importer.ScoreLoader.loadAlphaTex(
-    ":1 (0.6 0.5 0.4 0.3 0.2 0.1)",
+    ":1 (0.6 3.5 5.4 4.3 3.2 3.1)",
   );
   const { score, chordNotesRemoved, difficultChordBars } = arrange(
     original,
     0,
     2,
   );
-  expect(chordNotesRemoved).toBe(2);
-  expect(difficultChordBars).toEqual([]);
-  expect(measurePassage(score.tracks[0], 2).chordSize.value).toBe(4);
+  expect(chordNotesRemoved).toBe(0);
+  expect(difficultChordBars).toEqual([1]);
+  expect(measurePassage(score.tracks[0], 2).chordSize.value).toBe(6);
 });
 
 it.each([5, 7])(
@@ -287,9 +287,7 @@ it("chooses a common hand position across attacks without disturbing another tra
 });
 
 it("counts a note moved by both fingering passes once", () => {
-  const original = importer.ScoreLoader.loadAlphaTex(
-    ":2 (5.6) (8.2 0.4 6.5 3.6)",
-  );
+  const original = importer.ScoreLoader.loadAlphaTex(":2 9.6 (3.2 7.4 4.6)");
   const { score, notesRefingered } = arrange(original, 0, 1);
   expect([...trackNotes(score.tracks[0])]).toHaveLength(4);
   expect(notesRefingered).toBe(4);
@@ -362,4 +360,47 @@ it("keeps a slide's target when the arrangement is reopened", () => {
     [...trackNotes(from.tracks[0])][0].slideTarget?.realValue;
   expect(target(original)).toBe(62);
   expect(target(reopened)).toBe(62);
+});
+
+// From the forum report: Cadd9, G/B, two Em strums and G5, which used to lose their inner strings.
+it.each([1, 2] as const)(
+  "keeps every strum of a chord in one shape at level %i",
+  (level) => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      String.raw`:4 (3.5 2.4 0.3 3.2 0.1){ch "D"} (3.5 2.4 0.3 3.2 0.1) (2.5 0.4 0.3 3.2) (2.5 2.4 0.3 0.2 0.1) |
+      (0.6 2.5 2.4 0.3 0.2 0.1) (3.6 0.4 0.3 3.2 3.1) (0.4 2.3 3.2 2.1) r`,
+    );
+    const { score, chordNotesRemoved, notesRefingered, difficultBars } =
+      arrange(original, 0, level);
+    expect({ chordNotesRemoved, notesRefingered, difficultBars }).toEqual({
+      chordNotesRemoved: 0,
+      notesRefingered: 0,
+      difficultBars: [],
+    });
+    expect(midiAttacks(score)).toEqual(midiAttacks(original));
+  },
+);
+
+it("merges fast strums of one chord but keeps a fast tune", () => {
+  const strum = "(3.5 2.4 0.3 3.2 0.1)";
+  const original = importer.ScoreLoader.loadAlphaTex(
+    `\\ts 3 4 :4 ${strum} :16 ${strum} ${strum} ${strum} ${strum} :4 ${strum} | :4 0.1 :16 0.1 0.1 0.1 0.1 :4 0.1`,
+  );
+  const { score, difficultBars } = arrange(original, 0, 1);
+  const [strummed, picked] = score.tracks[0].staves[0].bars.map(
+    (bar) => bar.voices[0].beats.length,
+  );
+  expect([strummed, picked]).toEqual([4, 6]);
+  expect(difficultBars).toEqual([2]);
+  validateTiming(original, score);
+});
+
+it("keeps a chord whole when the next tune note sounds over it", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    ":2 (1.5 3.4 3.3 2.2) (-.5 -.4 -.3 -.2 1.1)",
+  );
+  const { score, chordNotesRemoved, difficultBars } = arrange(original, 0, 1);
+  expect(chordNotesRemoved).toBe(0);
+  expect(difficultBars).toEqual([1]);
+  expect(midiAttacks(score)).toEqual(midiAttacks(original));
 });

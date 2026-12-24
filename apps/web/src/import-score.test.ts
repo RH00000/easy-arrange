@@ -63,13 +63,13 @@ it("drops a notation staff that repeats the tab and keeps its chord names", asyn
   expect(firstPitches(score).sort()).toEqual([43, 50, 57, 64, 72]);
 
   const { score: arranged, chordNotesRemoved } = arrange(score, 0, 1);
-  expect(chordNotesRemoved).toBeGreaterThan(0);
-  expect(firstPitches(arranged)).toHaveLength(3);
+  expect(chordNotesRemoved).toBe(0);
+  expect(firstPitches(arranged)).toHaveLength(5);
 
   const reopened = await importScore(exportScore(arranged, 0, "a.gp", "B"));
   expect(reopened.score.tracks[0].staves).toHaveLength(1);
   expect(reopened.score.tracks[0].staves[0].showTablature).toBe(true);
-  expect(firstPitches(reopened.score)).toHaveLength(3);
+  expect(firstPitches(reopened.score)).toHaveLength(5);
 });
 
 it("keeps a notation staff that differs from the tab", async () => {
@@ -117,10 +117,17 @@ it("moves chord names and sound changes to a beat that plays", async () => {
   ).toBe(true);
 });
 
-it("opens a sample that has something to simplify at both levels", async () => {
+it("opens a sample that becomes open chords and an unchanged tune at Beginner", async () => {
   const { score, tracks } = await loadSample();
   expect(planArrangements(tracks[0]).targets).toEqual([1, 2]);
-  expect(arrange(score, tracks[0].index, 1).chordNotesRemoved).toBeGreaterThan(
-    0,
-  );
+  const result = arrange(score, tracks[0].index, 1);
+  expect(result.grade.level).toBe(1);
+  expect(result.chordNotesRemoved).toBe(0);
+  const staff = result.score.tracks[0].staves[0];
+  expect(staff.capo).toBe(1);
+  const shape = (bar: number) =>
+    staff.bars[bar].voices[0].beats[0].notes.map(({ fret }) => fret).join("");
+  expect([0, 2, 8].map(shape)).toEqual(["022100", "02220", "0232"]);
+  // Repeated sixteenth strums become eighths.
+  expect(staff.bars[0].voices[0].beats).toHaveLength(6);
 });

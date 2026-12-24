@@ -3,6 +3,7 @@ import {
   difficultyProfiles,
   difficultyWarnings,
   gradeTrack,
+  isChordShape,
   noteEnd,
 } from "./passage";
 import { planRefingering } from "./refingering";
@@ -253,6 +254,11 @@ function findMelodyCandidates(track: model.Track): ReadonlySet<model.Note> {
   return candidates;
 }
 
+/** The top note of a strum is part of the chord, so only separately picked notes are a tune to protect. */
+function withoutChords(notes: ReadonlySet<model.Note>) {
+  return new Set([...notes].filter((note) => !isChordShape(note.beat)));
+}
+
 function melodyTiming(notes: ReadonlySet<model.Note>) {
   const bars = new Map<number, string[]>();
   for (const note of notes) {
@@ -475,8 +481,10 @@ export function arrange(
   }
   // Later rules must protect the melody that thinning left. Every attack is still checked against the import.
   const originalMelody = melodyTiming(
-    findMelodyCandidates(
-      fastNotesRemoved > 0 ? score.tracks[trackIndex] : track,
+    withoutChords(
+      findMelodyCandidates(
+        fastNotesRemoved > 0 ? score.tracks[trackIndex] : track,
+      ),
     ),
   );
   const graceNotesRemoved = dropGraceNotes(score.tracks[trackIndex]);
@@ -521,7 +529,7 @@ export function arrange(
   const rhythmCellsSimplified = simplifyRhythm(
     trackToArrange,
     level,
-    findMelodyCandidates(trackToArrange),
+    withoutChords(findMelodyCandidates(trackToArrange)),
   );
   if (rhythmCellsSimplified) {
     score = model.JsonConverter.jsObjectToScore(
@@ -532,14 +540,9 @@ export function arrange(
   const arranged = score.tracks[trackIndex];
   const melodyCandidates = findMelodyCandidates(arranged);
   const finalMelody = melodyTiming(melodyCandidates);
-  for (const bar of new Set([
-    ...originalMelody.keys(),
-    ...finalMelody.keys(),
-  ])) {
-    if (
-      JSON.stringify(originalMelody.get(bar)?.sort()) !==
-      JSON.stringify(finalMelody.get(bar)?.sort())
-    ) {
+  for (const [bar, events] of originalMelody) {
+    const kept = new Set(finalMelody.get(bar));
+    if (events.some((event) => !kept.has(event))) {
       throw new Error(
         `${barLabel(original.masterBars[bar])}: melody pitch, timing, tie, or accent changed.`,
       );

@@ -3,23 +3,12 @@ import { model } from "@coderline/alphatab";
 const quarterTicks = 960;
 
 // Shapes are written from the low E string to the high E string.
-const approvedOpenShapes = new Set([
-  "x02220", // A
-  "x02210", // Am
-  "x32010", // C
-  "xx0232", // D
-  "xx0231", // Dm
-  "022100", // E
-  "022000", // Em
-  "320003", // G
-  "320033", // G with both treble strings fretted
-]);
-
 export const difficultyProfiles = {
   1: {
     fretSpan: 3,
     attacksPerQuarter: 3,
     chordSize: 3,
+    chordFingers: 3,
     positionShifts: 1,
     barreWidth: 0,
     allowFullBarres: false,
@@ -30,6 +19,7 @@ export const difficultyProfiles = {
     fretSpan: 4,
     attacksPerQuarter: 8,
     chordSize: 4,
+    chordFingers: 4,
     positionShifts: 3,
     barreWidth: 3,
     allowFullBarres: false,
@@ -101,28 +91,43 @@ export function barreWidth(beat: model.Beat) {
   return width;
 }
 
-export function matchesApprovedOpenShape(
-  staff: model.Staff,
-  positions: readonly { string: number; fret: number }[],
-) {
-  if (positions.length < 4 || staff.tuning.join(",") !== "64,59,55,50,45,40")
-    return false;
-
-  const shape = ["x", "x", "x", "x", "x", "x"];
-  for (const { string, fret } of positions) {
-    const index = string - 1;
-    if (shape[index] !== "x" || fret < 0 || fret > 3) return false;
-    shape[index] = String(fret);
-  }
-  return approvedOpenShapes.has(shape.join(""));
+/** Tells a chord held as one shape from picked notes: four notes at once, or three on neighboring strings. */
+export function isChordShape(beat: model.Beat) {
+  if (beat.graceType !== model.GraceType.None) return false;
+  const strings = beat.notes
+    .filter((note) => note.isStringed)
+    .map((note) => note.string);
+  return (
+    strings.length >= 4 ||
+    (strings.length === 3 && Math.max(...strings) - Math.min(...strings) === 2)
+  );
 }
 
-export function isApprovedOpenChord(beat: model.Beat) {
+/** Open and muted strings take no finger, so a full strum can be easier than part of it. */
+export function hasEasyFingering(
+  staff: model.Staff,
+  notes: readonly { string: number; fret: number; isDead: boolean }[],
+  level: 1 | 2,
+) {
+  const fretted = notes.filter(({ fret, isDead }) => !isDead && fret > 0);
+  if (fretted.length <= difficultyProfiles[level].chordFingers) return true;
+  // G with both treble strings fretted needs four fingers but is taught as a first chord.
   return (
-    beat.graceType === model.GraceType.None &&
+    staff.tuning.join(",") === "64,59,55,50,45,40" &&
+    notes.length === 6 &&
+    [...notes]
+      .sort((a, b) => a.string - b.string)
+      .map(({ fret }) => fret)
+      .join("") === "320033"
+  );
+}
+
+export function isEasyChord(beat: model.Beat, level: 1 | 2) {
+  return (
+    isChordShape(beat) &&
     barreWidth(beat) === 0 &&
-    beat.notes.every((note) => !note.isDead && !note.isTieDestination) &&
-    matchesApprovedOpenShape(beat.voice.bar.staff, beat.notes)
+    beat.notes.every((note) => note.isStringed && !note.isTieDestination) &&
+    hasEasyFingering(beat.voice.bar.staff, beat.notes, level)
   );
 }
 
@@ -210,7 +215,7 @@ function barMetrics() {
     fretSpan: 0,
     attacksPerQuarter: 0,
     chordSize: 0,
-    chordSizeOutsideOpenShape: 0,
+    chordSizeOutsideEasyShape: 0,
     positionShifts: 0,
     barreWidth: 0,
     fullBarre: false,
@@ -255,7 +260,7 @@ function measureTrack(
   }
 
   const sounding = new Map<model.Note, number>();
-  const openChordOrigins = new WeakMap<model.Note, model.Beat>();
+  const easyChordOrigins = new WeakMap<model.Note, model.Beat>();
   let barIndex = 0;
   let hand: HandRange | undefined;
   let lastQuarter = -1;
@@ -282,27 +287,31 @@ function measureTrack(
     let frettedAttack = false;
     let hasAttack = false;
     for (const beat of beats) {
-      const openChord = isApprovedOpenChord(beat);
+      const easyChord = isEasyChord(beat, beginner ? 1 : 2);
+      const chordShape = isChordShape(beat);
+      let chordCounted = false;
       recordTechniques(beatTechniques(beat), barIndex + 1);
       const width = barreWidth(beat);
       bar.barreWidth = Math.max(bar.barreWidth, width);
       bar.fullBarre ||=
         width > 0 && width === beat.voice.bar.staff.tuning.length;
       for (const note of beat.notes) {
-        const origin = openChord
+        const origin = easyChord
           ? beat
-          : note.tieOrigin && openChordOrigins.get(note.tieOrigin);
-        if (origin) openChordOrigins.set(note, origin);
+          : note.tieOrigin && easyChordOrigins.get(note.tieOrigin);
+        if (origin) easyChordOrigins.set(note, origin);
         recordTechniques(noteTechniques(note), barIndex + 1);
         if (note.tieOrigin) sounding.delete(note.tieOrigin);
         const end = tiedEnd(note);
         if (end > tick) sounding.set(note, end);
         if (note.isTieDestination) continue;
         hasAttack = true;
-        if (!beginner) quarterAttacks++;
+        // One strum is one motion, however many strings it covers.
+        if (!beginner && !chordCounted) quarterAttacks++;
+        chordCounted = chordShape;
         const ticks = attackTicks(beat);
         bar.shortestAttackTicks = Math.min(bar.shortestAttackTicks, ticks);
-        if (melody?.has(note)) {
+        if (melody?.has(note) && !chordShape) {
           bar.shortestMelodyAttackTicks = Math.min(
             bar.shortestMelodyAttackTicks,
             ticks,
@@ -314,9 +323,9 @@ function measureTrack(
     if (beginner && hasAttack) quarterAttacks++;
     bar.attacksPerQuarter = Math.max(bar.attacksPerQuarter, quarterAttacks);
     bar.chordSize = Math.max(bar.chordSize, sounding.size);
-    if (sounding.size > bar.chordSizeOutsideOpenShape) {
+    if (sounding.size > bar.chordSizeOutsideEasyShape) {
       const notes = [...sounding.keys()];
-      const chord = openChordOrigins.get(notes[0]);
+      const chord = easyChordOrigins.get(notes[0]);
       const lightFour =
         beginner &&
         notes.length === 4 &&
@@ -329,9 +338,9 @@ function measureTrack(
         );
       if (
         !lightFour &&
-        (!chord || notes.some((note) => openChordOrigins.get(note) !== chord))
+        (!chord || notes.some((note) => easyChordOrigins.get(note) !== chord))
       ) {
-        bar.chordSizeOutsideOpenShape = sounding.size;
+        bar.chordSizeOutsideEasyShape = sounding.size;
       }
     }
 
@@ -386,9 +395,9 @@ export function difficultyWarnings(
   const warnings = bars.flatMap((bar, index) => {
     const number = index + 1;
     const reasons: string[] = [];
-    if (bar.chordSizeOutsideOpenShape > limits.chordSize) {
+    if (bar.chordSizeOutsideEasyShape > limits.chordSize) {
       reasons.push(
-        `${bar.chordSizeOutsideOpenShape} notes sounding together (limit ${limits.chordSize})`,
+        `${bar.chordSizeOutsideEasyShape} notes sounding together (limit ${limits.chordSize}, or an easy chord with ${limits.chordFingers} fretted strings)`,
       );
     }
     if (bar.fretSpan > limits.fretSpan) {

@@ -1,6 +1,6 @@
 import { importer, type model } from "@coderline/alphatab";
 import { trackNotes } from "@easy-arrange/engine";
-import sample from "../../../packages/engine/fixtures/level-switch-study.alphatex?raw";
+import sample from "../../../packages/engine/fixtures/strum-study.alphatex?raw";
 
 const musicXmlExtensions = [".musicxml", ".xml", ".mxl"];
 export const extensions = [

@@ -28,7 +28,7 @@ it("measures overlapping voices, half-open attack windows and tied notes", () =>
 
 it("counts a leading grace attack and measures tuplet and dotted subdivisions", () => {
   expect(measure(":4 3.6 {gr bb} (5.6 5.5 5.4) r r r")).toMatchObject({
-    attacksPerQuarter: { value: 4, bars: [1] },
+    attacksPerQuarter: { value: 2, bars: [1] },
     chordSize: { value: 3, bars: [1] },
     shortestAttackTicks: { value: 120, bars: [1] },
     techniques: { grace: [1] },
@@ -43,7 +43,7 @@ it("counts a leading grace attack and measures tuplet and dotted subdivisions", 
   });
 });
 
-it("counts one Beginner onset across voices and counts each Intermediate attack", () => {
+it("counts one Beginner onset across voices and one Intermediate attack per strum", () => {
   const score = importer.ScoreLoader.loadAlphaTex(String.raw`
     \ts (2 4) :8 (0.6 2.5) (0.6 2.5) :4 r | :2 r
     \voice
@@ -61,20 +61,20 @@ it("counts separate onset times for Beginner regardless of the chord shape or tu
     attacksPerQuarter: { value: 4, bars: [1] },
     chordSize: { value: 6, bars: [1] },
   });
-  expect(measurePassage(score.tracks[0]).attacksPerQuarter.value).toBe(19);
+  expect(measurePassage(score.tracks[0]).attacksPerQuarter.value).toBe(4);
   const alternate = importer.ScoreLoader.loadAlphaTex(
     String.raw`\tuning e4 b3 g3 d3 a2 d2 :1 (0.6 2.5 2.4 1.3 0.2 0.1)`,
   );
   expect(measurePassage(alternate.tracks[0], 1).attacksPerQuarter.value).toBe(
     1,
   );
-  expect(gradeTrack(alternate.tracks[0]).level).toBe(3);
+  expect(gradeTrack(alternate.tracks[0]).level).toBe(1);
 });
 
 it("includes a held tie in chord size and counts only its initial attack", () => {
   expect(measure(":4 2.6 (-.6 3.5 4.4) r r")).toMatchObject({
     chordSize: { value: 3, bars: [1] },
-    attacksPerQuarter: { value: 2, bars: [1] },
+    attacksPerQuarter: { value: 1, bars: [1] },
   });
   const tied = importer.ScoreLoader.loadAlphaTex(":8 0.1 -.1 :4 r r r");
   expect(measurePassage(tied.tracks[0], 1).attacksPerQuarter.value).toBe(1);
@@ -82,7 +82,8 @@ it("includes a held tie in chord size and counts only its initial attack", () =>
 
 it.each([
   ["two fretted strings", "(0.1 0.2 2.3 2.5).1", 1],
-  ["three fretted strings", "(0.1 1.2 2.3 3.4).1", 2],
+  ["three fretted strings", "(0.1 1.2 2.3 3.4).1", 1],
+  ["four fretted strings", "(1.1 1.2 2.3 3.4).1", 2],
   [
     "duplicate string across voices",
     String.raw`(0.1 0.2 2.3).1 | r.1
@@ -91,7 +92,8 @@ it.each([
     2,
   ],
   ["four strings with a wide span", "(0.1 0.2 1.3 5.4).1", 2],
-  ["five strings", "(0.1 0.2 0.3 2.4 2.5).1", 3],
+  ["five strings", "(0.1 0.2 0.3 2.4 2.5).1", 1],
+  ["five fretted strings", "(1.1 1.2 2.3 3.4 3.5).1", 3],
 ] as const)("grades four-note allowance with %s", (_name, tab, level) => {
   const score = importer.ScoreLoader.loadAlphaTex(tab);
   expect(gradeTrack(score.tracks[0]).level).toBe(level);
@@ -194,6 +196,7 @@ it("encodes both approved difficulty profiles in musical ticks", () => {
       fretSpan: 3,
       attacksPerQuarter: 3,
       chordSize: 3,
+      chordFingers: 3,
       positionShifts: 1,
       barreWidth: 0,
       allowFullBarres: false,
@@ -204,6 +207,7 @@ it("encodes both approved difficulty profiles in musical ticks", () => {
       fretSpan: 4,
       attacksPerQuarter: 8,
       chordSize: 4,
+      chordFingers: 4,
       positionShifts: 3,
       barreWidth: 3,
       allowFullBarres: false,
