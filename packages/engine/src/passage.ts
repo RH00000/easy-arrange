@@ -31,6 +31,7 @@ export const difficultyProfiles = {
       "vibrato",
       "brush",
       "dead note",
+      "ghost note",
     ],
   },
 } as const;

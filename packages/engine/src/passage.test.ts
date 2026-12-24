@@ -203,13 +203,18 @@ it("lets Intermediate hold E and A shape barres, marked or not", () => {
   expect(grade(`\\tuning e4 b3 g3 d3 a2 d2 ${f}`)).toBe(3);
 });
 
-it.each(["(0.4 2.3 3.2 2.1){bd}", "(x.4 x.3 x.2)"])(
-  "allows strum arrows and muted notes at Intermediate but not Beginner: %s",
+it.each(["(0.4 2.3 3.2 2.1){bd}", "(x.4 x.3 x.2)", "2.3{g}"])(
+  "allows strum arrows, muted notes and ghost notes at Intermediate but not Beginner: %s",
   (beat) => {
     const { tracks } = importer.ScoreLoader.loadAlphaTex(`:4 ${beat} r r r`);
     expect(gradeTrack(tracks[0]).level).toBe(2);
   },
 );
+
+it("keeps bends above Intermediate", () => {
+  const { tracks } = importer.ScoreLoader.loadAlphaTex(":4 7.3{b (0 4)} r r r");
+  expect(gradeTrack(tracks[0]).level).toBe(3);
+});
 
 it("encodes both approved difficulty profiles in musical ticks", () => {
   expect(difficultyProfiles).toEqual({
@@ -240,6 +245,7 @@ it("encodes both approved difficulty profiles in musical ticks", () => {
         "vibrato",
         "brush",
         "dead note",
+        "ghost note",
       ],
     },
   });
