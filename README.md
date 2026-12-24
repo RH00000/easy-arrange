@@ -1,6 +1,6 @@
 # Easy Arrange
 
-Open a Guitar Pro or MusicXML guitar tab, get a Beginner or Intermediate version that keeps the timing, and compare it with the original. You can slow playback down, loop bars, change the guitar tone and download the arrangement as a Guitar Pro 7 file. Files are read in your browser and never uploaded.
+Open a Guitar Pro or MusicXML guitar tab, get a Beginner or Intermediate version that keeps the timing, and compare it with the original. You can slow playback down, loop bars, change the guitar tone and download the arrangement as a Guitar Pro 7 file. Files are read in your browser and never uploaded. The site counts visits with [GoatCounter](https://www.goatcounter.com/), without cookies.
 
 Difficulty grades are estimates and haven't been checked by guitarists yet. Bars that are still too hard are flagged with the reasons.
 
