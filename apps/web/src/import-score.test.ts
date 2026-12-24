@@ -119,7 +119,7 @@ it("moves chord names and sound changes to a beat that plays", async () => {
 
 it("opens a sample that becomes open chords and an unchanged tune at Beginner", async () => {
   const { score, tracks } = await loadSample();
-  expect(planArrangements(tracks[0]).targets).toEqual([1, 2]);
+  expect(planArrangements(tracks[0]).targets).toEqual([1]);
   const result = arrange(score, tracks[0].index, 1);
   expect(result.grade.level).toBe(1);
   expect(result.chordNotesRemoved).toBe(0);

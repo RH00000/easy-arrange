@@ -5,6 +5,7 @@ import {
   difficultyProfiles,
   gradeTrack,
   measurePassage,
+  planArrangements,
 } from "./index";
 
 function measure(tex: string) {
@@ -203,13 +204,45 @@ it("lets Intermediate hold E and A shape barres, marked or not", () => {
   expect(grade(`\\tuning e4 b3 g3 d3 a2 d2 ${f}`)).toBe(3);
 });
 
-it.each(["(0.4 2.3 3.2 2.1){bd}", "(x.4 x.3 x.2)", "2.3{g}"])(
-  "allows strum arrows, muted notes and ghost notes at Intermediate but not Beginner: %s",
-  (beat) => {
-    const { tracks } = importer.ScoreLoader.loadAlphaTex(`:4 ${beat} r r r`);
-    expect(gradeTrack(tracks[0]).level).toBe(2);
-  },
-);
+it.each([
+  "(0.4 2.3 3.2 2.1){bd}",
+  "(x.4 x.3 x.2)",
+  "2.3{g}",
+  "7.3{b (0 4)}",
+  "5.3{h} 7.3",
+])("lets a calm passage use %s at any level", (beats) => {
+  expect(gradeOf(`:4 ${beats} r r`)).toBe(1);
+});
+
+it("judges a bend by the tempo and the notes around it", () => {
+  const bend = "7.3{b (0 4)}";
+  const run = ":8 5.3 7.3 5.2 7.2 5.2 7.3 5.3 7.3";
+  expect(gradeOf(`:4 ${bend} 5.3 r r`)).toBe(1);
+  expect(gradeOf(`\\tempo 70 :8 5.3 7.3 5.2 7.2 ${bend} 7.3 5.3 7.3`)).toBe(2);
+  expect(gradeOf(`\\tempo 150 :8 5.3 7.3 5.2 7.2 ${bend} 7.3 5.3 7.3`)).toBe(3);
+  // The bend's own bar is as calm as the first one, but its neighbors are not.
+  expect(gradeOf(`${run} | :4 ${bend} 5.3 r r | ${run}`)).toBe(2);
+});
+
+it("uses the tempo in force at each bar", () => {
+  const run = ":16 0.1*16";
+  expect(gradeOf(`\\tempo 60 ${run}`)).toBe(1);
+  expect(gradeOf(`\\tempo 60 ${run} | \\tempo 120 ${run}`)).toBe(2);
+});
+
+it("grades the whole song, so one hard bar in twenty doesn't decide it", () => {
+  const easy = Array(19).fill(":4 0.1 0.1 0.1 0.1").join(" | ");
+  const hard = ":1 (1.1 1.2 2.3 3.4 4.5)";
+  const song = (tex: string) =>
+    planArrangements(importer.ScoreLoader.loadAlphaTex(tex).tracks[0]);
+  const { grade, targets } = song(`${easy} | ${hard}`);
+  expect(grade.level).toBe(1);
+  expect(grade.playedBars).toBe(20);
+  expect(grade.reasons.map(({ bar }) => bar)).toEqual([20]);
+  // The hard bar can still be simplified.
+  expect(targets).toEqual([1]);
+  expect(song(`${easy} | ${hard} | ${hard}`).grade.level).toBe(3);
+});
 
 it("does not count a muted note's fret as a hand position", () => {
   expect(
@@ -220,42 +253,30 @@ it("does not count a muted note's fret as a hand position", () => {
   });
 });
 
-it("keeps bends above Intermediate", () => {
-  const { tracks } = importer.ScoreLoader.loadAlphaTex(":4 7.3{b (0 4)} r r r");
-  expect(gradeTrack(tracks[0]).level).toBe(3);
-});
+const gradeOf = (tex: string) =>
+  gradeTrack(importer.ScoreLoader.loadAlphaTex(tex).tracks[0]).level;
 
 it("encodes both approved difficulty profiles in musical ticks", () => {
   expect(difficultyProfiles).toEqual({
     1: {
       fretSpan: 3,
-      attacksPerQuarter: 3,
+      notesPerSecond: 5,
       chordSize: 3,
       chordFingers: 3,
       positionShifts: 1,
       barreWidth: 0,
       barreShapes: false,
       shortestAttackTicks: 480,
-      techniques: [],
     },
     2: {
       fretSpan: 4,
-      attacksPerQuarter: 8,
+      notesPerSecond: 9,
       chordSize: 4,
       chordFingers: 4,
       positionShifts: 3,
       barreWidth: 3,
       barreShapes: true,
       shortestAttackTicks: 240,
-      techniques: [
-        "hammer-on",
-        "pull-off",
-        "slide",
-        "vibrato",
-        "brush",
-        "dead note",
-        "ghost note",
-      ],
     },
   });
 });

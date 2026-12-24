@@ -27,7 +27,7 @@ const levelNames = { 1: "Beginner", 2: "Intermediate", 3: "Advanced" };
 const levelNotes = {
   1: "For players who know the basic open chords but can’t play barre chords yet.",
   2: "For players who can hold E and A shape barre chords, like F and Bm.",
-  3: "Has at least one bar above the Intermediate limits.",
+  3: "Too much of the song is above the Intermediate limits.",
 };
 
 // Each beat lists frets from the high E string down. Both bars are the engine's
@@ -422,6 +422,14 @@ export function App() {
               {plan.grade.reasons.length > 0 && (
                 <details>
                   <summary>Why this grade?</summary>
+                  <p>
+                    {plan.grade.reasons.length} of{" "}
+                    {count(plan.grade.playedBars, "bar")} with notes{" "}
+                    {plan.grade.reasons.length === 1 ? "is" : "are"} above{" "}
+                    {levelNames[plan.grade.level === 3 ? 2 : 1]} at the song’s
+                    own tempo. A song can have one in 20 and keep the easier
+                    grade.
+                  </p>
                   <ul>
                     {plan.grade.reasons.map(({ bar, reasons }) => (
                       <li key={bar}>

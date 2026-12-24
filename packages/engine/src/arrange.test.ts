@@ -395,7 +395,7 @@ describe("Rhythm Study", () => {
   }
 
   it.each([
-    { level: 1, cells: 4, bassTicks: 480, warnings: [2, 3] },
+    { level: 1, cells: 4, bassTicks: 480, warnings: [2] },
     { level: 2, cells: 1, bassTicks: 240, warnings: [] },
   ] as const)(
     "simplifies accompaniment at level $level and preserves melody attacks and releases",
@@ -407,10 +407,7 @@ describe("Rhythm Study", () => {
       expect(result.difficultBars).toEqual(warnings);
       if (level === 1) {
         expect(result.difficultyWarnings[0].reasons).toContain(
-          "4 onsets in one quarter-note beat (limit 3)",
-        );
-        expect(result.difficultyWarnings[0].reasons).toContain(
-          "Fast melody kept at its original timing (notes shorter than eighth notes)",
+          "Fast melody kept at its original timing (6.1 notes or strums a second, limit 5)",
         );
       } else {
         expect(result.difficultyWarnings).toEqual([]);

@@ -6,35 +6,65 @@ const quarterTicks = 960;
 export const difficultyProfiles = {
   1: {
     fretSpan: 3,
-    attacksPerQuarter: 3,
+    notesPerSecond: 5,
     chordSize: 3,
     chordFingers: 3,
     positionShifts: 1,
     barreWidth: 0,
     barreShapes: false,
     shortestAttackTicks: quarterTicks / 2,
-    techniques: [],
   },
   2: {
     fretSpan: 4,
-    attacksPerQuarter: 8,
+    notesPerSecond: 9,
     chordSize: 4,
     chordFingers: 4,
     positionShifts: 3,
     barreWidth: 3,
     barreShapes: true,
     shortestAttackTicks: quarterTicks / 4,
-    techniques: [
-      "hammer-on",
-      "pull-off",
-      "slide",
-      "vibrato",
-      "brush",
-      "dead note",
-      "ghost note",
-    ],
   },
 } as const;
+
+/**
+ * The busiest passage each technique still fits, in movements per second for Beginner and Intermediate.
+ * Strum arrows, let ring and staccato aren't listed because they don't make a passage harder.
+ */
+const techniqueLimits: Record<string, readonly [number, number]> = {
+  "hammer-on": [3, 8],
+  "pull-off": [3, 8],
+  slide: [3, 8],
+  vibrato: [3, 8],
+  grace: [2, 6],
+  bend: [2, 5],
+  harmonic: [2, 5],
+  "dead note": [3, 9],
+  "ghost note": [3, 9],
+  "palm mute": [3, 9],
+  golpe: [2, 5],
+  "wah pedal": [2, 5],
+  "volume swell": [2, 5],
+  ornament: [1, 4],
+  trill: [1, 4],
+  tremolo: [1, 4],
+  rasgueado: [1, 4],
+  tap: [1, 4],
+  slap: [1, 4],
+  pop: [1, 4],
+  "unassigned note": [0, 0],
+};
+// These change how a note is played, or replace a pick stroke, so they don't add a movement of their own.
+const noExtraMovement = new Set([
+  "hammer-on",
+  "pull-off",
+  "slide",
+  "dead note",
+  "ghost note",
+  "palm mute",
+]);
+
+/** The share of played bars that can be above a level before the whole track is. */
+const hardBarShare = 0.05;
 
 export function beatTechniques(beat: model.Beat) {
   return {
@@ -285,10 +315,60 @@ function barMetrics() {
     barreWidth: 0,
     fullBarre: false,
     hardBarreWidth: 0,
+    onsets: 0,
+    onsetsPerQuarter: 0,
+    techniqueUses: 0,
     shortestAttackTicks: Infinity,
     shortestMelodyAttackTicks: Infinity,
     melodyCovered: false,
   };
+}
+
+/** Techniques on a beat that need a movement beyond playing its notes. */
+function countMovements(beat: model.Beat) {
+  const used = new Set(
+    [beatTechniques(beat), ...beat.notes.map(noteTechniques)].flatMap((flags) =>
+      Object.entries(flags).flatMap(([name, on]) => (on ? [name] : [])),
+    ),
+  );
+  return [...used].filter(
+    (name) => name in techniqueLimits && !noExtraMovement.has(name),
+  ).length;
+}
+
+/** Each bar's speed: beats per second, its length, and how busy the hands are there and in the bars beside it. */
+function measurePace(
+  masterBars: model.MasterBar[],
+  bars: ReturnType<typeof barMetrics>[],
+) {
+  // shortcut: a tempo change partway through a bar counts from the next bar, split the bar if songs need it.
+  let tempo = masterBars[0]?.score.tempo ?? 120;
+  const paces = masterBars.map((bar, index) => {
+    const start = bar.tempoAutomations.find(
+      ({ ratioPosition }) => ratioPosition === 0,
+    );
+    tempo = start?.value ?? tempo;
+    const beatsPerSecond = tempo / 60;
+    tempo = bar.tempoAutomations.at(-1)?.value ?? tempo;
+    const { onsets, techniqueUses, positionShifts } = bars[index];
+    return {
+      beatsPerSecond,
+      seconds: bar.calculateDuration() / quarterTicks / beatsPerSecond,
+      movements: onsets + techniqueUses + positionShifts,
+    };
+  });
+  return paces.map((pace, index) => {
+    const nearby = paces.slice(Math.max(0, index - 1), index + 2);
+    const total = (key: "movements" | "seconds") =>
+      nearby.reduce((sum, other) => sum + other[key], 0);
+    return {
+      beatsPerSecond: pace.beatsPerSecond,
+      movementsPerSecond: Math.max(
+        pace.movements / pace.seconds,
+        total("movements") / total("seconds"),
+      ),
+    };
+  });
 }
 
 function measureTrack(
@@ -331,6 +411,7 @@ function measureTrack(
   let hand: HandRange | undefined;
   let lastQuarter = -1;
   let quarterAttacks = 0;
+  let quarterOnsets = 0;
   for (const [tick, beats] of [...starts].sort(([a], [b]) => a - b)) {
     while (masterBars[barIndex + 1]?.start <= tick) {
       barIndex++;
@@ -345,6 +426,7 @@ function measureTrack(
     if (quarter !== lastQuarter) {
       lastQuarter = quarter;
       quarterAttacks = 0;
+      quarterOnsets = 0;
     }
 
     for (const [note, end] of sounding) {
@@ -357,6 +439,7 @@ function measureTrack(
       const chordShape = isChordShape(beat);
       let chordCounted = false;
       recordTechniques(beatTechniques(beat), barIndex + 1);
+      bar.techniqueUses += countMovements(beat);
       const width = barreWidth(beat);
       bar.barreWidth = Math.max(bar.barreWidth, width);
       bar.fullBarre ||=
@@ -389,6 +472,11 @@ function measureTrack(
       }
     }
     if (beginner && hasAttack) quarterAttacks++;
+    if (hasAttack) {
+      bar.onsets++;
+      quarterOnsets++;
+      bar.onsetsPerQuarter = Math.max(bar.onsetsPerQuarter, quarterOnsets);
+    }
     bar.attacksPerQuarter = Math.max(bar.attacksPerQuarter, quarterAttacks);
     bar.chordSize = Math.max(bar.chordSize, sounding.size);
     if (sounding.size > bar.chordSizeOutsideEasyShape) {
@@ -449,11 +537,12 @@ export function difficultyWarnings(
 ) {
   const limits = difficultyProfiles[level];
   const { bars, techniques } = measureTrack(track, level === 1, melody);
-  const allowedTechniques = new Set<string>(limits.techniques);
+  const paces = measurePace(track.score.masterBars, bars);
   const techniquesByBar = new Map<number, string[]>();
   for (const [technique, locations] of techniques) {
-    if (!allowedTechniques.has(technique)) {
-      for (const location of locations) {
+    const limit = techniqueLimits[technique]?.[level - 1] ?? Infinity;
+    for (const location of locations) {
+      if (paces[location - 1].movementsPerSecond > limit) {
         const found = techniquesByBar.get(location) ?? [];
         found.push(technique);
         techniquesByBar.set(location, found);
@@ -485,17 +574,11 @@ export function difficultyWarnings(
       );
     }
     if (reasons.length) difficultChordBars.push(number);
-    if (bar.shortestAttackTicks < limits.shortestAttackTicks) {
-      const subdivision = level === 1 ? "eighth notes" : "sixteenth notes";
+    const { beatsPerSecond, movementsPerSecond } = paces[index];
+    const speed = bar.onsetsPerQuarter * beatsPerSecond;
+    if (speed > limits.notesPerSecond) {
       reasons.push(
-        bar.shortestMelodyAttackTicks < limits.shortestAttackTicks
-          ? `Fast melody kept at its original timing (notes shorter than ${subdivision})`
-          : `Notes shorter than ${subdivision}`,
-      );
-    }
-    if (bar.attacksPerQuarter > limits.attacksPerQuarter) {
-      reasons.push(
-        `${bar.attacksPerQuarter} ${level === 1 ? "onsets" : "attacks"} in one quarter-note beat (limit ${limits.attacksPerQuarter})`,
+        `${bar.shortestMelodyAttackTicks < limits.shortestAttackTicks ? "Fast melody kept at its original timing" : "Fast playing"} (${speed.toFixed(1)} notes or strums a second, limit ${limits.notesPerSecond})`,
       );
     }
     if (bar.melodyCovered)
@@ -503,7 +586,7 @@ export function difficultyWarnings(
     const unsupported = techniquesByBar.get(number);
     if (unsupported)
       reasons.push(
-        `Techniques above this level include ${unsupported.join(", ")}`,
+        `Not enough room for ${unsupported.join(", ")} (${movementsPerSecond.toFixed(1)} movements a second around here)`,
       );
     return reasons.length ? [{ bar: number, reasons }] : [];
   });
@@ -514,20 +597,34 @@ export function difficultyWarnings(
   };
 }
 
-/** The lowest profile the whole track meets, with the bars that set its grade. */
+/**
+ * Grades the whole track by how much of it is hard, so a few hard bars don't decide it.
+ * The reasons are the bars above the level below, or for Beginner any hard bars that are left.
+ */
 export function gradeTrack(track: model.Track) {
+  const playedBars = measureTrack(track).bars.filter(
+    ({ onsets }) => onsets,
+  ).length;
+  const allowed = Math.floor(playedBars * hardBarShare);
   const beginner = difficultyWarnings(track, 1).difficultyWarnings;
-  if (!beginner.length) return { level: 1, reasons: beginner } as const;
   const intermediate = difficultyWarnings(track, 2).difficultyWarnings;
-  return intermediate.length
-    ? ({ level: 3, reasons: intermediate } as const)
-    : ({ level: 2, reasons: beginner } as const);
+  const level =
+    beginner.length <= allowed ? 1 : intermediate.length <= allowed ? 2 : 3;
+  return {
+    level,
+    reasons: level === 3 ? intermediate : beginner,
+    playedBars,
+  } as const;
 }
 
 export function planArrangements(track: model.Track) {
   const grade = gradeTrack(track);
-  const targets: readonly (1 | 2)[] =
-    grade.level === 3 ? [1, 2] : grade.level === 2 ? [1] : [];
+  const targets = ([1, 2] as const).filter(
+    (target) =>
+      target < grade.level ||
+      (target === grade.level &&
+        difficultyWarnings(track, target).difficultyWarnings.length > 0),
+  );
   return { grade, targets };
 }
 
