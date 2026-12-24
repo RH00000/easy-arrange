@@ -113,6 +113,7 @@ export function App() {
   >({});
   const [thinFast, setThinFast] = useState(false);
   const [easyChords, setEasyChords] = useState(false);
+  const [oneStrum, setOneStrum] = useState(false);
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
   const [tone, setTone] = useState<GuitarTone>("written");
@@ -142,6 +143,7 @@ export function App() {
           level,
           thinFast,
           easyChords,
+          oneStrum,
         ),
         error: "",
       };
@@ -154,7 +156,7 @@ export function App() {
             : "The arrangement couldn't be prepared.",
       };
     }
-  }, [loaded, trackIndex, level, thinFast, easyChords]);
+  }, [loaded, trackIndex, level, thinFast, easyChords, oneStrum]);
 
   async function open(importing: ReturnType<typeof importScore>) {
     const id = ++request.current;
@@ -171,6 +173,7 @@ export function App() {
       setTone("written");
       setThinFast(false);
       setEasyChords(false);
+      setOneStrum(false);
       setLoopBars({ start: 0, end: next.score.masterBars.length - 1 });
       setLoaded({ ...next, id });
     } catch (error) {
@@ -493,11 +496,29 @@ export function App() {
                 Easier chords
               </label>
               <p class="note" id="easy-chords-note">
-                Swaps strummed chords for basic shapes, like C for Cadd9, and
-                holds one strum until the chord or bar changes. It may add a
-                capo. The song will sound simpler. Solo notes keep their pitch
-                and timing.
+                Swaps strummed chords for basic shapes, like C for Cadd9. It may
+                add a capo. Solo notes keep their pitch and timing.
               </p>
+              {easyChords && (
+                <>
+                  <label class="check">
+                    <input
+                      type="checkbox"
+                      checked={oneStrum}
+                      aria-describedby="one-strum-note"
+                      onChange={(event) => {
+                        setOneStrum(event.currentTarget.checked);
+                        setView("arrangement");
+                      }}
+                    />
+                    One strum per chord
+                  </label>
+                  <p class="note" id="one-strum-note">
+                    Holds each chord until it or the bar changes, so you can
+                    practice the changes first.
+                  </p>
+                </>
+              )}
 
               <label for="picking-style">Picking style</label>
               <select
@@ -675,7 +696,7 @@ export function App() {
                 speed={speed}
                 tone={tone}
                 loopBars={loop ? loopBars : null}
-                key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? `${level}:${thinFast}:${easyChords}` : 3}`}
+                key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? `${level}:${thinFast}:${easyChords}:${oneStrum}` : 3}`}
               >
                 <label>
                   Speed

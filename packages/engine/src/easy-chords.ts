@@ -66,7 +66,8 @@ function findShapes(staff: model.Staff, capo: number, level: 1 | 2) {
     const sounding = (((root + offset + capo) % 12) + 12) % 12;
     shapes.set(harmonyKey({ root: sounding, minor }), {
       frets: positions,
-      name: `${noteNames[sounding]}${minor ? "m" : ""}${suffix ?? ""}`,
+      // Tabs tuned down a half step still call this shape by its usual name.
+      name: `${noteNames[(root + capo) % 12]}${minor ? "m" : ""}${suffix ?? ""}`,
       substitute: suffix !== undefined,
     });
   }
@@ -249,6 +250,14 @@ function movePicked(
   return moved;
 }
 
+/** Whether every fretted note sits within one four-fret hand position. */
+function fitsHand(frets: Frets) {
+  const fretted = frets.filter((fret) => fret);
+  return (
+    Math.max(...fretted.map(Number)) - Math.min(...fretted.map(Number)) <= 3
+  );
+}
+
 function planStaff(
   staff: model.Staff,
   strums: Set<model.Beat>,
@@ -257,6 +266,8 @@ function planStaff(
   harmonies: Map<model.Beat, Harmony | undefined>,
 ) {
   const shapes = findShapes(staff, capo, level);
+  const picked = movePicked(staff, strums, capo);
+  if (!picked) return;
   const targets = new Map<model.Beat, Target>();
   let cost = 0;
   let strummed = 0;
@@ -269,24 +280,32 @@ function planStaff(
     strummed++;
     const harmony = harmonies.get(beat);
     const shape = harmony && shapes.get(harmonyKey(harmony));
-    if (shape) {
+    const own = staff.tuning.map((): number | null => null);
+    for (const note of beat.notes.filter(isPitched))
+      own[note.string - 1] = note.fret + staff.capo - capo;
+    const notes = own.flatMap((fret, i) =>
+      fret === null ? [] : [{ string: i + 1, fret, isDead: false }],
+    );
+    const reachable = own.every((fret) => fret === null || fret >= 0);
+    // Swapping one chord away from the picked notes around it would add a hand jump.
+    const nearby = beat.voice.beats
+      .filter((other) => !strums.has(other))
+      .flatMap((other) => other.notes.filter(isPitched))
+      .map((note) => picked.get(note)?.fret ?? note.fret);
+    const staysClose =
+      reachable &&
+      hasEasyFingering(staff, notes, level) &&
+      fitsHand([...own, ...nearby]);
+    if (shape && (!staysClose || fitsHand([...shape.frets, ...nearby]))) {
       targets.set(beat, shape);
       cost += shape.substitute ? 0.5 : 0;
       continue;
     }
-    const own = staff.tuning.map((): number | null => null);
-    for (const note of beat.notes.filter(isPitched))
-      own[note.string - 1] = note.fret + staff.capo - capo;
-    if (own.some((fret) => fret !== null && fret < 0)) return;
+    if (!reachable) return;
     targets.set(beat, { frets: own, name: undefined });
-    const notes = own.flatMap((fret, i) =>
-      fret === null ? [] : [{ string: i + 1, fret, isDead: false }],
-    );
     if (isBarreShape(staff, notes, level)) continue;
     cost += hasEasyFingering(staff, notes, level) ? 1 : 4;
   }
-  const picked = movePicked(staff, strums, capo);
-  if (!picked) return;
   // Moving the capo has to earn its place, and a low one is easier to live with.
   const capoCost = capo === staff.capo ? 0 : 0.2 + capo * 0.02;
   return { capo, targets, picked, cost: cost / strummed + capoCost };
@@ -334,8 +353,6 @@ function setShape(beat: model.Beat, { frets }: Target, tiedTo?: model.Beat) {
     note.tieOrigin = origin;
     origin.tieDestination = note;
   }
-  beat.brushType = model.BrushType.None;
-  beat.pickStroke = model.PickStroke.None;
   beat.barreShape = model.BarreShape.None;
   beat.barreFret = -1;
 }
@@ -371,8 +388,12 @@ function findRunEnd(
   return end;
 }
 
-/** Swaps strummed chords for basic open shapes and holds one strum until the chord or bar changes. */
-export function easeChords(track: model.Track, level: 1 | 2) {
+/** Swaps strummed chords for basic shapes. With `oneStrum`, holds one strum until the chord or bar changes. */
+export function easeChords(
+  track: model.Track,
+  level: 1 | 2,
+  oneStrum: boolean,
+) {
   let chordsSwapped = 0;
   let strumsJoined = 0;
   for (const staff of track.staves) {
@@ -412,11 +433,13 @@ export function easeChords(track: model.Track, level: 1 | 2) {
     const lastPiece = new Map<model.Beat, model.Beat>();
     let lastName: string | undefined;
     for (const { beats, bar } of voices) {
-      const joinable = beats.every(
-        (beat) =>
-          beat.graceType === model.GraceType.None &&
-          beat.overrideDisplayDuration === undefined,
-      );
+      const joinable =
+        oneStrum &&
+        beats.every(
+          (beat) =>
+            beat.graceType === model.GraceType.None &&
+            beat.overrideDisplayDuration === undefined,
+        );
       const swing =
         bar.masterBar.tripletFeel !== model.TripletFeel.NoTripletFeel;
       for (let i = 0; i < beats.length; i++) {
@@ -451,6 +474,10 @@ export function easeChords(track: model.Track, level: 1 | 2) {
           lastName = name;
         } else beat.chordId = null;
         setShape(beat, target, held && lastPiece.get(held));
+        if (level === 1) {
+          beat.brushType = model.BrushType.None;
+          beat.pickStroke = model.PickStroke.None;
+        }
         lastPiece.set(beat, beat);
         if (!pieces) continue;
 

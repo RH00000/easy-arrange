@@ -385,7 +385,7 @@ function measureTrack(
             ticks,
           );
         }
-        frettedAttack ||= note.isStringed && note.fret > 0;
+        frettedAttack ||= note.isStringed && !note.isDead && note.fret > 0;
       }
     }
     if (beginner && hasAttack) quarterAttacks++;
@@ -422,7 +422,8 @@ function measureTrack(
           melodyPitch = Math.max(melodyPitch, note.realValue);
         else accompanimentPitch = Math.max(accompanimentPitch, note.realValue);
       }
-      if (!note.isStringed || note.fret <= 0) continue;
+      // A muted note can be touched anywhere, so its fret says nothing about the hand.
+      if (!note.isStringed || note.isDead || note.fret <= 0) continue;
       lowest = Math.min(lowest, note.fret);
       highest = Math.max(highest, note.fret);
     }

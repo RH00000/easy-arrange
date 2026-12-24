@@ -211,6 +211,15 @@ it.each(["(0.4 2.3 3.2 2.1){bd}", "(x.4 x.3 x.2)", "2.3{g}"])(
   },
 );
 
+it("does not count a muted note's fret as a hand position", () => {
+  expect(
+    measure(":8 9.4{x} 1.1 9.4{x} 1.1 9.4{x} 1.1 9.4{x} 1.1"),
+  ).toMatchObject({
+    positionShifts: { value: 0 },
+    fretSpan: { value: 0 },
+  });
+});
+
 it("keeps bends above Intermediate", () => {
   const { tracks } = importer.ScoreLoader.loadAlphaTex(":4 7.3{b (0 4)} r r r");
   expect(gradeTrack(tracks[0]).level).toBe(3);

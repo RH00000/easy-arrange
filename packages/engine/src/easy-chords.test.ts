@@ -1,10 +1,10 @@
-import { importer, midi, type model, Settings } from "@coderline/alphatab";
+import { importer, midi, model, Settings } from "@coderline/alphatab";
 import { expect, it } from "vitest";
 import { arrange, validateTiming } from "./index";
 
-function ease(tex: string, level: 1 | 2 = 1) {
+function ease(tex: string, level: 1 | 2 = 1, oneStrum = true) {
   const original = importer.ScoreLoader.loadAlphaTex(tex);
-  const result = arrange(original, 0, level, false, true);
+  const result = arrange(original, 0, level, false, true, oneStrum);
   validateTiming(original, result.score);
   return { ...result, original, staff: result.score.tracks[0].staves[0] };
 }
@@ -44,6 +44,42 @@ it("gives the forum song one basic shape and one strum per chord", () => {
   expect(grade.level).toBe(1);
   expect(difficultBars).toEqual([]);
   expect([chordsSwapped, strumsJoined]).toEqual([5, 20]);
+});
+
+it("keeps the strumming unless one strum per chord is on", () => {
+  const { staff, strumsJoined } = ease(
+    `:4 ${cadd9}{bd} :8 ${cadd9} ${cadd9}{bu} (x.5 x.4 x.3) ${d} :4 ${d}`,
+    2,
+    false,
+  );
+  expect(read(staff)).toEqual([
+    "Cx32010/4 x32010/8 x32010/8 x000xx/8 Dxx0232/8 xx0232/4",
+  ]);
+  expect(staff.bars[0].voices[0].beats.map((beat) => beat.brushType)).toEqual([
+    model.BrushType.BrushDown,
+    model.BrushType.None,
+    model.BrushType.BrushUp,
+    model.BrushType.None,
+    model.BrushType.None,
+    model.BrushType.None,
+  ]);
+  expect(strumsJoined).toBe(0);
+});
+
+it("keeps an easy chord where swapping it would make the hand jump", () => {
+  const bm = "(9.4 7.3 7.2 7.1)";
+  const { staff } = ease(`:2 ${bm} (9.4 7.3) | ${bm} ${bm}`, 2, false);
+  expect(
+    staff.bars[0].voices[0].beats[0].notes.map(({ fret }) => fret),
+  ).toEqual([9, 7, 7, 7]);
+  expect(read(staff)[1]).toBe("Bmx24432/2 x24432/2");
+});
+
+it("names chords by their usual shape in a lowered tuning", () => {
+  const { staff } = ease(
+    `\\tuning eb4 bb3 gb3 db3 ab2 eb2 :2 (0.4 2.3 3.2) ${d}`,
+  );
+  expect(read(staff)).toEqual(["Dxx0232/1"]);
 });
 
 it("uses a capo to turn barre chords into open shapes and keeps the tune's pitch", () => {

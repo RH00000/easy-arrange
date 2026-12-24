@@ -470,6 +470,7 @@ export function arrange(
   level: Level,
   thinFast = false,
   easyChords = false,
+  oneStrum = false,
 ) {
   let track = original.tracks[trackIndex];
   if (!track) throw new Error("Choose a valid track.");
@@ -498,7 +499,7 @@ export function arrange(
   validateTiming(original, score);
   let eased = { chordsSwapped: 0, strumsJoined: 0 };
   if (easyChords) {
-    eased = easeChords(score.tracks[trackIndex], level);
+    eased = easeChords(score.tracks[trackIndex], level, oneStrum);
     score = model.JsonConverter.jsObjectToScore(
       model.JsonConverter.scoreToJsObject(score),
     );
