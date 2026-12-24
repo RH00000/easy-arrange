@@ -41,15 +41,10 @@ function fixedFingering(note: model.Note) {
   );
 }
 
-export function readAttacks(
-  notes: Iterable<model.Note>,
-  melody: ReadonlySet<model.Note>,
-) {
-  const attacks: Attack[] = [];
-  const allNotes = [...notes];
-  // alphaTab relinks a hammer-on or slide to the next note on its string, so notes in between must stay put.
+/** alphaTab relinks a hammer-on or slide to the next note on its string, so notes in between must stay put. */
+export function findBeatsInsideLinks(notes: model.Note[]) {
   const insideLink = new Set<model.Beat>();
-  for (const { beat, hammerPullDestination, slideTarget } of allNotes) {
+  for (const { beat, hammerPullDestination, slideTarget } of notes) {
     for (const target of [hammerPullDestination, slideTarget]) {
       if (!target) continue;
       for (
@@ -60,6 +55,16 @@ export function readAttacks(
         insideLink.add(next);
     }
   }
+  return insideLink;
+}
+
+export function readAttacks(
+  notes: Iterable<model.Note>,
+  melody: ReadonlySet<model.Note>,
+) {
+  const attacks: Attack[] = [];
+  const allNotes = [...notes];
+  const insideLink = findBeatsInsideLinks(allNotes);
   for (const note of allNotes) {
     const staff = note.beat.voice.bar.staff;
     if (!staff.isStringed || staff.isPercussion || note.isTieDestination)

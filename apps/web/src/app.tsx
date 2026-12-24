@@ -107,6 +107,7 @@ export function App() {
     Partial<Record<number, PickingStyle>>
   >({});
   const [thinFast, setThinFast] = useState(false);
+  const [easyChords, setEasyChords] = useState(false);
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
   const [tone, setTone] = useState<GuitarTone>("written");
@@ -123,12 +124,20 @@ export function App() {
   );
   const level =
     plan?.targets.find((target) => target === preferredTarget) ??
-    plan?.targets[0];
+    plan?.targets[0] ??
+    // A Beginner tab has no easier target, but its chords can still be made simpler.
+    (plan && easyChords ? 1 : undefined);
   const result = useMemo(() => {
     if (!loaded || !level) return null;
     try {
       return {
-        arrangement: arrange(loaded.score, trackIndex, level, thinFast),
+        arrangement: arrange(
+          loaded.score,
+          trackIndex,
+          level,
+          thinFast,
+          easyChords,
+        ),
         error: "",
       };
     } catch (error) {
@@ -140,7 +149,7 @@ export function App() {
             : "The arrangement couldn't be prepared.",
       };
     }
-  }, [loaded, trackIndex, level, thinFast]);
+  }, [loaded, trackIndex, level, thinFast, easyChords]);
 
   async function open(importing: ReturnType<typeof importScore>) {
     const id = ++request.current;
@@ -156,6 +165,7 @@ export function App() {
       setPickingByTrack({});
       setTone("written");
       setThinFast(false);
+      setEasyChords(false);
       setLoopBars({ start: 0, end: next.score.masterBars.length - 1 });
       setLoaded({ ...next, id });
     } catch (error) {
@@ -270,6 +280,8 @@ export function App() {
   const ornaments = arrangement?.ornamentsRemoved ?? 0;
   const graceNotes = arrangement?.graceNotesRemoved ?? 0;
   const chordNotes = arrangement?.chordNotesRemoved ?? 0;
+  const chordsSwapped = arrangement?.chordsSwapped ?? 0;
+  const strumsJoined = arrangement?.strumsJoined ?? 0;
   const rhythmCells = arrangement?.rhythmCellsSimplified ?? 0;
   const movedNotes = arrangement?.notesRefingered ?? 0;
   const difficultyWarnings = arrangement?.difficultyWarnings ?? [];
@@ -412,7 +424,7 @@ export function App() {
                 </details>
               )}
 
-              {level ? (
+              {plan.targets.length > 0 ? (
                 <>
                   <label for="level">Arrange it for</label>
                   <select
@@ -450,9 +462,32 @@ export function App() {
               ) : (
                 <p class="note">
                   Every bar is already within the Beginner limits, so there’s
-                  nothing to simplify.
+                  nothing that has to be simplified.
                 </p>
               )}
+              <label class="check">
+                <input
+                  type="checkbox"
+                  checked={easyChords}
+                  aria-describedby="easy-chords-note"
+                  onChange={(event) => {
+                    const { checked } = event.currentTarget;
+                    setEasyChords(checked);
+                    setView(
+                      checked || plan.targets.length
+                        ? "arrangement"
+                        : "original",
+                    );
+                  }}
+                />
+                Easier chords
+              </label>
+              <p class="note" id="easy-chords-note">
+                Swaps strummed chords for basic open shapes, like C for Cadd9,
+                and holds one strum until the chord or bar changes. It may add a
+                capo. The song will sound simpler. Solo notes keep their pitch
+                and timing.
+              </p>
 
               <label for="picking-style">Picking style</label>
               <select
@@ -533,11 +568,17 @@ export function App() {
                     !unsimplifiedStaff &&
                     ", and every target and fidelity check passed"}
                   .{removed.length > 0 && ` Removed ${removed.join(" and ")}.`}
+                  {chordsSwapped > 0 &&
+                    ` Swapped ${count(chordsSwapped, "strummed chord")} for easier shapes.`}
+                  {strumsJoined > 0 &&
+                    ` Took out ${count(strumsJoined, "repeated strum")}.`}
                   {rhythmCells > 0 &&
                     ` Simplified ${count(rhythmCells, "accompaniment rhythm")}.`}
                   {movedNotes > 0 &&
                     ` Moved ${count(movedNotes, "note")} to new positions.`}
                   {!removed.length &&
+                    !chordsSwapped &&
+                    !strumsJoined &&
                     !rhythmCells &&
                     !movedNotes &&
                     " Nothing could be simplified, so this is the same as your original."}
@@ -624,7 +665,7 @@ export function App() {
                 speed={speed}
                 tone={tone}
                 loopBars={loop ? loopBars : null}
-                key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? `${level}:${thinFast}` : 3}`}
+                key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? `${level}:${thinFast}:${easyChords}` : 3}`}
               >
                 <label>
                   Speed

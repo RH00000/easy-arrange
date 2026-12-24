@@ -94,9 +94,12 @@ export function barreWidth(beat: model.Beat) {
 /** Tells a chord held as one shape from picked notes: four notes at once, or three on neighboring strings. */
 export function isChordShape(beat: model.Beat) {
   if (beat.graceType !== model.GraceType.None) return false;
-  const strings = beat.notes
-    .filter((note) => note.isStringed)
-    .map((note) => note.string);
+  return isShapeOnStrings(
+    beat.notes.filter((note) => note.isStringed).map((note) => note.string),
+  );
+}
+
+export function isShapeOnStrings(strings: number[]) {
   return (
     strings.length >= 4 ||
     (strings.length === 3 && Math.max(...strings) - Math.min(...strings) === 2)

@@ -1,4 +1,5 @@
 import { model } from "@coderline/alphatab";
+import { easeChords } from "./easy-chords";
 import {
   difficultyProfiles,
   difficultyWarnings,
@@ -301,6 +302,34 @@ function attackKey(note: model.Note) {
   ]);
 }
 
+/** Easier chords may change strums, but not picked notes or where a strum can start. */
+function validateEasedChords(original: model.Track, eased: model.Track) {
+  const picked = (track: model.Track) =>
+    [...trackNotes(track)]
+      .filter((note) => !isChordShape(note.beat) && isRetainedAttack(note))
+      // A muted strum can be covered by the chord held before it.
+      .filter((note) => !note.isDead)
+      .map(attackKey)
+      .sort();
+  const onset = ({ beat }: model.Note) =>
+    [
+      beat.voice.bar.staff.index,
+      beat.voice.index,
+      beat.voice.bar.index,
+      beat.displayStart,
+    ].join(":");
+  const onsets = new Set([...trackNotes(original)].map(onset));
+  if (
+    picked(original).join() !== picked(eased).join() ||
+    [...trackNotes(eased)].some(
+      (note) => isRetainedAttack(note) && !onsets.has(onset(note)),
+    )
+  )
+    throw new Error(
+      "The easier chords changed a picked note or a strum's timing.",
+    );
+}
+
 function applyVoicings(
   track: model.Track,
   {
@@ -440,12 +469,15 @@ export function arrange(
   trackIndex: number,
   level: Level,
   thinFast = false,
+  easyChords = false,
 ) {
-  const track = original.tracks[trackIndex];
+  let track = original.tracks[trackIndex];
   if (!track) throw new Error("Choose a valid track.");
   if (level === 3) {
     return {
       score: original,
+      chordsSwapped: 0,
+      strumsJoined: 0,
       fastNotesRemoved: 0,
       ornamentsRemoved: 0,
       graceNotesRemoved: 0,
@@ -460,16 +492,29 @@ export function arrange(
     };
   }
 
+  let score = model.JsonConverter.jsObjectToScore(
+    model.JsonConverter.scoreToJsObject(original),
+  );
+  validateTiming(original, score);
+  let eased = { chordsSwapped: 0, strumsJoined: 0 };
+  if (easyChords) {
+    eased = easeChords(score.tracks[trackIndex], level);
+    score = model.JsonConverter.jsObjectToScore(
+      model.JsonConverter.scoreToJsObject(score),
+    );
+    validateTiming(original, score);
+    validateEasedChords(track, score.tracks[trackIndex]);
+    // The new chords are what later rules have to keep.
+    track = model.JsonConverter.jsObjectToScore(
+      model.JsonConverter.scoreToJsObject(score),
+    ).tracks[trackIndex];
+  }
   const originalAttacks = new Map<string, number>();
   for (const note of trackNotes(track)) {
     if (!isRetainedAttack(note)) continue;
     const key = attackKey(note);
     originalAttacks.set(key, (originalAttacks.get(key) ?? 0) + 1);
   }
-  let score = model.JsonConverter.jsObjectToScore(
-    model.JsonConverter.scoreToJsObject(original),
-  );
-  validateTiming(original, score);
   const fastNotesRemoved = thinFast
     ? thinFastNotes(score.tracks[trackIndex], level)
     : 0;
@@ -561,6 +606,7 @@ export function arrange(
   }
   return {
     score,
+    ...eased,
     fastNotesRemoved,
     ornamentsRemoved,
     graceNotesRemoved,
