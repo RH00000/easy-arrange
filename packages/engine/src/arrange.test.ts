@@ -509,8 +509,8 @@ describe("Rhythm Study", () => {
       "a chord after a muted hit",
       ":16 x.3 (0.1 1.2 0.3) x.3 x.3 :4 0.1 :2 r",
       1,
-      [240, 480, 960],
-      2,
+      [0, 240, 720, 960],
+      1,
     ],
     [
       "a chord held over later notes",
@@ -530,8 +530,8 @@ describe("Rhythm Study", () => {
       "a muted hit under a ringing note",
       ":8 3.5{lr} :16 x.3 0.1 :4 0.1 :2 r",
       1,
-      [0, 480, 720, 960],
-      0,
+      [0, 720, 960],
+      1,
     ],
   ] as const)(
     "thins fast melody on request: %s",
