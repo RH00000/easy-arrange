@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Rate the arrangements</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #1f2421;
+        background: #f3f1ec;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1100px;
+        padding: 20px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        font-size: 1.3rem;
+        margin: 0;
+      }
+      h2 {
+        font-size: 1.05rem;
+        margin: 0;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #d8d4ca;
+        border-radius: 8px;
+        margin: 14px 0;
+        padding: 14px;
+      }
+      .bar {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .tab {
+        min-height: 120px;
+        overflow-x: auto;
+      }
+      button {
+        background: #245c4a;
+        border: 0;
+        border-radius: 6px;
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        padding: 8px 14px;
+      }
+      button:disabled {
+        background: #8a938f;
+        cursor: default;
+      }
+      button.plain {
+        background: none;
+        border: 1px solid #245c4a;
+        color: #245c4a;
+      }
+      fieldset {
+        border: 0;
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 8px 20px 0 0;
+        padding: 0;
+      }
+      legend {
+        float: left;
+        font-weight: 600;
+        margin-right: 6px;
+      }
+      textarea {
+        box-sizing: border-box;
+        font: inherit;
+        width: 100%;
+      }
+      :focus-visible {
+        outline: 3px solid #c26a1b;
+        outline-offset: 2px;
+      }
+      .at-cursor-bar {
+        background: rgb(255 214 102 / 25%);
+      }
+      .at-cursor-beat {
+        background: #c26a1b;
+        width: 3px;
+      }
+    </style>
+    <script src="/alphatab/alphaTab.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1 id="heading">Loading</h1>
+      <div class="bar">
+        <label
+          >Speed
+          <select id="speed">
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="1" selected>100%</option>
+          </select></label
+        >
+        <button class="plain" id="previous">Previous</button>
+        <button id="next">Next</button>
+      </div>
+    </header>
+    <p id="intro"></p>
+    <main id="panels"></main>
+    <section>
+      <label
+        ><b>Notes</b> (optional)<textarea id="note" rows="2"></textarea>
+      </label>
+      <p id="status" role="status"></p>
+    </section>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const questions = [
+        ["playability", "Playable (1 awkward, 5 comfortable)", [1, 2, 3, 4, 5]],
+        ["recognizable", "Sounds like the song (1 no, 5 yes)", [1, 2, 3, 4, 5]],
+        ["level", "For this level", ["too easy", "right", "too hard"]],
+      ];
+      const emptyAnswer = () => ({
+        playability: null,
+        recognizable: null,
+        level: null,
+      });
+      let passages, ratings, current;
+      let players = [];
+
+      const complete = (rating) =>
+        !!rating &&
+        [rating.a, rating.b].every((answer) =>
+          questions.every(([key]) => answer[key] !== null),
+        );
+
+      function showProgress(message = "") {
+        const done = passages.filter(({ id }) => complete(ratings[id])).length;
+        $("status").textContent =
+          `${message} ${done} of ${passages.length} passages fully rated.`;
+      }
+
+      async function save() {
+        const { id } = passages[current];
+        try {
+          const response = await fetch("/ratings", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ id, ...ratings[id] }),
+          });
+          if (!response.ok) throw new Error();
+          showProgress("Saved.");
+        } catch {
+          $("status").textContent =
+            "Not saved. Check that the rating server is still running, then change an answer to try again.";
+        }
+      }
+
+      function addPanel(passage, version, title) {
+        const section = document.createElement("section");
+        section.innerHTML = `<div class="bar"><h2>${title}</h2><button disabled aria-label="Play ${title}">Play</button></div><div class="tab"></div>`;
+        $("panels").append(section);
+        const button = section.querySelector("button");
+        const surface = section.querySelector(".tab");
+        const api = new alphaTab.AlphaTabApi(surface, {
+          core: { fontDirectory: "/alphatab/font/" },
+          display: {
+            startBar: passage.startBar,
+            barCount: passage.barCount,
+            staveProfile: "ScoreTab",
+            scale: 0.9,
+          },
+          notation: {
+            elements: {
+              scoreTitle: false,
+              scoreSubTitle: false,
+              scoreArtist: false,
+              scoreAlbum: false,
+              scoreWords: false,
+              scoreMusic: false,
+              scoreWordsAndMusic: false,
+              scoreCopyright: false,
+              trackNames: false,
+            },
+          },
+          player: {
+            playerMode: "EnabledSynthesizer",
+            soundFont: "/alphatab/soundfont/sonivox.sf2",
+            scrollMode: "Off",
+            enableUserInteraction: false,
+          },
+        });
+        const track = version === "original" ? passage.originalTrack : 0;
+        api.error.on(() => {
+          surface.textContent = "This tab could not be shown.";
+        });
+        api.playerReady.on(() => {
+          api.changeTrackSolo([api.score.tracks[track]], true);
+          const bars = api.tickCache.masterBars;
+          const first = bars.findIndex(
+            ({ masterBar }) => masterBar.index === passage.startBar - 1,
+          );
+          let last = first;
+          // Follow the order alphaTab plays, which can repeat bars.
+          while (last + 1 < bars.length && last - first + 1 < passage.barCount)
+            last++;
+          api.playbackRange = {
+            startTick: bars[first].start,
+            endTick: bars[last].end,
+          };
+          api.playbackSpeed = Number($("speed").value);
+          button.disabled = false;
+        });
+        api.playerStateChanged.on(({ state }) => {
+          button.textContent = state === 1 ? "Stop" : "Play";
+        });
+        button.onclick = () => {
+          const playing = button.textContent === "Stop";
+          for (const player of players) player.stop();
+          if (!playing) api.play();
+        };
+        players.push(api);
+        fetch(`/tab/${passage.id}/${version}`)
+          .then((response) => response.arrayBuffer())
+          .then((bytes) => api.load(new Uint8Array(bytes), [track]));
+        if (version === "original") return;
+        for (const [key, label, choices] of questions) {
+          const group = document.createElement("fieldset");
+          const legend = document.createElement("legend");
+          legend.textContent = label;
+          group.append(legend);
+          for (const choice of choices) {
+            const option = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = `${version}-${key}`;
+            input.checked = ratings[passage.id][version][key] === choice;
+            input.onchange = () => {
+              ratings[passage.id][version][key] = choice;
+              void save();
+            };
+            option.append(input, ` ${choice}`);
+            group.append(option);
+          }
+          section.append(group);
+        }
+      }
+
+      function show(index) {
+        current = index;
+        for (const player of players) player.destroy();
+        players = [];
+        $("panels").replaceChildren();
+        const passage = passages[index];
+        ratings[passage.id] ??= {
+          a: emptyAnswer(),
+          b: emptyAnswer(),
+          note: "",
+        };
+        $("heading").textContent =
+          `${index + 1} of ${passages.length}: ${passage.title}`;
+        $("intro").textContent =
+          `${passage.barCount} bars, ${passage.style}. Rate A and B as arrangements for ${passage.level === "beginner" ? "a beginner who knows open chords but not barre chords" : "an intermediate player who can hold barre chords"}.`;
+        addPanel(passage, "original", "Original");
+        addPanel(passage, "a", "Version A");
+        addPanel(passage, "b", "Version B");
+        $("note").value = ratings[passage.id].note;
+        $("previous").disabled = index === 0;
+        $("next").disabled = index === passages.length - 1;
+        showProgress();
+        scrollTo(0, 0);
+      }
+
+      $("note").onchange = () => {
+        ratings[passages[current].id].note = $("note").value;
+        void save();
+      };
+      $("speed").onchange = () => {
+        for (const player of players)
+          player.playbackSpeed = Number($("speed").value);
+      };
+      $("previous").onclick = () => show(current - 1);
+      $("next").onclick = () => show(current + 1);
+      fetch("/passages")
+        .then((response) => response.json())
+        .then((loaded) => {
+          ({ passages, ratings } = loaded);
+          const next = passages.findIndex(({ id }) => !complete(ratings[id]));
+          show(Math.max(0, next));
+        });
+    </script>
+  </body>
+</html>
