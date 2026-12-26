@@ -16,6 +16,7 @@ import {
 } from "./passage";
 import { planRefingering } from "./refingering";
 import { simplifyRhythm } from "./rhythm";
+import { findInnerNotes } from "./texture";
 import { thinFastNotes } from "./thinning";
 import { planVoicings, type Position } from "./voicing";
 
@@ -390,12 +391,27 @@ export function arrange(
     );
     validateTiming(original, score);
   }
+  const innerNotes = thinFast
+    ? findInnerNotes(
+        score.tracks[trackIndex],
+        original.tracks[trackIndex],
+        level,
+      )
+    : [];
+  if (innerNotes.length) {
+    applyVoicings(score.tracks[trackIndex], {
+      removed: innerNotes,
+      moved: new Map(),
+    });
+    score = model.JsonConverter.jsObjectToScore(
+      model.JsonConverter.scoreToJsObject(score),
+    );
+    validateTiming(original, score);
+  }
   // Later rules must protect the melody that thinning left. Every attack is still checked against the import.
   const originalMelody = melodyTiming(
     withoutChords(
-      findMelodyCandidates(
-        fastNotesRemoved > 0 ? score.tracks[trackIndex] : track,
-      ),
+      findMelodyCandidates(thinFast ? score.tracks[trackIndex] : track),
     ),
   );
   const graceNotesRemoved = dropGraceNotes(score.tracks[trackIndex]);
@@ -410,7 +426,7 @@ export function arrange(
   let trackToArrange = score.tracks[trackIndex];
   const beforeVoicing = findMelodyCandidates(trackToArrange);
   let plan = planRefingering([...trackNotes(trackToArrange)], level);
-  let chordNotesRemoved = 0;
+  let chordNotesRemoved = innerNotes.length;
   if (!plan) {
     const local = planVoicings(
       trackNotes(trackToArrange),
@@ -418,8 +434,8 @@ export function arrange(
       level,
     );
     applyVoicings(trackToArrange, local);
-    chordNotesRemoved = local.removed.length;
-    if (chordNotesRemoved || local.moved.size) {
+    chordNotesRemoved += local.removed.length;
+    if (local.removed.length || local.moved.size) {
       score = model.JsonConverter.jsObjectToScore(
         model.JsonConverter.scoreToJsObject(score),
       );
