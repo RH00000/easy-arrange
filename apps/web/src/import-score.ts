@@ -92,6 +92,16 @@ function dropDuplicateNotation(track: model.Track) {
   for (const [index, staff] of track.staves.entries()) staff.index = index;
 }
 
+/** Some files write a key past seven sharps or flats, which alphaTab can't spell. Use the same key within that range. */
+function normalizeKeys(score: model.Score) {
+  for (const bar of score.tracks.flatMap((track) =>
+    track.staves.flatMap((staff) => staff.bars),
+  )) {
+    if (Math.abs(bar.keySignature) > 7)
+      bar.keySignature -= 12 * Math.round(bar.keySignature / 12);
+  }
+}
+
 /** An original study, so visitors without a tab file can try the app. */
 export async function loadSample() {
   const score = importer.ScoreLoader.loadAlphaTex(sample);
@@ -138,5 +148,6 @@ export async function importScore(file: File) {
     );
   }
   tracks.forEach(dropDuplicateNotation);
+  normalizeKeys(score);
   return { score, tracks, fileName: file.name };
 }

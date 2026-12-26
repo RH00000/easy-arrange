@@ -553,6 +553,28 @@ describe("Rhythm Study", () => {
     expect(chord.playbackDuration).toBe(360);
   });
 
+  // MusicXML import gives every beat a fixed length besides its note value.
+  it.each([
+    ["the first note", ":16 0.1 1.1 3.1 5.1 :4 0.1 :2 r", [480, 480]],
+    ["a triplet", ":8 {tu 3} 0.1 1.1 3.1 :4 0.1 :2 r", [960]],
+    [
+      "a note after a muted hit",
+      ":32 x.3 0.1 1.1 3.1 :8 0.1 :4 0.1 :2 r",
+      [120, 360],
+    ],
+  ])("holds %s when beats have a fixed length", (_name, tex, lengths) => {
+    const original = importer.ScoreLoader.loadAlphaTex(tex);
+    for (const beat of original.tracks[0].staves[0].bars[0].voices[0].beats)
+      beat.overrideDisplayDuration = beat.displayDuration;
+    const { score, fastNotesRemoved } = arrange(original, 0, 1, true);
+    expect(fastNotesRemoved).toBeGreaterThan(0);
+    const { beats } = score.tracks[0].staves[0].bars[0].voices[0];
+    expect(
+      beats.slice(0, lengths.length).map((beat) => beat.displayDuration),
+    ).toEqual(lengths);
+    validateTiming(original, score);
+  });
+
   it("does not thin a note held from a grace note", () => {
     const original = importer.ScoreLoader.loadAlphaTex(
       "3.1.16 {gr} 0.2.16 (-.1 1.3).16 -.1.8 0.1.4 r.2",
