@@ -11,3 +11,4 @@ apps/web/public/soundfont/
 *.gpx
 *.musicxml
 *.mxl
+/corpus/

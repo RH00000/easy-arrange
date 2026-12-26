@@ -55,6 +55,16 @@ importers:
         specifier: 1.9.0
         version: 1.9.0(@coderline/alphatab-vite@1.9.0(vite@7.3.8(@types/node@22.20.8)))
 
+  packages/eval:
+    dependencies:
+      '@coderline/alphatab':
+        specifier: 1.9.0
+        version: 1.9.0(@coderline/alphatab-vite@1.9.0(vite@7.3.8(@types/node@22.20.8)))
+    devDependencies:
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+
 packages:
 
   '@coderline/alphatab-vite@1.9.0':

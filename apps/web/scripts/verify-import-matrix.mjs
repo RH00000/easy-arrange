@@ -93,7 +93,7 @@ async function verifyImportMatrix(page) {
     const beginner = ["gp3", "gp4", "gp5", "musicxml", "xml", "mxl"];
     for (const extension of [...beginner, "gpx", "gp"]) {
       const name = `ornament-study.${extension}`;
-      await input.setInputFiles(`.generated/${name}`);
+      await input.setInputFiles(`.generated/fixtures/${name}`);
       await page.getByText(name, { exact: true }).waitFor();
       await title.waitFor();
       await page
@@ -130,7 +130,7 @@ async function verifyImportMatrix(page) {
       await input.setInputFiles(
         buffer
           ? { name, mimeType: "application/octet-stream", buffer }
-          : `.generated/${name}`,
+          : `.generated/fixtures/${name}`,
       );
       await alert.filter({ hasText: message }).waitFor();
       await page.getByText("ornament-study.gp", { exact: true }).waitFor();
@@ -176,7 +176,7 @@ async function verifyImportMatrix(page) {
     // A missing soundfont disables playback and keeps the notation.
     await page.route("**/soundfont/**", (route) => route.abort());
     await page.reload();
-    await input.setInputFiles(".generated/ornament-study.gp");
+    await input.setInputFiles(".generated/fixtures/ornament-study.gp");
     await alert.filter({ hasText: /could not be loaded/ }).waitFor();
     await score.locator("svg").first().waitFor();
     if (

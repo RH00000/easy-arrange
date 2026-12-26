@@ -4,16 +4,16 @@ All valid files in this matrix come from the original [Ornament Study](../packag
 
 ## Generate the fixtures
 
-From the repository root, run `pnpm fixture:gp`. This uses alphaTab to write `.generated/ornament-study.gp`.
+From the repository root, run `pnpm fixture:gp`. This uses alphaTab to write `.generated/fixtures/ornament-study.gp`.
 
-For the rest of the matrix, use a JDK 17 or later and the [portable TuxGuitar 1.6.6 release](https://github.com/helge17/tuxguitar/releases/tag/1.6.6). Unpack the release under `.generated/`. The converter uses the desktop release's `lib` and `share/plugins` JARs. For the Windows x86-64 ZIP, run the following in PowerShell from the repository root.
+For the rest of the matrix, use a JDK 17 or later and the [portable TuxGuitar 1.6.6 release](https://github.com/helge17/tuxguitar/releases/tag/1.6.6). Unpack the release under `.generated/tools/tuxguitar/`. The converter uses the desktop release's `lib` and `share/plugins` JARs. For the Windows x86-64 ZIP, run the following in PowerShell from the repository root.
 
 ```powershell
-$tux = (Resolve-Path '.generated/tuxguitar-1.6.6-windows-swt-x86_64').Path
+$tux = (Resolve-Path '.generated/tools/tuxguitar/tuxguitar-1.6.6-windows-swt-x86_64').Path
 java -cp "$tux/lib/*;$tux/share/plugins/*" packages/engine/scripts/DeriveImportFixtures.java
 ```
 
-The generated files stay under `.generated/` and are ignored by Git. The converter also writes `pitch-only.musicxml` by removing the string and fret assignments from the MusicXML export.
+The generated files stay under `.generated/fixtures/` and are ignored by Git. The converter also writes `pitch-only.musicxml` by removing the string and fret assignments from the MusicXML export.
 
 | Extension              | Fixture source                                                                                      |
 | ---------------------- | --------------------------------------------------------------------------------------------------- |

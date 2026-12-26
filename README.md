@@ -15,7 +15,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the URL printed by Vite. To try the original four-bar study, run `pnpm fixture:gp` and choose `.generated/ornament-study.gp` in the app.
+Open the URL printed by Vite. To try the original four-bar study, run `pnpm fixture:gp` and choose `.generated/fixtures/ornament-study.gp` in the app.
 
 ```sh
 pnpm lint

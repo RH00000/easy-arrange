@@ -25,7 +25,7 @@ import org.herac.tuxguitar.song.factory.TGFactory;
 import org.herac.tuxguitar.song.models.TGSong;
 
 class DeriveImportFixtures {
-    private static final Path DIR = Path.of(".generated");
+    private static final Path DIR = Path.of(".generated", "fixtures");
     private static final String STUDY = "ornament-study";
 
     public static void main(String[] args) throws Exception {

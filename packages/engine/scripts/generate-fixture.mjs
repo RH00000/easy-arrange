@@ -17,7 +17,7 @@ if (!studies.includes(name)) {
   throw new Error(`Choose one of ${studies.join(", ")}.`);
 }
 const fixture = new URL(`../fixtures/${name}.alphatex`, import.meta.url);
-const outDir = new URL("../../../.generated/", import.meta.url);
+const outDir = new URL("../../../.generated/fixtures/", import.meta.url);
 const target = new URL(`${name}.gp`, outDir);
 const settings = new Settings();
 const score = importer.ScoreLoader.loadAlphaTex(
