@@ -98,6 +98,38 @@ it("uses the source filename for a missing title", () => {
   expect(score.title).toBe("");
 });
 
+it("keeps short bars after the first one short in the downloaded file", async () => {
+  // MusicXML splits a bar in two where a repeat starts partway through it.
+  const score = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\ts 2 4 \ac 0.1.8 | 0.1.4 1.1.4 | 3.1.4{d} |
+      \ro \ac 0.2.8 | 1.2.4 3.2.4 | \rc 2 0.1.4 0.1.4 |
+      \ts 6 8 \ac 0.1.8 1.1.8 3.1.8{tempo 60} | 0.1.4{d} 0.1.4{d}`,
+  );
+  const { score: reopened } = await importScore(
+    exportScore(score, 0, "split.gp", "Beginner"),
+  );
+  const lengths = ({ masterBars }: model.Score) =>
+    masterBars.map((bar) => bar.calculateDuration());
+  expect(lengths(score).slice(3, 5)).toEqual([480, 1920]);
+  expect(lengths(reopened)).toEqual(lengths(score));
+  const tempos = ({ masterBars }: model.Score) =>
+    masterBars.flatMap((bar) =>
+      bar.tempoAutomations.map(({ value, ratioPosition }) => [
+        bar.index,
+        value,
+        Math.round(ratioPosition * bar.calculateDuration(false)),
+      ]),
+    );
+  expect(tempos(reopened)).toEqual(tempos(score));
+  // The file can mark the first bar as a pickup, so its meter stays.
+  expect(
+    reopened.masterBars.map(
+      (bar) => `${bar.timeSignatureNumerator}/${bar.timeSignatureDenominator}`,
+    ),
+  ).toEqual(["2/4", "2/4", "2/4", "1/8", "2/4", "2/4", "3/8", "6/8"]);
+  expect(score.masterBars[3].isAnacrusis).toBe(true);
+});
+
 it("keeps Timing Study's playback in both GP7 downloads", async () => {
   const source = importer.ScoreLoader.loadAlphaTex(
     readFileSync(
