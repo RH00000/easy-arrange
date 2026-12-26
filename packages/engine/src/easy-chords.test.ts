@@ -269,3 +269,68 @@ it("leaves an easy chord beside chords that stay high on the neck", () => {
   // Only the chord with no name has to stay, but an open C between two of them would be a jump.
   expect(read(staff)).toEqual(["xxx1097/4 xxx988/4 xxx1097/4 xxx988/4"]);
 });
+
+it("keeps a power chord on four strings beside its full chord elsewhere", () => {
+  const power = "(5.6 7.5 7.4 9.3)";
+  const { staff } = ease(
+    `:2 (0.6 2.5 2.4 1.3 0.2 0.1) (0.5 2.4 2.3 2.2 0.1) | :4 ${power} ${power} ${power} ${power}`,
+    1,
+    false,
+  );
+  const pitches = staff.bars[1].voices[0].beats.flatMap(({ notes }) =>
+    notes.map(({ realValue }) => realValue % 12),
+  );
+  expect(new Set(pitches)).toEqual(new Set([9, 4]));
+});
+
+it("keeps a tune played on top of chords", () => {
+  const tex =
+    "\\tempo 120 :8 (12.3 13.2 12.1) (10.3 11.2 10.1) (9.3 10.2 8.1) (7.3 8.2 7.1) :2 (5.3 6.2 5.1)";
+  expect(read(ease(tex, 1, false).staff)).toEqual([
+    "xxx121312/8 xxx101110/8 xxx9108/8 xxx787/8 xxx565/2",
+  ]);
+  // E7 between two D minors has the tune's E on top, so the open shapes can carry it.
+  const { staff } = ease(
+    "\\tempo 120 :8 (5.5 7.4 5.3 6.2) (5.5 6.4 4.3 5.2) (5.5 7.4 5.3 6.2) r :2 r",
+    1,
+    false,
+  );
+  expect(read(staff)[0]).toContain("Dmxx0231/8 E7020100/8 Dmxx0231/8");
+});
+
+it("moves a lone bass note by an octave, but not one in a bass line", () => {
+  const strum = "(5.4 5.3 5.2)";
+  const lone = ease(`:4 5.6 ${strum} 5.6 ${strum}`, 1, false);
+  const line = ease(`:4 ${d} 4.5 2.5 0.5`, 1, false);
+  const pitches = ({ staff }: typeof lone) =>
+    staff.bars[0].voices[0].beats
+      .filter(({ notes }) => notes.length === 1)
+      .map(({ notes }) => notes[0].realValue);
+  expect(new Set(pitches(lone)).size).toBe(1);
+  expect(pitches(line)).toEqual([49, 47, 45]);
+});
+
+it("keeps an open bass string under a barre at Intermediate", () => {
+  const { staff } = ease(
+    ":1 (0.6 4.5 6.4 6.3 4.2 4.1) | :4 0.6 0.5 0.4 0.3",
+    2,
+    false,
+  );
+  expect(read(staff)[0]).toBe("046644/1");
+});
+
+it("keeps a dominant seventh that the song uses, and drops one in passing", () => {
+  const { staff } = ease(
+    ":1 (5.6 7.5 5.4 6.3 5.2 5.1) | (5.5 7.4 5.3 7.2 5.1) | (7.5 6.4 7.3 7.2)",
+    1,
+    false,
+  );
+  expect(read(staff)).toEqual(["A7x02020/1", "D7xx0212/1", "E7020100/1"]);
+  const g = "(3.6 5.5 5.4 4.3 3.2 3.1)";
+  const plain = ease(
+    `:1 ${g} | ${g} | (3.6 5.5 3.4 4.3 3.2 3.1) | ${g}`,
+    1,
+    false,
+  );
+  expect(read(plain.staff).join()).not.toContain("G7");
+});

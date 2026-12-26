@@ -9,7 +9,12 @@ import { findBeatsInsideLinks, readAttacks, type Position } from "./voicing";
 
 /** A fret for each string from low to high, or null where the string is skipped. */
 type Frets = (number | null)[];
-type Harmony = { root: number; minor: boolean | undefined };
+type Harmony = {
+  root: number;
+  minor: boolean | undefined;
+  /** Whether it is a dominant seventh, as in A7. */
+  seventh?: boolean;
+};
 type Target = { frets: Frets; name: string | undefined };
 
 const openPitches = [40, 45, 50, 55, 59, 64];
@@ -19,6 +24,7 @@ const noteNames = "C C# D Eb E F F# G Ab A Bb B".split(" ");
 const basicShapes: {
   root: number;
   minor?: true;
+  seventh?: true;
   frets: string;
   suffix?: string;
   level?: 1 | 2;
@@ -36,9 +42,19 @@ const basicShapes: {
   { root: 11, frets: "x24442", level: 2 },
   { root: 11, minor: true, frets: "x20202", suffix: "7", level: 1 },
   { root: 11, minor: true, frets: "x24432", level: 2 },
+  { root: 4, seventh: true, frets: "020100" },
+  { root: 9, seventh: true, frets: "x02020" },
+  { root: 2, seventh: true, frets: "xx0212" },
+  { root: 7, seventh: true, frets: "320001" },
+  // Leaving out the bass saves Beginner a fourth finger.
+  { root: 0, seventh: true, frets: "xx2310", level: 1 },
+  { root: 0, seventh: true, frets: "x32310", level: 2 },
+  { root: 11, seventh: true, frets: "xx1202", level: 1 },
+  { root: 11, seventh: true, frets: "x21202", level: 2 },
 ];
 
-const harmonyKey = ({ root, minor }: Harmony) => `${root}:${minor}`;
+const harmonyKey = ({ root, minor, seventh = false }: Harmony) =>
+  `${root}:${minor}:${seventh}`;
 
 const tuningOffset = (staff: model.Staff) => staff.tuning[0] - openPitches[5];
 
@@ -58,6 +74,7 @@ function findShapes(staff: model.Staff, capo: number, level: 1 | 2) {
   for (const {
     root,
     minor = false,
+    seventh = false,
     frets,
     suffix,
     level: only,
@@ -71,10 +88,10 @@ function findShapes(staff: model.Staff, capo: number, level: 1 | 2) {
     );
     if (![0, minor ? 3 : 4].every((step) => classes.includes(step))) continue;
     const sounding = (((root + offset + capo) % 12) + 12) % 12;
-    shapes.set(harmonyKey({ root: sounding, minor }), {
+    shapes.set(harmonyKey({ root: sounding, minor, seventh }), {
       frets: [...Array<null>(spare).fill(null), ...positions],
       // Tabs tuned down a half step still call this shape by its usual name.
-      name: `${noteNames[(root + capo) % 12]}${minor ? "m" : ""}${suffix ?? ""}`,
+      name: `${noteNames[(root + capo) % 12]}${minor ? "m" : ""}${seventh ? "7" : (suffix ?? "")}`,
       substitute: suffix !== undefined,
     });
   }
@@ -138,9 +155,11 @@ function findHarmony(notes: model.Note[]): Harmony | undefined {
     const extras = [2, 5, 9, 10, 11].filter((step) => steps.has(step)).length;
     // A sixth is the likelier misreading, as in C6 for Am7.
     const cost = extras + (steps.has(9) ? 0.5 : 0) + (root === bass ? 0 : 0.75);
-    if (!best || cost < best.cost) best = { root, minor, cost };
+    if (!best || cost < best.cost)
+      best = { root, minor, seventh: !minor && steps.has(10), cost };
   }
-  if (best) return { root: best.root, minor: best.minor };
+  if (best)
+    return { root: best.root, minor: best.minor, seventh: best.seventh };
   // Two notes a fourth apart are a power chord with the fifth below.
   const [low, high] = classes;
   if (classes.size === 2 && (high - low + 12) % 12 === 5 && low === bass)
@@ -156,14 +175,26 @@ function findHarmony(notes: model.Note[]): Harmony | undefined {
     return { root: bass, minor: undefined };
 }
 
-/** Three notes that are only root and fifth, or leave out the top two strings, are a riff more often than a chord. */
+/**
+ * A power chord, or three notes that are low or double each other, which are a riff more often than a chord.
+ * Open strings that ring up to the top one make a full chord with its third left out, as in G `3x0033`.
+ */
 function isRiffChord(beat: model.Beat) {
   const notes = beat.notes.filter(isPitched);
-  const topStrings = beat.voice.bar.staff.tuning.length - 2;
+  const strings = beat.voice.bar.staff.tuning.length;
+  const [low, high, ...others] = new Set(
+    notes.map(({ realValue }) => realValue % 12),
+  );
+  const isPower = !others.length && [5, 7].includes((high - low + 12) % 12);
+  const ringsOpen =
+    notes.length > 3 &&
+    notes.every(({ fret }) => fret <= 4) &&
+    notes.some(({ fret }) => !fret) &&
+    notes.some(({ string }) => string === strings);
   return (
-    notes.length === 3 &&
-    (notes.every(({ string }) => string <= topStrings) ||
-      new Set(notes.map(({ realValue }) => realValue % 12)).size === 2)
+    (isPower && !ringsOpen) ||
+    (notes.length === 3 &&
+      (!others.length || notes.every(({ string }) => string <= strings - 2)))
   );
 }
 
@@ -251,6 +282,7 @@ function bassOf(beat: model.Beat) {
 function nameHarmonies(strums: Set<model.Beat>) {
   const harmonies = new Map<model.Beat, Harmony | undefined>();
   const minorVotes = new Map<number, number>();
+  const seventhVotes = new Map<number, number>();
   for (const beat of strums) {
     const notes = beat.notes.filter(isPitched);
     const harmony =
@@ -259,6 +291,9 @@ function nameHarmonies(strums: Set<model.Beat>) {
     if (harmony?.minor === undefined) continue;
     const votes = minorVotes.get(harmony.root) ?? 0;
     minorVotes.set(harmony.root, votes + (harmony.minor ? 1 : -1));
+    if (harmony.minor) continue;
+    const sevenths = seventhVotes.get(harmony.root) ?? 0;
+    seventhVotes.set(harmony.root, sevenths + (harmony.seventh ? 1 : -1));
   }
   for (const [beat, harmony] of harmonies) {
     if (harmony && isRiffChord(beat)) {
@@ -273,6 +308,20 @@ function nameHarmonies(strums: Set<model.Beat>) {
     // Take the third from the rest of the song, or leave the chord as written.
     if (harmony?.minor === undefined && votes) harmony!.minor = votes > 0;
   }
+  // A seventh stays where the song uses it for most chords on that root, on every strum in the bar.
+  const inBar = new Map(
+    [...harmonies].map(([beat, harmony]) => [
+      harmony,
+      harmony?.minor === false &&
+        (seventhVotes.get(harmony.root) ?? 0) >= 0 &&
+        beat.voice.beats.some((other) => {
+          const name = harmonies.get(other);
+          return name?.root === harmony.root && name.seventh;
+        }),
+    ]),
+  );
+  for (const [harmony, seventh] of inBar)
+    if (harmony) harmony.seventh = seventh;
   return harmonies;
 }
 
@@ -285,14 +334,84 @@ function ticksPerSecond(bar: model.MasterBar) {
   return ((from?.tempoAutomations.at(-1)?.value ?? bar.score.tempo) * 960) / 60;
 }
 
+const startOf = (beat: model.Beat) =>
+  beat.voice.bar.masterBar.start + beat.displayStart;
+
+const topOf = (beat: model.Beat) =>
+  Math.max(...beat.notes.filter(isPitched).map((note) => note.realValue));
+
+/**
+ * Finds the lines of strums whose top notes make a tune: at least two steps in a row, and the small leaps joined to them.
+ * Other strums of the same chord in the bar belong to the line, so that one chord keeps one grip.
+ */
+function findTuneLines(
+  voices: model.Voice[],
+  strums: Set<model.Beat>,
+  harmonies: Map<model.Beat, Harmony | undefined>,
+) {
+  const lines: model.Beat[][] = [];
+  const byVoice = new Map<number, model.Beat[]>();
+  for (const voice of voices)
+    for (const beat of voice.beats) {
+      if (
+        beat.graceType !== model.GraceType.None ||
+        !beat.notes.some((note) => isPitched(note) && !note.isTieDestination)
+      )
+        continue;
+      const attacks = byVoice.get(voice.index) ?? [];
+      attacks.push(beat);
+      byVoice.set(voice.index, attacks);
+    }
+  const nameOf = (beat: model.Beat) => {
+    const harmony = harmonies.get(beat);
+    return harmony && harmonyKey(harmony);
+  };
+  for (const attacks of byVoice.values()) {
+    // Attacks a half note or a second apart are a chord progression, not a tune.
+    const moves = attacks.slice(1).map((beat, i) => {
+      const gap = startOf(beat) - startOf(attacks[i]);
+      return gap < Math.min(1920, ticksPerSecond(beat.voice.bar.masterBar))
+        ? Math.abs(topOf(beat) - topOf(attacks[i]))
+        : 0;
+    });
+    const isStep = (i: number) => moves[i] === 1 || moves[i] === 2;
+    for (let from = 0; from < moves.length; from++) {
+      let to = from;
+      while (moves[to] && moves[to] <= 4) to++;
+      if (to === from) continue;
+      const line = attacks.slice(from, to + 1);
+      const steps = line.some(
+        (_, i) => i + 1 < to - from && isStep(from + i) && isStep(from + i + 1),
+      );
+      if (steps) {
+        const members = line.filter((beat) => strums.has(beat));
+        lines.push([
+          ...new Set(
+            members.flatMap((beat) => [
+              beat,
+              ...beat.voice.beats.filter(
+                (other) =>
+                  strums.has(other) &&
+                  nameOf(other) &&
+                  nameOf(other) === nameOf(beat),
+              ),
+            ]),
+          ),
+        ]);
+      }
+      from = to;
+    }
+  }
+  return lines;
+}
+
 /** Finds short chords off the strong beats that a player can skip, because the chord before them returns. */
 function findPassingChords(
   strums: Set<model.Beat>,
   harmonies: Map<model.Beat, Harmony | undefined>,
+  tune: Set<model.Beat>,
   level: 1 | 2,
 ) {
-  const start = (beat: model.Beat) =>
-    beat.voice.bar.masterBar.start + beat.displayStart;
   const nameOf = (beat: model.Beat) => {
     const harmony = harmonies.get(beat);
     return harmony
@@ -301,7 +420,7 @@ function findPassingChords(
   };
   const runs: model.Beat[][] = [];
   for (const beat of [...strums].sort(
-    (a, b) => a.voice.index - b.voice.index || start(a) - start(b),
+    (a, b) => a.voice.index - b.voice.index || startOf(a) - startOf(b),
   )) {
     const run = runs.at(-1);
     if (
@@ -320,7 +439,7 @@ function findPassingChords(
     const { masterBar } = bar;
     const from = beats.indexOf(first);
     const before = beats[from - 1];
-    const length = (next ? start(next) : Infinity) - start(first);
+    const length = (next ? startOf(next) : Infinity) - startOf(first);
     const sounding = run.reduce((sum, beat) => sum + beat.displayDuration, 0);
     if (
       kept !== run &&
@@ -332,14 +451,15 @@ function findPassingChords(
       nameOf(next) === nameOf(kept[0]) &&
       length <=
         Math.max(
-          start(first) - start(kept[0]),
-          (runs[i + 2] ? start(runs[i + 2][0]) : Infinity) - start(next),
+          startOf(first) - startOf(kept[0]),
+          (runs[i + 2] ? startOf(runs[i + 2][0]) : Infinity) - startOf(next),
         ) &&
       run.every(
         (beat, j) =>
           beat === beats[from + j] &&
           beat.displayStart % (masterBar.calculateDuration() / 2),
       ) &&
+      !run.some((beat) => tune.has(beat)) &&
       ![kept[0], first].some(isRiffChord)
     ) {
       for (const [j, beat] of run.entries())
@@ -425,12 +545,29 @@ function findGripNotes(
   return owners;
 }
 
-/** Finds a grip's picked notes in its new shape. Only a bass note or part of a strum may change octave. */
+/** Whether the picked notes nearest to this beat go somewhere else, as in a bass line. */
+function isMovingLine(beat: model.Beat, strums: Set<model.Beat>) {
+  const lowest = ({ notes }: model.Beat) =>
+    Math.min(...notes.map(({ realValue }) => realValue));
+  return (["previousBeat", "nextBeat"] as const).some((direction) => {
+    let other = beat[direction];
+    while (other && (strums.has(other) || !other.notes.some(isPitched)))
+      other = other[direction];
+    return (
+      other &&
+      Math.abs(other.voice.bar.index - beat.voice.bar.index) <= 1 &&
+      lowest(other) !== lowest(beat)
+    );
+  });
+}
+
+/** Finds a grip's picked notes in its new shape. Only part of a strum, or a bass note outside a line, may change octave. */
 function placeInShape(
   beat: model.Beat,
   owner: model.Beat,
   { frets }: Target,
   capo: number,
+  strums: Set<model.Beat>,
 ) {
   const { staff } = beat.voice.bar;
   const placed = new Map<model.Note, Position>();
@@ -439,8 +576,10 @@ function placeInShape(
     .filter(isPitched)
     .map(({ realValue }) => realValue)
     .sort((a, b) => a - b);
+  const moving = isMovingLine(beat, strums);
   for (const note of beat.notes) {
-    const mayMove = beat.notes.length > 1 || note.realValue <= gripPitches[1];
+    const mayMove =
+      beat.notes.length > 1 || (!moving && note.realValue <= gripPitches[1]);
     const [best] = frets
       .flatMap((fret, i) => {
         if (fret === null || used.has(i)) return [];
@@ -544,16 +683,37 @@ function planStaff(
   harmonies: Map<model.Beat, Harmony | undefined>,
   heldBeats: Map<model.Beat, model.Beat | undefined>,
   gripNotes: Map<model.Beat, model.Beat>,
+  tuneLines: model.Beat[][],
 ) {
   const shapes = findShapes(staff, capo, level);
+  const tune = new Set<model.Beat>();
   const shapeOf = (beat: model.Beat) => {
     const harmony = harmonies.get(beat);
-    return harmony && shapes.get(harmonyKey(harmony));
+    if (!harmony || tune.has(beat)) return;
+    const plain = shapes.get(harmonyKey({ ...harmony, seventh: false }));
+    return (
+      shapes.get(harmonyKey(harmony)) ??
+      (plain && { ...plain, substitute: true })
+    );
   };
+  // A line only moves to new shapes when each of them has its tune note on top.
+  for (const line of tuneLines) {
+    const keepsTop = line.every((beat) => {
+      const top = toFingering(shapeOf(beat)?.frets ?? []).at(-1);
+      return (
+        top &&
+        staff.tuning[staff.tuning.length - top.string] + capo + top.fret ===
+          topOf(beat)
+      );
+    });
+    if (!keepsTop) for (const beat of line) tune.add(beat);
+  }
+  const staysWritten = (beat: model.Beat) =>
+    tune.has(beat) || harmonies.get(beat)?.minor === undefined;
   const placed = new Map<model.Beat, Map<model.Note, Position>>();
   for (const [beat, owner] of gripNotes) {
     const shape = shapeOf(owner);
-    const positions = shape && placeInShape(beat, owner, shape, capo);
+    const positions = shape && placeInShape(beat, owner, shape, capo, strums);
     if (positions) placed.set(beat, positions);
   }
   const picked = movePicked(
@@ -588,10 +748,7 @@ function planStaff(
     // Swapping one chord away from what the hand plays around it would add a jump.
     const nearby = (followsShape: boolean) =>
       beat.voice.beats
-        .filter(
-          (other) =>
-            !strums.has(other) || harmonies.get(other)?.minor === undefined,
-        )
+        .filter((other) => !strums.has(other) || staysWritten(other))
         .flatMap((other) =>
           other.notes
             .filter(isPitched)
@@ -601,14 +758,26 @@ function planStaff(
                 (picked.get(note)?.fret ?? note.fret + staff.capo - capo),
             ),
         );
+    // An open bass string can ring under a barre.
+    const barred = notes.filter(({ fret }, i) => i || fret);
     const easy =
-      reachable && hasEasyFingering(staff, [...grip.values()], level);
+      reachable &&
+      (hasEasyFingering(staff, [...grip.values()], level) ||
+        isBarreShape(staff, barred, level));
+    const chordsNearby = beat.voice.beats
+      .filter((other) => strums.has(other) && staysWritten(other))
+      .flatMap(({ notes }) => notes.filter(isPitched))
+      .map(({ fret }) => fret + staff.capo - capo);
+    const jumps = (frets: Frets, around: Frets) =>
+      handSpan([...frets, ...around]) >
+      Math.max(3, handSpan([...own, ...around]));
     // Intermediate can hold an easy grip as written, so its picked notes don't pull it into a shape.
     if (
       shape &&
-      (!easy ||
-        handSpan([...shape.frets, ...nearby(level === 1)]) <=
-          Math.max(3, handSpan([...own, ...nearby(false)])))
+      !(easy
+        ? handSpan([...shape.frets, ...nearby(level === 1)]) >
+          Math.max(3, handSpan([...own, ...nearby(false)]))
+        : jumps(shape.frets, chordsNearby))
     ) {
       targets.set(beat, shape);
       cost += shape.substitute ? 0.5 : 0;
@@ -616,12 +785,14 @@ function planStaff(
     }
     const harmony = harmonies.get(beat);
     const small =
-      harmony && !shape && !easy && findSmallShape(staff, capo, harmony);
-    if (
-      small &&
-      handSpan([...small.frets, ...nearby(false)]) <=
-        Math.max(3, handSpan([...own, ...nearby(false)]))
-    ) {
+      harmony &&
+      !shape &&
+      !easy &&
+      !tune.has(beat) &&
+      // An open bass string rings under the grip without a finger, and three high strings would lose it.
+      !(level === 2 && notes[0]?.fret === 0) &&
+      findSmallShape(staff, capo, harmony);
+    if (small && !jumps(small.frets, nearby(false))) {
       targets.set(beat, small);
       cost += 1.5;
       continue;
@@ -757,7 +928,13 @@ export function easeChords(
     const strums = findStrums(voices.flatMap((voice) => voice.beats));
     if (![...strums].some((beat) => !heldFrom(beat))) continue;
     const harmonies = nameHarmonies(strums);
-    const passing = findPassingChords(strums, harmonies, level);
+    const tuneLines = findTuneLines(voices, strums, harmonies);
+    const passing = findPassingChords(
+      strums,
+      harmonies,
+      new Set(tuneLines.flat()),
+      level,
+    );
     const heldBeats = new Map(
       [...strums].map((beat) => [beat, passing.get(beat) ?? heldFrom(beat)]),
     );
@@ -773,6 +950,7 @@ export function easeChords(
             harmonies,
             heldBeats,
             gripNotes,
+            tuneLines,
           ) ?? [],
       )
       .reduce((a, b) => (b.cost < a.cost ? b : a));
