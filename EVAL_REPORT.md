@@ -79,7 +79,7 @@ The five biggest drops on dev:
 - Wind in the Willows, Intermediate, -21.7. Some bars ended up with full barre chords.
 - EGSet12 piece 1, Beginner, -18.7. Full F shapes became open E shapes with a capo. The evaluator counts six plucked notes as harder, but a beginner may find it easier. It is on the rating page.
 - The Cure, solo, Beginner, -10.9. It loses its capo and sits at frets 11 and 12.
-- Solo in G, Intermediate, -9.5.
+- Solo in G, Intermediate, -9.5. The held-chord fix below brings it back up by 12.7.
 - Carulli op. 241 no. 18, Intermediate, -9.5.
 
 ## What changed in the arranger
@@ -100,11 +100,13 @@ Three more ideas were built and left out because they gained too little or hurt 
 A hard failure is something nobody can play, or a broken file.
 
 - **Dev, default settings:** none. The old version had 7.
-- **Held-out, default settings:** two parts.
-  - Every Breath You Take, Beginner, bars 43, 47 and 51 need five fingers. This is new.
-  - Sor op. 60 no. 6, Beginner, bars 10, 19 and 28. A split bar comes out four times too long. The old version has this too, so it probably affects the live app.
+- **Held-out, default settings:** two parts in the final run. Both were fixed afterwards.
+  - Every Breath You Take, Beginner, bars 43, 47 and 51 needed five fingers. This was new. Easier chords struck a held chord again under a new tune note, in a different grip.
+  - Sor op. 60 no. 6, Beginner, bars 10, 19 and 28. A split bar came out four times too long in the download. The live app still does this. Guitar Pro 7 files can only mark the first bar as short, so later short bars now get a meter of their real length.
 
-They were looked at only after the final held-out run. They aren't fixed, because a fix would need a fresh held-out set to be measured fairly.
+They were looked at only after the final held-out run, so the held-out scores in this report are from before the fixes and weren't measured again. After the fixes those two parts score 82 and 86 instead of 0.
+
+The held-chord fix also helps dev songs: chords that lost all their ties went from 129 to 1, and dev totals moved from 57.0 to 57.1 at Beginner and 74.9 to 75.0 at Intermediate. The other tables show the scores before it.
 
 ## The 10 worst dev cases
 
@@ -130,14 +132,14 @@ They were looked at only after the final held-out run. They aren't fixed, becaus
 - **What is worth keeping.** It scores 98.7% of deliberately bad arrangements clearly lower, but misses a few, such as 8 of 97 with the bass removed.
 - **The songs.** Some styles have few songs, about 32 files may have automatically written frets, and `sor-op6-11` is scored against rounded timing.
 
-The evaluator had two bugs, found by the agents improving the arranger and confirmed with examples: repeated wide grips counted as new chords, and single notes counted as chord changes. Both were fixed, no limits were changed, and old and new were rescored each time. No arranger rule was written after the second fix.
+The evaluator had two bugs, found by the agents improving the arranger and confirmed with examples: repeated wide grips counted as new chords, and single notes counted as chord changes. Both were fixed, no limits were changed, and old and new were rescored each time. No arranger rule was written after the second fix and before the held-out run. Afterwards the bar check was changed once more: a short bar may get a meter that fits its real length. That doesn't change any dev score.
 
 Held-out songs weren't fully unseen. An early check of the evaluator printed how it graded 11 published pieces, some of them held-out. No held-out arrangement was scored before the final run.
 
 ## What to do next
 
 1. **Rate the 20 passages.** Nobody has listened to the new arrangements yet. Run `node packages/eval/rating/serve.ts` and open http://127.0.0.1:4180.
-2. **Fix the two held-out failures,** starting with the split bar, since users may already get it.
+2. **Release the split-bar fix.** Users of the live app can already get downloads with bars that are too long.
 3. **Decide whether to offer Intermediate for more songs.** The app grades 76 of 169 real dev parts as Intermediate already, so it offers no simplification there, although the evaluator finds many of them too hard.
 4. **Decide whether a beginner's tune may move down an octave.** Playing high on the neck is the most common cause left at Beginner.
 5. **Replace the held-out songs** before the next round, since these have now been looked at.

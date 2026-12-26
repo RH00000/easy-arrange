@@ -215,6 +215,22 @@ describe("hard failures", () => {
     ).toContain("tempo");
   });
 
+  it("accepts a new meter only for a short bar that keeps its length", () => {
+    const split = partFromTex("\\ts 2 4 :4 0.6 3.6 | \\ac 5.6.8 | 0.6.4 3.6.4");
+    const hard = (tex: string) =>
+      scoreCase(split, partFromTex(tex), "riff", "beginner").hard.map(
+        ({ bar, reason }) => [bar, reason.split(" ")[0]],
+      );
+    const end = "\\ts 2 4 0.6.4 3.6.4";
+    expect(hard(`\\ts 2 4 :4 0.6 3.6 | \\ts 1 8 5.6.8 | ${end}`)).toEqual([]);
+    expect(
+      hard(`\\ts 2 4 :4 0.6 3.6 | \\ts 1 4 5.6.4 | ${end}`),
+    ).toContainEqual([2, "meter"]);
+    expect(hard(`\\ts 4 8 :4 0.6 3.6 | \\ts 1 8 5.6.8 | ${end}`)).toEqual([
+      [1, "meter"],
+    ]);
+  });
+
   it("finds bars with too little or too much in them", () => {
     expect(reasons(":4 0.6 3.6 | 0.6 3.6 5.6 3.6").hard).toMatchObject([
       { bar: 1, reason: expect.stringContaining("underfull") },

@@ -102,9 +102,14 @@ function structure(original: Part, arranged: Part): Failure[] {
     const other = arranged.bars[i];
     if (!other) return;
     const fail = (reason: string) => failures.push({ bar: i + 1, reason });
+    // A bar shorter than its meter may be written with a meter that fits it, since Guitar Pro 7 can only mark the first bar as short.
+    const isRewritten =
+      bar.ticks < (3840 * bar.numerator) / bar.denominator &&
+      bar.ticks === other.ticks;
     if (
-      bar.numerator !== other.numerator ||
-      bar.denominator !== other.denominator
+      !isRewritten &&
+      (bar.numerator !== other.numerator ||
+        bar.denominator !== other.denominator)
     )
       fail(
         `meter ${other.numerator}/${other.denominator} instead of ${bar.numerator}/${bar.denominator}`,

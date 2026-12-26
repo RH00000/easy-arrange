@@ -13,7 +13,7 @@ Held-out runs report averages only. Per-case results go to `<run>.heldout-detail
 
 ## What it measures
 
-**Hard failures** set the total to 0: a refused good file, crash, arranger error, file that won't reopen, changed bar count, meter, bar length or tempo, over- or underfull bar, impossible string or fret, or an unplayable grip, leap or speed. A problem already at the same place in the original is counted apart as `inherited` and doesn't zero the case. A case without output counts as 0 in every component, so component averages drop with crashes.
+**Hard failures** set the total to 0: a refused good file, crash, arranger error, file that won't reopen, changed bar count, meter, bar length or tempo, over- or underfull bar, impossible string or fret, or an unplayable grip, leap or speed. A bar that is shorter than its own meter may get a new meter if it lasts exactly as long. A problem already at the same place in the original is counted apart as `inherited` and doesn't zero the case. A case without output counts as 0 in every component, so component averages drop with crashes.
 
 **Difficulty** is on the scale of published grades: up to 3 beginner, up to 5 intermediate, then advanced. Every measurement (notes per second, shifts, stretch, barres, chord changes and so on) is interpolated between the limits in LEVELS.md. A bar's grade is its worst measurement plus 0.25 for each other one within a grade of it, at most 1 in total. A song's grade mixes its median bar and its 95th percentile bar. The hardest bar is always reported with its reason.
 
