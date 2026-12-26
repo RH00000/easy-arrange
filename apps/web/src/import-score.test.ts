@@ -151,3 +151,146 @@ it("opens a sample that becomes open chords and an unchanged tune at Beginner", 
   // Repeated sixteenth strums become eighths.
   expect(staff.bars[0].voices[0].beats).toHaveLength(6);
 });
+
+/** Tab bars in 4/4. Voice 1 plays the open first string and voice 2 the open second. */
+function tabBars(divisions: number, ...bars: string[]) {
+  const attributes = `<attributes><divisions>${divisions}</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>TAB</sign><line>5</line></clef><staff-details><staff-lines>6</staff-lines>${tuning}</staff-details></attributes>`;
+  const measures = bars.map((bar, index) =>
+    bar.replace(/^(<measure[^>]*>)?/, (tag) =>
+      [tag || "<measure>", index ? "" : attributes].join(""),
+    ),
+  );
+  return new File(
+    [
+      `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Guitar</part-name></score-part></part-list><part id="P1">${measures.join("</measure>")}</measure></part></score-partwise>`,
+    ],
+    "lengths.musicxml",
+  );
+}
+
+const tabNote = (voice: 1 | 2, duration: number, value: string, extra = "") =>
+  `<note><pitch><step>${voice === 1 ? "E" : "B"}</step><octave>${voice === 1 ? 4 : 3}</octave></pitch><duration>${duration}</duration><voice>${voice}</voice>${value}<notations><technical><string>${voice}</string><fret>0</fret>${extra}</technical></notations></note>`;
+const type = (name: string, dots = 0) =>
+  `<type>${name}</type>${"<dot/>".repeat(dots)}`;
+const triplet =
+  "<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>";
+const move = (tag: string, duration: number) =>
+  `<${tag}><duration>${duration}</duration></${tag}>`;
+
+/** Bar, onset and held length of every attack in a voice. */
+function heldAttacks(score: model.Score, voice: number) {
+  return score.tracks[0].staves[0].bars.flatMap((bar) =>
+    (bar.voices[voice]?.beats ?? []).flatMap((beat) =>
+      beat.notes
+        .filter((note) => !note.isTieDestination)
+        .map((note) => {
+          let length = beat.displayDuration;
+          for (let held = note; held.tieDestination;) {
+            held = held.tieDestination;
+            length += held.beat.displayDuration;
+          }
+          return [bar.masterBar.start + beat.displayStart, length];
+        }),
+    ),
+  );
+}
+
+it.each<[string, File, number, number[][]]>([
+  [
+    "a voice that starts late",
+    tabBars(
+      2,
+      `${tabNote(1, 8, type("whole"))}${move("backup", 8)}${move("forward", 5)}${tabNote(2, 1, type("eighth"))}${tabNote(2, 2, type("quarter"))}`,
+    ),
+    1,
+    [
+      [2400, 480],
+      [2880, 960],
+    ],
+  ],
+  [
+    "a voice that starts inside a triplet",
+    tabBars(
+      3,
+      `${tabNote(1, 12, type("whole"))}${move("backup", 12)}${move("forward", 7)}${tabNote(2, 2, type("quarter") + triplet)}${tabNote(2, 3, type("quarter"))}`,
+    ),
+    1,
+    [
+      [2240, 640],
+      [2880, 960],
+    ],
+  ],
+  [
+    "triplets rounded to the file's time unit",
+    tabBars(4, tabNote(1, 1, type("eighth") + triplet).repeat(12)),
+    0,
+    Array.from({ length: 12 }, (_, index) => [index * 320, 320]),
+  ],
+  [
+    "a triplet without a written note value",
+    tabBars(3, tabNote(1, 1, triplet).repeat(3) + tabNote(1, 9, "")),
+    0,
+    [
+      [0, 320],
+      [320, 320],
+      [640, 320],
+      [960, 2880],
+    ],
+  ],
+  [
+    "a note no single value can write",
+    tabBars(
+      8,
+      `${tabNote(1, 15, type("quarter", 3), '<hammer-on type="start">H</hammer-on>')}${tabNote(1, 1, type("32nd"), '<hammer-on type="stop"/>')}${tabNote(1, 16, type("half"))}`,
+      tabNote(1, 32, type("whole")),
+    ),
+    0,
+    [
+      [0, 1800],
+      [1800, 120],
+      [1920, 1920],
+      [3840, 3840],
+    ],
+  ],
+  [
+    "a silent pickup",
+    tabBars(
+      1,
+      '<measure number="0" implicit="yes"><note><rest/><duration>4</duration><voice>1</voice></note>',
+      tabNote(1, 4, type("whole")),
+    ),
+    0,
+    [[3840, 3840]],
+  ],
+])("downloads %s as shown", async (_name, file, voice, expected) => {
+  const { score } = await importScore(file);
+  const reopened = await importScore(exportScore(score, 0, "a.gp", "B"));
+  expect(heldAttacks(score, voice)).toEqual(expected);
+  expect(heldAttacks(reopened.score, voice)).toEqual(expected);
+});
+
+it("moves a hammer-on to the end of a split note", async () => {
+  const { score } = await importScore(
+    tabBars(
+      8,
+      `${tabNote(1, 15, type("quarter", 3), '<hammer-on type="start">H</hammer-on>')}${tabNote(1, 1, type("32nd"), '<hammer-on type="stop"/>')}${tabNote(1, 16, type("half"))}`,
+    ),
+  );
+  const { beats } = score.tracks[0].staves[0].bars[0].voices[0];
+  expect(beats.map((beat) => beat.notes[0].isHammerPullOrigin)).toEqual([
+    false,
+    true,
+    false,
+    false,
+  ]);
+  expect(beats[1].notes[0].hammerPullDestination).toBe(beats[2].notes[0]);
+});
+
+it("opens a file with an endless length", async () => {
+  const { score } = await importScore(
+    tabBars(0, tabNote(1, 1, type("quarter"))),
+  );
+  expect(score.tracks[0].staves[0].bars[0].voices[0].beats.length).toBeLessThan(
+    100,
+  );
+});
