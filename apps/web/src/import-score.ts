@@ -103,75 +103,71 @@ function normalizeKeys(score: model.Score) {
 }
 
 const wholeTicks = 3840;
+/** A 256th note. Shorter leftovers move to the next beat. */
+const shortestTicks = 15;
 
-function valueTicks(
-  duration: number,
-  dots: number,
-  numerator = 1,
-  denominator = 1,
-) {
-  const plain = duration < 0 ? wholeTicks * -duration : wholeTicks / duration;
-  // alphaTab rounds each step down and reads three dots or more as none.
-  const dotted =
-    dots === 1
-      ? plain + Math.floor(plain / 2)
-      : dots === 2
-        ? plain + Math.floor(plain / 4) * 3
-        : plain;
-  return Math.floor((dotted * denominator) / numerator);
-}
-
-const noteValues = [
-  [-1, -1],
-  [3, 2],
-  [5, 4],
-  [7, 4],
-  [9, 8],
-].flatMap(([numerator, denominator]) =>
-  [0, 1, 2].flatMap((dots) =>
-    Object.values(model.Duration)
-      .filter((duration) => typeof duration === "number")
-      .map((duration) => ({
-        duration,
-        dots,
-        numerator,
-        denominator,
-        ticks: valueTicks(
-          duration,
-          dots,
-          Math.abs(numerator),
-          Math.abs(denominator),
-        ),
-      })),
-  ),
+type NoteValue = Pick<
+  model.Beat,
+  "duration" | "dots" | "tupletNumerator" | "tupletDenominator"
+> & { ticks: number };
+const noteValues: NoteValue[] = [
+  [0, -1, -1],
+  [1, -1, -1],
+  [2, -1, -1],
+  [0, 3, 2],
+  [0, 5, 4],
+  [0, 7, 4],
+  [0, 9, 8],
+].flatMap(([dots, tupletNumerator, tupletDenominator]) =>
+  Object.values(model.Duration)
+    .filter((duration) => typeof duration !== "string")
+    .map((duration) => {
+      const value = { duration, dots, tupletNumerator, tupletDenominator };
+      return { ...value, ticks: valueTicks(value) };
+    }),
 );
-type NoteValue = (typeof noteValues)[number];
 const plainValues = noteValues
-  .filter(({ numerator }) => numerator < 0)
+  .filter(({ tupletNumerator }) => tupletNumerator < 0)
   .sort((a, b) => b.ticks - a.ticks);
 
-/** Splits a length into note values, longest first. Less than a 256th note can be left over. */
+/** The exact length, which alphaTab rounds down. It reads three dots or more as none. */
+function valueTicks(value: Omit<NoteValue, "ticks">) {
+  const { duration, dots, tupletNumerator, tupletDenominator } = value;
+  const plain = duration < 0 ? wholeTicks * -duration : wholeTicks / duration;
+  const dotted = dots > 2 ? plain : plain * (2 - 0.5 ** dots);
+  return tupletNumerator > 0
+    ? (dotted * tupletDenominator) / tupletNumerator
+    : dotted;
+}
+
+/** Writes a length as the closest note value, or as several when none is close. */
 function splitLength(ticks: number, allowed: (value: NoteValue) => boolean) {
   const values: NoteValue[] = [];
   // A malformed length must not fill the bar with endless beats.
   let left = Math.min(ticks, 64 * wholeTicks);
-  while (left >= 1) {
+  do {
+    const distance = (value: NoteValue) => Math.abs(value.ticks - left);
+    const closest = noteValues
+      .filter(allowed)
+      .reduce((best, value) =>
+        distance(value) < distance(best) ? value : best,
+      );
     const next =
-      noteValues.find(
-        (value) => Math.abs(value.ticks - left) < 1 && allowed(value),
-      ) ?? plainValues.find((value) => value.ticks <= left && allowed(value));
-    if (!next) break;
+      distance(closest) < shortestTicks
+        ? closest
+        : (plainValues.find((value) => value.ticks <= left && allowed(value)) ??
+          plainValues.at(-1)!);
     values.push(next);
     left -= next.ticks;
-  }
-  return values.length ? values : plainValues.slice(-1);
+  } while (left >= shortestTicks);
+  return { values, left: left || 0 };
 }
 
 function setValue(beat: model.Beat, value: NoteValue) {
   beat.duration = value.duration;
   beat.dots = value.dots;
-  beat.tupletNumerator = value.numerator;
-  beat.tupletDenominator = value.denominator;
+  beat.tupletNumerator = value.tupletNumerator;
+  beat.tupletDenominator = value.tupletDenominator;
 }
 
 /** A beat that holds the notes of the one before it. */
@@ -216,11 +212,61 @@ function heldBeat(from: model.Beat, value: NoteValue) {
   return beat;
 }
 
+/** The text of a MusicXML file, which .mxl files keep in a ZIP. */
+async function readXml(bytes: Uint8Array) {
+  const text = (data: Uint8Array) => new TextDecoder().decode(data);
+  const view = new DataView(bytes.buffer);
+  if (view.getUint32(0) !== 0x504b0304) return text(bytes);
+  let end = bytes.length - 22;
+  while (view.getUint32(end) !== 0x504b0506) end--;
+  let xml = "";
+  let entry = view.getUint32(end + 16, true);
+  for (let i = view.getUint16(end + 10, true); i > 0; i--) {
+    const nameLength = view.getUint16(entry + 28, true);
+    const name = text(bytes.subarray(entry + 46, entry + 46 + nameLength));
+    if (/^(?!META-INF).*xml$/i.test(name)) {
+      const local = view.getUint32(entry + 42, true);
+      const start =
+        local +
+        30 +
+        view.getUint16(local + 26, true) +
+        view.getUint16(local + 28, true);
+      const data = bytes.slice(start, start + view.getUint32(entry + 20, true));
+      const stream = new Blob([data]).stream();
+      xml += await new Response(
+        view.getUint16(entry + 10, true)
+          ? stream.pipeThrough(new DecompressionStream("deflate-raw"))
+          : stream,
+      ).text();
+    }
+    entry +=
+      46 +
+      nameLength +
+      view.getUint16(entry + 30, true) +
+      view.getUint16(entry + 32, true);
+  }
+  return xml;
+}
+
+/** Ticks of the file's smallest time unit, or 0 when it can't be read. */
+async function timeUnit(bytes: Uint8Array) {
+  try {
+    // shortcut: one unit for the whole file, split by part if coarse parts lose their tuplets.
+    const divisions = (await readXml(bytes)).matchAll(
+      /<divisions>\s*([\d.]+)/g,
+    );
+    const finest = Math.max(...Array.from(divisions, ([, value]) => +value));
+    return finest > 0 ? wholeTicks / 4 / finest : 0;
+  } catch {
+    return 0;
+  }
+}
+
 /**
  * MusicXML beats carry a length beside their note value, but Guitar Pro files store only the note value.
  * Writes each length as note values, so the app shows and plays what the download contains.
  */
-function writeLengthsAsNoteValues(score: model.Score) {
+function writeLengthsAsNoteValues(score: model.Score, unit: number) {
   let retimed = false;
   for (const voice of score.tracks
     .flatMap((track) => track.staves)
@@ -228,6 +274,8 @@ function writeLengthsAsNoteValues(score: model.Score) {
     .flatMap((bar) => bar.voices)) {
     const { masterBar } = voice.bar;
     const beats: model.Beat[] = [];
+    // How far the note values so far fall short of the file's lengths.
+    let carry = 0;
     for (const beat of voice.beats) {
       beats.push(beat);
       const length = beat.overrideDisplayDuration;
@@ -236,27 +284,33 @@ function writeLengthsAsNoteValues(score: model.Score) {
       // A whole rest alone lasts the full bar, which a pickup measures from its beats.
       const pickupRest = masterBar.isAnacrusis && beat.isRest;
       const written = !beat.isFullBarRest
-        ? valueTicks(
-            beat.duration,
-            beat.dots,
-            ...(beat.hasTuplet
-              ? [beat.tupletNumerator, beat.tupletDenominator]
-              : []),
-          )
+        ? valueTicks(beat)
         : pickupRest
           ? 0
           : masterBar.calculateDuration();
-      if (written === length) continue;
-      retimed = true;
-      // Files with coarse time units round tuplet lengths, so the written value is the exact one.
-      if (Math.abs(written - length) < (beat.hasTuplet ? length / 2 : 1))
+      retimed ||= Math.floor(written) !== length;
+      // A tuplet that doesn't fit the file's time unit has a rounded length, so its written value is the exact one.
+      const isRounded =
+        beat.hasTuplet &&
+        [length, length + carry].some(
+          (ticks) => Math.abs(written - ticks) < unit / 2,
+        );
+      // More than a leftover is what such tuplets lost to rounding.
+      if (!isRounded && Math.abs(carry) >= shortestTicks) carry = 0;
+      const ticks = length + carry;
+      if (isRounded || Math.abs(written - ticks) < 1) {
+        carry = ticks - written;
         continue;
-      const [first, ...others] = splitLength(
-        length,
+      }
+      retimed = true;
+      const { values, left } = splitLength(
+        ticks,
         ({ duration }) => !pickupRest || duration !== model.Duration.Whole,
       );
-      setValue(beat, first);
-      for (const value of others) beats.push(heldBeat(beats.at(-1)!, value));
+      carry = left;
+      setValue(beat, values[0]);
+      for (const value of values.slice(1))
+        beats.push(heldBeat(beats.at(-1)!, value));
     }
     voice.beats = beats;
   }
@@ -294,7 +348,8 @@ export async function importScore(file: File) {
   if (score.masterBars.length > 1000 || score.tracks.length > 64) {
     throw new Error("Choose a score with at most 1,000 bars and 64 tracks.");
   }
-  score = writeLengthsAsNoteValues(score);
+  if (musicXmlExtensions.some((extension) => name.endsWith(extension)))
+    score = writeLengthsAsNoteValues(score, await timeUnit(bytes));
   const tracks = score.tracks.filter((track) => {
     for (const note of trackNotes(track)) {
       const staff = note.beat.voice.bar.staff;
