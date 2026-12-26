@@ -219,6 +219,40 @@ describe("thinning fast notes", () => {
     expect(attacks.map(([, , pitch]) => pitch)).toContain(69);
   });
 
+  it.each([
+    [130, 1],
+    [130, 2],
+    [150, 2],
+  ] as const)(
+    "keeps a repeated riff in eighths without its pull-offs at %i bpm, level %i",
+    (tempo, level) => {
+      const { attacks } = thin(
+        String.raw`\tempo ${tempo} :16 ${"3.5 2.5 ".repeat(8)}`,
+        level,
+      );
+      expect(attacks.map(([, tick]) => tick)).toEqual(
+        [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i * 480),
+      );
+    },
+  );
+
+  it("counts a held chord that gains or loses a string as held", () => {
+    const { removed } = thin(
+      String.raw`\tempo 170 :8 (3.5 5.4) (3.5 5.4) (3.5 5.4 5.3) (3.5 5.4) (3.5 5.4) (3.5 5.4 5.3) (3.5 5.4) (3.5 5.4 5.3)`,
+      2,
+    );
+    expect(removed).toBe(0);
+  });
+
+  it("doesn't empty the middle of an odd bar", () => {
+    const { attacks } = thin(
+      String.raw`\ts 11 8 \tempo 210 (0.6 2.5).8 (0.6 2.5).4 (0.6 2.5).4 (0.6 2.5).8 (0.6 2.5).8 0.5.8 3.5.16 5.5.16 7.5.16 0.5.16 2.5.8 3.5.16 5.5.16`,
+    );
+    const ticks = [...attacks.map(([, tick]) => tick), 5280];
+    const gaps = ticks.slice(1).map((tick, i) => tick - ticks[i]);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(1920);
+  });
+
   it("writes a plain note where a tied triplet loses its last attack", () => {
     const chord = "(5.5 4.4 3.3)";
     const { score } = thin(

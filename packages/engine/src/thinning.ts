@@ -135,10 +135,8 @@ function findKinds(kept: Onset[]) {
     const nearby = kept.slice(Math.max(0, i - 2), i + 3);
     const held =
       i > 0 &&
-      [...onset.frets].every(
-        ([string, fret]) =>
-          !kept[i - 1].frets.has(string) &&
-          nearby.every(({ frets }) => (frets.get(string) ?? fret) === fret),
+      [...onset.frets].every(([string, fret]) =>
+        nearby.every(({ frets }) => (frets.get(string) ?? fret) === fret),
       );
     return held ? "pattern" : "move";
   });
@@ -218,6 +216,15 @@ function makeJudge(
       )
         onset.worth *= 0.5;
   const peak = Math.max(...beats.map(({ top }) => top));
+  // Without a bar's one high note, the same note around it would just repeat. Triplets follow their beat.
+  const turn = onsets.find(
+    (onset, i) =>
+      onset.top === peak &&
+      onsets.filter(({ top }) => top === peak).length === 1 &&
+      onsets[i + 1] &&
+      isRepeat(onsets[i + 1], onsets[i - 1]) &&
+      !triplets.some((group) => group.includes(onset)),
+  );
   const grid = quarter / (level === 1 ? 2 : 4);
   const bonus = (
     kept: Set<Onset>,
@@ -248,6 +255,7 @@ function makeJudge(
         bonus(kept, group, (onset) => onset.low === low) *
         (low === before?.low ? 0.1 : 0.3);
     }
+    if (turn && kept.has(turn)) sum += 2;
     return sum + bonus(kept, onsets, ({ top }) => top === peak, 0.3) * 1.2;
   };
   const pitched = onsets.filter(({ muted }) => !muted);
@@ -305,16 +313,12 @@ function makeJudge(
     // An empty beat is a hole, unless the whole bar moves in longer notes.
     if (shapes.some((shape) => shape && shape !== "0"))
       limps += shapes.filter((shape) => !shape).length * 2;
-    // Three of the same in a row where the song moves say little.
-    const stuck = list.filter(
-      (onset, i) =>
-        isRepeat(onset, list[i - 1]) &&
-        isRepeat(onset, list[i - 2]) &&
-        !isRepeat(onset, onsets[onsets.indexOf(onset) - 1]),
-    ).length;
+    // Two empty beats in a row are a hole at any speed.
+    limps +=
+      shapes.filter((shape, i) => !shape && shapes[i - 1] === "").length * 2;
     return findExcess(list, barEnd, barSeconds, level).reduce(
       (sum, excess) => sum - (excess && 0.4 + excess * 0.8),
-      value(kept) - limps - stuck * 2,
+      value(kept) - limps,
     );
   };
 }
