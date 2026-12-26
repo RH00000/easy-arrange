@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Style } from "../src/paths.ts";
 import { gradePart, scoreCase } from "./case.ts";
 import type { CaseRecord } from "./cases.ts";
+import { movesOf } from "./difficulty.ts";
 import { gripOf, impossible } from "./hand.ts";
 import { ladders } from "./ladders.ts";
 import { partFromTex } from "./model.ts";
@@ -90,6 +91,18 @@ it("judges speed in seconds, not note values", () => {
   const quavers = `:8 ${run} | ${run}`;
   expect(grade(120, quavers)).toBeCloseTo(grade(60, `:16 ${run} ${run}`), 0);
   expect(grade(160, quavers)).toBeGreaterThan(grade(80, quavers) + 1);
+});
+
+it("doesn't count repeats of a wide grip as chord changes", () => {
+  // Frets 5 to 10 stretch too far to add notes to, but repeats keep the hand still.
+  const repeated = partFromTex(
+    "\\tempo 180 . " + ":8 (10.4 7.5 5.6)*8 | ".repeat(4),
+  );
+  expect(movesOf(repeated).filter((move) => move.newShape)).toHaveLength(0);
+  const moving = partFromTex(
+    "\\tempo 180 . " + ":8 (10.4 7.5 5.6)*4 (9.4 7.5 5.6)*4 | ".repeat(4),
+  );
+  expect(movesOf(moving).filter((move) => move.newShape)).toHaveLength(7);
 });
 
 describe("faithfulness", () => {
