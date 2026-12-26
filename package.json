@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "fixture:gp": "pnpm --filter @easy-arrange/engine fixture:gp"
+    "fixture:gp": "pnpm --filter @easy-arrange/engine fixture:gp",
+    "eval:run": "node packages/eval/src/run.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

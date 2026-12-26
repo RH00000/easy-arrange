@@ -30,9 +30,11 @@ Measures whether the arranger's output suits each level and still sounds like th
 
 ## Run folder
 
-`.generated/eval/runs/<run>/<variant>/<song id>/<track index>/` holds one part's output. `<variant>` is `default` (all optional switches off) or `switches` (Thin out fast melody, Easier chords and One strum per chord on).
+`.generated/eval/runs/<run>/<variant>/<song id>/<track index>/` holds one part's output. `<variant>` is `default` (all optional switches off) or `switches` (Thin out fast melody and Easier chords on, One strum per chord off).
 
 - `beginner.gp`, `intermediate.gp`: the downloaded file a user would get, a single-track Guitar Pro 7 score. The track index in this file is 0.
 - `meta.json`: `{ "levels": { "beginner": Level, "intermediate": Level } }` with `Level` being `{ "status": "ok" | "not-offered" | "error", "error"?: string, "ms": number, "flaggedBars": number[] }`. `flaggedBars` are the one-based bars the app warns are still too hard.
 
 The app doesn't offer a target when it thinks the original is already easy enough. The player then plays the original, so score the original for that level. The advanced player always gets the original.
+
+A run also has `run.json` (split, song list, arranger version, and `failures` for songs that hung or crashed). A file the app refuses to open gets `default/<song id>/import-error.json`.
