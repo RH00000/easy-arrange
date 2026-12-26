@@ -276,6 +276,18 @@ export function styleOf(moves: Move[], hint: Style): Style {
   return hint === "solo" ? "solo" : "riff";
 }
 
+/** Whether at least half of the onsets strike a chord or pick one through on three strings. */
+function playsChord(moves: Move[]) {
+  const picked = new Map<Move["shape"], Set<number>>();
+  for (const { shape, notes } of moves)
+    for (const { string } of notes)
+      picked.set(shape, (picked.get(shape) ?? new Set()).add(string));
+  const inChord = moves.filter(
+    (m) => m.chord || (m.shape && picked.get(m.shape)!.size > 2),
+  );
+  return inChord.length >= moves.length / 2;
+}
+
 export type BarGrade = {
   grade: number;
   style: Style;
@@ -292,7 +304,14 @@ export function gradeBars(part: Part, hint: Style): BarGrade[] {
 
   return part.bars.map((bar, index) => {
     const own = byBar[index];
-    const style = styleOf(own, hint);
+    const general = styleOf(own, hint);
+    // A line that happens to sit in one hand shape still needs the limits for single notes.
+    const style =
+      general === "chords" && hint !== "fingerstyle" && !playsChord(own)
+        ? hint === "solo"
+          ? "solo"
+          : "riff"
+        : general;
     if (!own.length) return { grade: 0, style, reasons: [] };
     const from = secondsAt(part, bar.start);
     const to = secondsAt(part, bar.start + bar.ticks);
@@ -396,14 +415,22 @@ function measure(
         struck.barre || (all.fingers <= 4 && all.mm <= 100 ? all.barre : 0),
     };
   });
-  const shapeStarts = own.filter((m) => m.newShape);
   const isShape = (m: Move) =>
     m.newShape &&
     [...m.shape!.strings.values()].filter((f) => f > 0).length > 1;
   const fullBarres = own.filter((_, i) => grips[i].barre >= 5).length;
-  const sinceShape = (move: Move) => {
-    const before = moves[move.index - 1]?.shape;
-    return before ? move.time - moves[before.onset].time : Infinity;
+  // A lone fretted note is a melody note. Picking through three strings is still a chord.
+  const isChord = (shape: Move["shape"]) =>
+    shape !== null &&
+    (shape.strings.size > 2 ||
+      [...shape.strings.values()].filter((f) => f > 0).length > 1);
+  const chordChange = (m: Move) => m.newShape && isChord(m.shape);
+  const sinceChord = (move: Move) => {
+    for (let i = move.index - 1; i >= 0; i--) {
+      const { shape } = moves[i];
+      if (shape && isChord(shape)) return move.time - moves[shape.onset].time;
+    }
+    return Infinity;
   };
 
   const skip = (move: Move) => {
@@ -446,10 +473,10 @@ function measure(
     "pattern notes/s": rate(2, () => true),
     "left-hand changes/s": rate(2, (m) => m.newShape),
     "shape changes/s": rate(4, isShape),
-    "chord changes/s": rate(8, (m) => m.newShape),
+    "chord changes/s": rate(8, chordChange),
     "fastest chord change": Math.max(
       0,
-      ...shapeStarts.map((m) => 1 / sinceShape(m)),
+      ...own.filter(chordChange).map((m) => 1 / sinceChord(m)),
     ),
     "moving pairs/s": rate(
       2,

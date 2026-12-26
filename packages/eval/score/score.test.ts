@@ -105,6 +105,41 @@ it("doesn't count repeats of a wide grip as chord changes", () => {
   expect(movesOf(moving).filter((move) => move.newShape)).toHaveLength(7);
 });
 
+describe("chord changes", () => {
+  const four = (bar: string) =>
+    partFromTex(`\\tempo 120\n.\n${Array(4).fill(bar).join("|")}`);
+  const second = (bar: string) => gradePart(four(bar), "riff").bars[1];
+  const changes = /chord change/;
+
+  it("don't include a lone fretted note", () => {
+    const strum = "(0.1 1.2 0.3 2.4 3.5)";
+    const bar = second(`:8 ${Array(5).fill(strum).join(" ")} 3.6 1.6 3.6`);
+    expect(bar.style).toBe("chords");
+    expect(bar.reasons.join()).not.toContain("fastest chord change 4");
+    expect(bar.grade).toBeLessThan(6);
+  });
+
+  it("include picked chords", () => {
+    const bar = second(":8 3.5 2.4 0.3 1.2 3.6 0.4 0.3 3.2");
+    expect(bar.style).toBe("chords");
+    expect(bar.reasons.join()).toMatch(changes);
+  });
+
+  it("leave single lines to the limits for single notes", () => {
+    const fast = second(
+      ":16 0.6 3.6 5.6 3.6 0.5 3.5 5.5 3.5 0.6 3.6 5.6 3.6 0.5 3.5 5.5 3.5",
+    );
+    expect(fast.style).toBe("riff");
+    expect(fast.grade).toBeGreaterThan(8);
+    // Pull-offs to open strings keep one hand shape, but it is still a melody.
+    const open = second(
+      ":8 {tu 3} 0.2 0.2 3.2 2.1 0.1 2.1 0.1 2.1 0.1 3.2 2.3 0.3",
+    );
+    expect(open.style).toBe("riff");
+    expect(open.reasons.join()).toMatch(/notes\/s/);
+  });
+});
+
 describe("faithfulness", () => {
   it("is full for the original itself", () => {
     for (const [style, steps] of Object.entries(ladders)) {
