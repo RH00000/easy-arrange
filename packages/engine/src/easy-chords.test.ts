@@ -150,6 +150,29 @@ it("leaves muted hits and chords held from two beats alone", () => {
   expect(read(staff)).toEqual(["xxx005/4 x320xx/4 xxxx00/4 ~xx200x/4"]);
 });
 
+it("keeps holding a chord under a new tune note", () => {
+  // Eb with its top note played again, then a tune note over the held chord, then a new chord.
+  const { staff } = ease(
+    `:2 r (6.5 5.3 3.4 4.2) | (-.5 -.3 -.4 -.2) 6.1 |
+    (5.1 -.5 -.3 -.4 -.2) :4 (3.1 -.5 -.3 -.4 -.2) (1.6 3.5 3.4 2.3 1.2) |
+    :1 (3.6 5.5 5.4 4.3 3.2 3.1)`,
+    1,
+    false,
+  );
+  const [over, under] = staff.bars[2].voices[0].beats;
+  for (const beat of [over, under])
+    expect(
+      beat.notes.filter((note) => !note.isTieDestination).length,
+    ).toBeLessThan(2);
+  // The hand can't hold one grip and strike another.
+  for (const { notes } of staff.bars.flatMap(({ voices }) => voices[0].beats))
+    for (const note of notes.filter(({ isTieDestination }) => isTieDestination))
+      expect([note.string, note.fret]).toEqual([
+        note.tieOrigin!.string,
+        note.tieOrigin!.fret,
+      ]);
+});
+
 it("keeps a chord that a hammer-on passes over", () => {
   const { staff } = ease(":4 1.2{h} (3.6 5.5 5.4) 3.2 r");
   expect(read(staff)).toEqual(["xxxx1x/4 355xxx/4 xxxx3x/4 rest/4"]);

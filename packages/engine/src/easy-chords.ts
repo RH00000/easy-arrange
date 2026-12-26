@@ -220,6 +220,13 @@ function isPlainNote(note: model.Note) {
   );
 }
 
+/** A tune note over a held chord. Giving it a shape of its own would strike the held notes again. */
+function isPartlyHeld(beat: model.Beat) {
+  const notes = beat.notes.filter(isPitched);
+  const held = notes.filter(({ tieOrigin }) => tieOrigin);
+  return held.length > 0 && held.length < notes.length;
+}
+
 /** Strums in bars where one voice plays, so a new shape can't collide with another part. */
 function findStrums(beats: model.Beat[]) {
   const insideLink = findBeatsInsideLinks(beats.flatMap(({ notes }) => notes));
@@ -234,6 +241,7 @@ function findStrums(beats: model.Beat[]) {
         ) &&
         !beat.hasWhammyBar &&
         beat.notes.every(isPlainNote) &&
+        !isPartlyHeld(beat) &&
         beat.voice.bar.voices.filter((voice) =>
           voice.beats.some(({ notes }) => notes.length),
         ).length === 1,
