@@ -140,8 +140,8 @@ function attackKey(note: model.Note) {
     beat.voice.bar.staff.index,
     beat.voice.index,
     beat.voice.bar.index,
-    beat.displayStart,
-    beat.playbackStart,
+    Math.round(beat.displayStart),
+    Math.round(beat.playbackStart),
     note.realValue,
     note.accentuated,
     note.dynamics,
@@ -265,7 +265,8 @@ function measureVoice(voice: model.Voice): [number, number] {
     display += beat.displayDuration;
     playback += beat.playbackDuration;
   }
-  return [display, playback];
+  // Uneven tuplets add up to a hair more or less in another order.
+  return [Math.round(display), Math.round(playback)];
 }
 
 function timing(score: model.Score) {
@@ -436,11 +437,14 @@ export function arrange(
     validateTiming(original, score);
   }
   trackToArrange = score.tracks[trackIndex];
-  const rhythmCellsSimplified = simplifyRhythm(
-    trackToArrange,
-    level,
-    withoutChords(findMelodyCandidates(trackToArrange)),
-  );
+  // Thinning already chose the rhythm by speed, so the grid would only drop notes the level can play.
+  const rhythmCellsSimplified = thinFast
+    ? 0
+    : simplifyRhythm(
+        trackToArrange,
+        level,
+        withoutChords(findMelodyCandidates(trackToArrange)),
+      );
   if (rhythmCellsSimplified) {
     score = model.JsonConverter.jsObjectToScore(
       model.JsonConverter.scoreToJsObject(score),
