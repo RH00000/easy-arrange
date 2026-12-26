@@ -119,9 +119,9 @@ it("uses close relatives for barre chords at Beginner and real ones at Intermedi
   const beginner = ease(tex);
   expect(read(beginner.staff).slice(0, 2)).toEqual([
     "Fmaj7xx3210/2 Bm7x20202/2",
-    "x24442/2 Em022000/2",
+    "Bxxx442/2 Em022000/2",
   ]);
-  expect(beginner.difficultBars).toEqual([2]);
+  expect(beginner.difficultBars).toEqual([]);
   const intermediate = ease(tex, 2);
   expect(intermediate.difficultBars).toEqual([]);
   expect(read(intermediate.staff).slice(0, 2)).toEqual([
@@ -169,4 +169,103 @@ it("joins triplet and swung strums only where they meet the beat", () => {
     "Dxx0232/4 xx0232/8 xxxxx0/8 rest/2",
     "xx0232/4 xx0232/8 xx0232/8 xxxxx0/8 rest/2",
   ]);
+});
+
+it("keeps power chord riffs, even where the song has the full chord", () => {
+  const { staff } = ease(
+    ":4 (0.6 2.5 2.4) (0.6 2.5 2.4) (3.6 5.5 5.4) (3.6 5.5 5.4) | :1 (0.6 2.5 2.4 1.3 0.2 0.1) | (3.6 5.5 5.4 4.3 3.2 3.1)",
+    1,
+    false,
+  );
+  expect(read(staff)).toEqual([
+    "022xxx/4 022xxx/4 355xxx/4 355xxx/4",
+    "E022100/1",
+    "G320003/1",
+  ]);
+});
+
+it("moves the picked notes of a grip with its strum", () => {
+  const strum = "(7.4 7.3 7.2)";
+  const { staff, difficultBars } = ease(
+    `\\tempo 80 :8 5.5 ${strum} 5.5 ${strum} (5.5 7.4) ${strum} 7.4 ${strum}`,
+    1,
+    false,
+  );
+  // The D in the bass and the A above it stay at pitch on the open D shape.
+  expect(read(staff)).toEqual([
+    "xx0xxx/8 Dxx0232/8 xx0xxx/8 xx0232/8 xx02xx/8 xx0232/8 xxx2xx/8 xx0232/8",
+  ]);
+  expect(difficultBars).toEqual([]);
+});
+
+it("holds the main chord through a quick change that returns to it", () => {
+  const g = "(3.6 2.5 0.4 0.3 0.2 3.1)";
+  const am = "(0.5 2.4 2.3 1.2 0.1)";
+  const tex = (bpm: number) => `\\tempo ${bpm} :4 ${g} ${am} ${g} ${g}`;
+  expect(read(ease(tex(120), 1, false).staff)).toEqual([
+    "G320003/4 ~320003/4 320003/4 320003/4",
+  ]);
+  const kept = ["G320003/4 Amx02210/4 G320003/4 320003/4"];
+  expect(read(ease(tex(50), 1, false).staff)).toEqual(kept);
+  expect(read(ease(tex(120), 2, false).staff)).toEqual(kept);
+});
+
+it("keeps a quick change that leads on to another chord", () => {
+  const { staff } = ease(
+    `\\tempo 120 :4 ${d} (3.6 2.5 0.4 0.3 0.2 3.1) (0.5 2.4 2.3 2.2 0.1) r`,
+    1,
+    false,
+  );
+  expect(read(staff)).toEqual(["Dxx0232/4 G320003/4 Ax02220/4 rest/4"]);
+  const beforeRest = ease(
+    `\\tempo 120 :8 ${d} ${d} ${d} (3.6 2.5 0.4 0.3 0.2 3.1) r ${d} ${d} ${d}`,
+    1,
+    false,
+  );
+  expect(read(beforeRest.staff)[0]).toContain("G320003/8 rest/8 Dxx0232/8");
+});
+
+it("judges low and high halves of a strum as one grip", () => {
+  const { staff } = ease(
+    ":4 (1.5 3.4 3.3) (3.3 3.2 1.1) (1.5 3.4 3.3) (3.3 3.2 1.1) | :1 (3.5 2.4 0.3 1.2 0.1) | (0.4 2.3 3.2 2.1) | (0.5 2.4 2.3 1.2 0.1)",
+    1,
+    false,
+  );
+  expect(read(staff)[0]).toBe("Bbmaj7xx3210/4 xx3210/4 xx3210/4 xx3210/4");
+});
+
+it("finds the basic shapes in a drop tuning and on seven strings", () => {
+  const strum = "(3.5 5.4 5.3 5.2 3.1)";
+  const drop = String.raw`\tuning e4 b3 g3 d3 a2 d2 `;
+  const seven = String.raw`\tuning e4 b3 g3 d3 a2 e2 b1 `;
+  expect(
+    ease(`${drop} :1 ${strum}`).staff.bars[0].voices[0].beats[0].chord?.name,
+  ).toBe("C");
+  const beat = ease(`${seven} :1 ${strum}`).staff.bars[0].voices[0].beats[0];
+  expect(beat.notes.map(({ string, fret }) => [string, fret])).toEqual([
+    [3, 3],
+    [4, 2],
+    [5, 0],
+    [6, 1],
+    [7, 0],
+  ]);
+});
+
+it("uses a capo at Intermediate when most of the song is barre chords", () => {
+  const { staff } = ease(
+    ":2 (1.6 3.5 3.4 2.3 1.2 1.1) (1.5 3.4 3.3 3.2 1.1) | (3.6 5.5 5.4 3.3 3.2 3.1) (3.5 5.4 5.3 4.2 3.1)",
+    2,
+    false,
+  );
+  expect(staff.capo).toBeGreaterThan(0);
+});
+
+it("leaves an easy chord beside chords that stay high on the neck", () => {
+  const { staff } = ease(
+    ":4 (10.3 9.2 7.1) (9.3 8.2 8.1) (10.3 9.2 7.1) (9.3 8.2 8.1)",
+    2,
+    false,
+  );
+  // Only the chord with no name has to stay, but an open C between two of them would be a jump.
+  expect(read(staff)).toEqual(["xxx1097/4 xxx988/4 xxx1097/4 xxx988/4"]);
 });
