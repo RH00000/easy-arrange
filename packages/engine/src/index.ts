@@ -128,6 +128,9 @@ function stretchBeat(beat: model.Beat, factor: number) {
   if (!(duration in model.Duration) || (dots && beat.dots)) return false;
   beat.duration = duration;
   beat.dots += dots;
+  // MusicXML beats carry their own length, which wins over the note value.
+  if (beat.overrideDisplayDuration !== undefined)
+    beat.overrideDisplayDuration *= factor;
   return true;
 }
 
@@ -195,6 +198,7 @@ function thinFastNotes(track: model.Track, level: 1 | 2) {
             first.dots = 0;
             first.tupletNumerator = -1;
             first.tupletDenominator = -1;
+            first.overrideDisplayDuration = undefined;
           } else if (
             !stretchBeat(kept, (end - kept.displayStart) / kept.displayDuration)
           )

@@ -1,4 +1,4 @@
-import { midi, model, Settings } from "@coderline/alphatab";
+import { exporter, importer, midi, model, Settings } from "@coderline/alphatab";
 import { arrange, planArrangements } from "@easy-arrange/engine";
 import { expect, it } from "vitest";
 import { exportScore } from "./export-score";
@@ -76,6 +76,20 @@ it("drops a notation staff that repeats the tab and keeps its chord names", asyn
   expect(reopened.score.tracks[0].staves).toHaveLength(1);
   expect(reopened.score.tracks[0].staves[0].showTablature).toBe(true);
   expect(firstPitches(reopened.score)).toHaveLength(5);
+});
+
+it("exports a file whose key has more than seven flats", async () => {
+  // The file takes its key from the first track, which rests so it can be written.
+  const source = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\track "Rest" r.1 \track "Guitar" 0.1.1`,
+  );
+  source.tracks[0].staves[0].bars[0].keySignature = -12 as model.KeySignature;
+  const bytes = new exporter.Gp7Exporter().export(source, new Settings());
+  const { score } = await importScore(
+    new File([new Uint8Array(bytes)], "flats.gp"),
+  );
+  expect(score.tracks[1].staves[0].bars[0].keySignature).toBe(0);
+  expect(() => exportScore(score, 1, "flats.gp", "B")).not.toThrow();
 });
 
 it("keeps a notation staff that differs from the tab", async () => {
