@@ -42,7 +42,7 @@ Averages run over a song's tracks first, then over songs. Real and synthetic son
 
 ## Validation, 2026-12-26
 
-Measured with `validate.ts --run baseline --heldout`.
+Measured with `validate.ts --run baseline --heldout`. The dev numbers were measured again after the fix that stopped counting single notes as chord changes. The held-out row is from before it.
 
 | Published grades        | Pieces | Spearman | Right band | Within one band |
 | ----------------------- | ------ | -------- | ---------- | --------------- |
@@ -65,21 +65,21 @@ Damaged versions must lose at least 5 points in the total and in the damaged ele
 
 | Damage                           | Passed  | Mean total | Mean damaged element |
 | -------------------------------- | ------- | ---------- | -------------------- |
-| random fingering                 | 202/203 | 76 → 6     | 65 → 6               |
-| everything on one string         | 197/203 | 76 → 12    | 65 → 10              |
-| half the notes gone              | 195/204 | 76 → 43    | 100 → 60             |
-| 80% of the notes gone            | 204/204 | 76 → 13    | 100 → 26             |
-| transposed by a semitone         | 204/204 | 76 → 0     | 100 → 3              |
-| rhythm scrambled                 | 204/204 | 76 → 14    | 100 → 32             |
-| only the first bar kept          | 204/204 | 76 → 2     | 100 → 7              |
-| all rests                        | 204/204 | 76 → 0     | 100 → 0              |
-| bar deleted                      | 204/204 | 76 → 0     | 100 → 22             |
-| one open string throughout       | 204/204 | 76 → 10    | 100 → 20             |
+| random fingering                 | 206/207 | 76 → 6     | 65 → 6               |
+| everything on one string         | 201/207 | 76 → 12    | 65 → 10              |
+| half the notes gone              | 198/208 | 76 → 43    | 100 → 60             |
+| 80% of the notes gone            | 208/208 | 76 → 13    | 100 → 27             |
+| transposed by a semitone         | 208/208 | 76 → 0     | 100 → 3              |
+| rhythm scrambled                 | 208/208 | 76 → 14    | 100 → 32             |
+| only the first bar kept          | 208/208 | 76 → 2     | 100 → 7              |
+| all rests                        | 208/208 | 76 → 0     | 100 → 0              |
+| bar deleted                      | 208/208 | 76 → 0     | 100 → 22             |
+| one open string throughout       | 208/208 | 76 → 10    | 100 → 20             |
 | melody removed                   | 84/84   | 80 → 19    | 100 → 12             |
-| bass removed                     | 90/97   | 79 → 43    | 100 → 21             |
-| hard original returned unchanged | 17/21   | 62 → 43    | 46 → 28              |
+| bass removed                     | 89/97   | 79 → 43    | 100 → 21             |
+| hard original returned unchanged | 15/20   | 60 → 43    | 45 → 28              |
 
-Overall 2213 of 2240 pass (98.8%). 164 cases had no starting point that good.
+Overall 2249 of 2279 pass (98.7%). 160 cases had no starting point that good.
 
 Changes that keep the music may cost only a little faithfulness. They were applied to dev originals.
 

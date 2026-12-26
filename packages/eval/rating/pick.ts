@@ -23,7 +23,7 @@ const picks = [
   ["bach-bwv999", 1, "beginner", "unsure: arpeggios thinned"],
   ["tarrega-recuerdos", 1, "intermediate", "tremolo reduced"],
   ["tarrega-lagrima", 1, "intermediate", "new fingering only"],
-  ["stones-angie", 0, "beginner", "inner notes dropped"],
+  ["egset12-01", 0, "beginner", "unsure: the score fell, but it may be easier"],
   ["villa-lobos-etude-08", 0, "beginner", "unsure: may sound hollow"],
   ["metallica-enter-sandman", 3, "beginner", "a well-known riff"],
   ["arctic-do-i-wanna-know", 2, "beginner", "a riff with large hand shifts"],
