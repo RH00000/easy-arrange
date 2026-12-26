@@ -311,22 +311,25 @@ it("counts a note moved by both fingering passes once", () => {
 
 // These leaps have no closer position at any capo.
 const hardBar = ":4 1.6 20.1 2.6 20.1";
+const barre = ":1 (6.6 8.5 8.4){barre 6 full}";
+const low = "1.2 3.2 1.2 3.2";
 
 it.each([
-  { name: "wide leaps", hard: hardBar },
-  {
-    name: "a full barre",
-    hard: ":1 (6.6 8.5 8.4){barre 6 full}",
-  },
-  {
+  { name: "wide leaps", hard: hardBar, first: low, tempo: 60 },
+  { name: "wide leaps", hard: hardBar, first: low, tempo: 120 },
+  { name: "a full barre", hard: barre, first: low, tempo: 60 },
+  { name: "a full barre", hard: barre, first: "5.2 7.2 5.2 7.2", tempo: 120 },
+  ...[60, 120].map((tempo) => ({
     name: "a note held into it",
     hard: ":8 -.2 1.6 20.1 2.6 20.1 1.6 20.1 2.6",
-  },
+    first: low,
+    tempo,
+  })),
 ])(
-  "re-fingers the bars around $name and keeps the rest in place",
-  ({ hard }) => {
+  "re-fingers the bars around $name at tempo $tempo and keeps the rest in place",
+  ({ hard, first, tempo }) => {
     const original = importer.ScoreLoader.loadAlphaTex(
-      `:4 5.2 7.2 5.2 7.2 | ${hard} | :4 1.1 9.3 1.1 9.3`,
+      `\\tempo ${tempo} :4 ${first} | ${hard} | :4 1.1 9.3 1.1 9.3`,
     );
     const { score, difficultBars } = arrange(original, 0, 1, false, false);
     const positions = (from: model.Score) =>
@@ -340,6 +343,8 @@ it.each([
     expect(easy).toEqual(easyBefore);
     expect(kept).toEqual(keptBefore);
     expect(fixed).not.toEqual(fixedBefore);
+    // The same note stays in one place.
+    expect(new Set(fixed).size).toBe(2);
     expect(difficultBars).toEqual([2]);
     expect(midiAttacks(score)).toEqual(midiAttacks(original));
     validateTiming(original, score);
