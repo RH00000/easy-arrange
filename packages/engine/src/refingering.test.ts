@@ -67,3 +67,69 @@ it("keeps a comfortable fingering as written", () => {
   const tune = "1.2 3.2 0.1 1.1 3.1 1.1 0.1 3.2";
   expect(refinger(`:8 ${tune}`).tab).toEqual([tune]);
 });
+
+it("keeps an open pedal and the tune beside it on separate strings", () => {
+  const { tab } = refinger(
+    "\\tempo 90 \\ts (3 4) :16 7.5 0.2 9.4 0.2 10.4 0.2 7.4 0.2 9.4 0.2 10.5 x.6",
+  );
+  expect(tab).toEqual(["2.4 0.2 4.3 0.2 5.3 0.2 2.3 0.2 4.3 0.2 5.4 0.6"]);
+});
+
+// The muted last note keeps the capo off.
+it.each([
+  ["a held chord shape", "\\tempo 140", "7.3 5.1 5.2 5.1 7.3 5.1 5.2 0.6"],
+  ["a box high on the neck", "", "12.4 15.2 14.3 12.3 15.1 14.3 14.1 0.6"],
+])("keeps %s that is picked one string at a time", (_, tempo, shape) => {
+  const { tab } = refinger(`${tempo} :8 ${shape.replace("0.6", "x.6")}`);
+  expect(tab).toEqual([shape]);
+});
+
+it("keeps one shape for a grip that slides along the neck", () => {
+  const grips = "5.2+5.3+5.5 7.2+7.3+7.5 10.2+10.3+10.5";
+  const { notes } = refinger(
+    `\\tempo 90 :4 ${grips.replace(/\S+/g, (grip) => `(${grip.replaceAll("+", " ")})`)} r`,
+    2,
+  );
+  const frets = [0, 3, 6].map((i) =>
+    notes.slice(i, i + 3).map((note) => `${note.string}:${note.fret}`),
+  );
+  const slide = (from: string[], to: string[]) =>
+    new Set(
+      to.map((note, i) => {
+        const [string, fret] = note.split(":").map(Number);
+        const [oldString, oldFret] = from[i].split(":").map(Number);
+        return `${string - oldString} ${fret - oldFret}`;
+      }),
+    );
+  expect([...slide(frets[0], frets[1])]).toEqual(["0 2"]);
+  expect([...slide(frets[1], frets[2])]).toEqual(["0 3"]);
+});
+
+it("doesn't move a chord up the neck to stay near a note the hand let go of", () => {
+  const chord = "(1.5 3.4 3.3)";
+  const { tab } = refinger(
+    `\\tempo 116 :8 5.2{lr} 6.1{lr} ${chord} ${chord} ${chord} ${chord} ${chord} ${chord}`,
+  );
+  expect(tab[0].split(" ").slice(2)).toEqual(Array(6).fill("1.5+3.4+3.3"));
+});
+
+it("keeps a bass note that rings under later notes", () => {
+  const { score } = arrange(
+    importer.ScoreLoader.loadAlphaTex(
+      String.raw`\tempo 80 \ts (3 4) :2 3.2 :4 3.2 | r
+\voice
+:4 r :2 4.4 | r
+\voice
+:2 2.5{d} | r
+\voice
+:8 3.2 r 4.4 4.3 3.2 4.3 | r`,
+    ),
+    0,
+    1,
+    false,
+    false,
+  );
+  expect([...trackNotes(score.tracks[0])].map((n) => n.realValue)).toContain(
+    47,
+  );
+});

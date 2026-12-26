@@ -29,6 +29,10 @@ type State = {
   /** When the hand last fretted something, in seconds. */
   frettedAt: number;
   strings: number[];
+  /** How many strings the last note is from its written one. */
+  offset: number | undefined;
+  /** The notes of the last few attacks, latest first. */
+  recent?: Shape;
   /** Whether the hand moved more than a fret to get here. */
   jumped: boolean;
   /** Where the fingers have been since the hand last moved. */
@@ -44,8 +48,76 @@ const comfort = {
   2: { shiftSeconds: 0.3, stretch: 70, fretEffort: 1 / 120 },
 } as const;
 // Each step keeps only the easiest choices, so dense scores stay fast.
-const statesKept = 48;
-const gripsTried = 48;
+const statesKept = 24;
+const gripsTried = 32;
+// A path this much worse than the best one so far almost never catches up.
+const costMargin = 10;
+
+/**
+ * How bad it is to cut each note off, by the later note that would do it.
+ * Only notes written on another string count, because the import lets them ring together.
+ */
+function ringLosses(attacks: Attack[], fretSpan: number) {
+  const losses = new Map<Attack, Map<Attack, number>>();
+  const next = new Map<Attack, Attack>();
+  const before = new Map<Attack, Attack>();
+  const last = new Map<string, Attack>();
+  for (const attack of attacks) {
+    const { key } = attack.original;
+    const previous = last.get(key);
+    if (previous) {
+      next.set(previous, attack);
+      before.set(attack, previous);
+    }
+    last.set(key, attack);
+  }
+  last.clear();
+  // A note that comes back on its string belongs to a held shape or a pedal.
+  const returns = (from: Attack | undefined, to: Attack | undefined) =>
+    from && to && from.pitch === to.pitch && to.start - from.start <= 3840;
+  for (const attack of attacks) {
+    const cuts = new Map<Attack, number>();
+    for (const [key, other] of last) {
+      if (attack.start - other.start > 960) last.delete(key);
+      else if (
+        other.start < attack.start &&
+        key !== attack.original.key &&
+        (!other.original.fret ||
+          !attack.original.fret ||
+          Math.abs(other.original.fret - attack.original.fret) <= fretSpan)
+      )
+        cuts.set(
+          other,
+          returns(other, next.get(other)) || returns(before.get(attack), attack)
+            ? 3
+            : Math.abs(other.pitch - attack.pitch) > 2
+              ? 1.5
+              : 0.1,
+        );
+    }
+    losses.set(attack, cuts);
+    last.set(attack.original.key, attack);
+  }
+  return losses;
+}
+
+/** When the hand has to let go of ringing notes in the import, because it goes somewhere else. */
+function findLetGo(attacks: Attack[], fretSpan: number) {
+  const letGo = new Map<Attack, number>();
+  let ringing: Attack[] = [];
+  for (const attack of attacks) {
+    const { fret } = attack.original;
+    ringing = ringing.filter((held) => {
+      if (held.end <= attack.start) return false;
+      if (!fret || Math.abs(held.original.fret - fret) <= fretSpan) return true;
+      letGo.set(held, attack.start);
+      return false;
+    });
+    if (fret && attack.notes.some((note) => note.isLetRing))
+      ringing.push(attack);
+  }
+  return letGo;
+}
 
 function staffOf(attack: Attack) {
   return attack.notes[0].beat.voice.bar.staff;
@@ -181,6 +253,8 @@ function search(
   const limits = difficultyProfiles[level];
   const { shiftSeconds, stretch, fretEffort } = comfort[level];
   const { origins, targets, fixed } = linkAttacks(attacks);
+  const losses = ringLosses(attacks, limits.fretSpan);
+  const letGo = findLetGo(attacks, limits.fretSpan);
   const releases = new Map(
     attacks.map((attack) => [
       attack,
@@ -295,7 +369,7 @@ function search(
         const { fret } = position;
         if (fret > 0) cost += (fret + reach) ** 2 * fretEffort;
         if (position.string !== attack.original.string)
-          cost += attack.chord ? 1 : 0.45 / fresh.length;
+          cost += attack.chord ? 0.3 : 0.45 / fresh.length;
       }
       grips.push({
         fresh,
@@ -373,6 +447,17 @@ function search(
     );
   }
 
+  /** The notes of the last few attacks, latest first. */
+  function recent(state: State) {
+    if (!state.recent) {
+      state.recent = [];
+      let from: State | undefined = state;
+      for (let i = 0; from && i < 3; i++, from = from.previous)
+        state.recent.push(...from.fresh);
+    }
+    return state.recent;
+  }
+
   /** How much work it is to get from one grip to the next. */
   function moveTo(
     state: State,
@@ -405,7 +490,10 @@ function search(
       )
         return;
     }
-    const held = state.held.filter(({ attack }) => attack.end > tick);
+    const held = state.held.filter(
+      ({ attack }) =>
+        attack.end > tick && (strict || !(letGo.get(attack)! <= tick)),
+    );
     const sounding = [...held, ...fresh];
     if (strict && tooManyNotes(sounding)) return;
     const { low, high } = fretRange(sounding);
@@ -414,12 +502,13 @@ function search(
       if (strict) return;
       total += 200 + 50 * (high - low - limits.fretSpan);
     }
-    const next = {
+    const next: State = {
       previous: state,
       fresh,
       held: [...state.held, ...fresh],
       hand: state.hand,
       frettedAt: state.frettedAt,
+      offset: state.offset,
       strings,
       jumped: false,
       pressed: state.pressed,
@@ -445,13 +534,24 @@ function search(
       next.hand = hand;
       next.frettedAt = seconds;
     }
+    const notes = recent(state);
     for (const { attack, position } of fresh) {
       const { fret, key } = position;
-      const last = state.fresh.find(
-        (other) => other.attack.pitch === attack.pitch,
+      const last = notes.find(
+        (other) =>
+          other.attack.pitch === attack.pitch &&
+          other.attack.original.key === attack.original.key,
       );
       // A repeated note is easiest to follow, and to read, in one place.
-      if (last && last.position.key !== key) next.cost += 2;
+      if (last && last.position.key !== key) next.cost += 4;
+      const cut = notes.find((other) => other.position.key === key);
+      if (cut) next.cost += losses.get(attack)!.get(cut.attack) ?? 0;
+      const moved = position.string - attack.original.string;
+      if (!attack.notes[0].isDead) {
+        // Moving neighbors by different amounts breaks up a written hand shape.
+        if (moved !== (next.offset ?? moved)) next.cost += 0.8;
+        next.offset = moved;
+      }
       if (
         fret > 0 &&
         !attack.notes[0].isDead &&
@@ -459,24 +559,25 @@ function search(
       )
         next.cost += 0.5;
     }
-    // Chords that move in parallel are easiest with one shape slid along the neck.
-    const [first] = fresh;
-    const [before] = state.fresh;
-    if (
-      fresh.length > 1 &&
-      fresh.length === state.fresh.length &&
-      fresh.every(
-        ({ attack }, i) =>
-          attack.pitch - state.fresh[i].attack.pitch ===
-          first.attack.pitch - before.attack.pitch,
-      ) &&
-      fresh.some(
-        ({ position }, i) =>
-          position.fret - state.fresh[i].position.fret !==
-          first.position.fret - before.position.fret,
+    // A grip that is written as one shape slid along the neck is easiest that way.
+    if (fresh.length > 1 && fresh.length === state.fresh.length) {
+      const slides = fresh.map(({ attack, position }) => {
+        const from = state.fresh.find(
+          (other) => other.attack.original.key === attack.original.key,
+        );
+        return (
+          from && {
+            written: attack.original.fret - from.attack.original.fret,
+            now: position.fret - from.position.fret,
+          }
+        );
+      });
+      if (
+        slides.every((slide) => slide?.written === slides[0]?.written) &&
+        slides.some((slide) => slide?.now !== slides[0]?.now)
       )
-    )
-      next.cost += 1;
+        next.cost += 4;
+    }
     if (state.strings.length === 1 && strings.length === 1) {
       const crossed = Math.abs(state.strings[0] - strings[0]);
       next.cost += 0.1 * crossed + 0.5 * Math.max(0, crossed - 1);
@@ -503,6 +604,7 @@ function search(
       held: [],
       hand: undefined,
       frettedAt: -Infinity,
+      offset: undefined,
       strings: [],
       jumped: false,
       pressed: new Set(),
@@ -526,8 +628,14 @@ function search(
     const grips = listGrips(starts);
     if (!grips) return;
     const next = new Map<string, State>();
+    let lowest = Infinity;
     for (const state of states) {
       for (const grip of grips) {
+        if (
+          state.cost + grip.cost > lowest + costMargin &&
+          !(state.original && grip.original)
+        )
+          continue;
         const moved = moveTo(state, grip, tick, seconds, bar !== previousBar);
         if (!moved || moved.cost >= costLimit) continue;
         moved.held = moved.held.filter(({ attack }) => {
@@ -536,6 +644,7 @@ function search(
             release > nextTick || (release === nextTick && targets.has(attack))
           );
         });
+        lowest = Math.min(lowest, moved.cost);
         const key = `${capo === undefined ? "" : moved.shifts}:${moved.hand?.low}-${moved.hand?.high}:${moved.strings}:${moved.held.map(({ position }) => position.key)}`;
         const best = next.get(key);
         if (!best || moved.cost < best.cost) next.set(key, moved);

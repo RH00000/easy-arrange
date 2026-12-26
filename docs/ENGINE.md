@@ -40,12 +40,13 @@ A path costs more for:
 - **High frets.** The cost grows with the square of the fret, twice as fast for Beginner. A capo adds a little, because the hand is still up the neck.
 - **Wide stretches.** Notes held together cost extra above a comfortable width in millimeters, which allows more frets higher up the neck.
 - **New finger placements, string changes and skipped strings.**
-- **Repeating a note on another string, or changing shape between chords that move in parallel.**
-- **Leaving the imported string.** This keeps a written fingering that is just as easy.
+- **Cutting off a note.** Two nearby notes written on different strings can ring together, and lose that when they share one. This costs most when either note comes back on its string, as in a held shape, arpeggio or open pedal. It costs less for other jumps, and almost nothing for a step in a single line. Notes too far apart to hold together don't count.
+- **Breaking a written hand shape.** Neighboring notes should move by the same number of strings, a repeated note should stay in place, and a grip that slides along the neck should keep its shape.
+- **Leaving the imported string.** A written fingering is evidence, so a new one has to be clearly easier.
 
 Notes in a chord shape move together, and only when every fret changes by the same amount. The two ends of a hammer-on, pull-off or slide share a string, and no other note may use that string in between. The same holds for a ringing note and the note that cuts it off, so every ring keeps its length. If one note in such a chain can't move, none do. One note written in two voices counts as one.
 
-The first search is strict. It fails when a chord size, fret span or barre limit can't be met. A changed capo has to pay a cost per attack and also meet the position-shift limit. At Intermediate, `isBarreShape` lets a marked or unmarked E or A shape barre through the grader and both searches. If the strict search fails, the local pass drops accompaniment notes and the strict search runs again. If it still fails, a second kind of search runs at the imported capo. There a stretch over the limit is only very expensive, and the imported fingering is always one of the choices, so it always finds a path.
+The first search is strict. It fails when a chord size, fret span or barre limit can't be met. A changed capo has to pay a cost per attack and also meet the position-shift limit. At Intermediate, `isBarreShape` lets a marked or unmarked E or A shape barre through the grader and both searches. If the strict search fails, the local pass drops accompaniment notes, but never a bass note that is already ringing, and the strict search runs again. If it still fails, a second kind of search runs at the imported capo. There a stretch over the limit is only very expensive, and the imported fingering is always one of the choices, so it always finds a path. A let-ring note stops counting toward the stretch once the imported fingering would have let go of it.
 
 ## Rhythm and final validation
 

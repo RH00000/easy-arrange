@@ -357,6 +357,9 @@ export function planVoicings(
     )
       continue;
 
+    // Later notes must not take out a bass note that is already ringing.
+    const bass = active.reduce((a, b) => (b.pitch < a.pitch ? b : a));
+    if (bass.start < tick) bass.required = true;
     const order = harmonyOrder(active);
     const required = order.filter((attack) => attack.required).length;
     const positions = new Map(
