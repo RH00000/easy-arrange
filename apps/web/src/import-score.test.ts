@@ -62,7 +62,13 @@ it("drops a notation staff that repeats the tab and keeps its chord names", asyn
   );
   expect(firstPitches(score).sort()).toEqual([43, 50, 57, 64, 72]);
 
-  const { score: arranged, chordNotesRemoved } = arrange(score, 0, 1);
+  const { score: arranged, chordNotesRemoved } = arrange(
+    score,
+    0,
+    1,
+    false,
+    false,
+  );
   expect(chordNotesRemoved).toBe(0);
   expect(firstPitches(arranged)).toHaveLength(5);
 
@@ -91,7 +97,7 @@ it("keeps a notation staff that sets the length of a short bar", async () => {
       `<measure number="X1" implicit="yes">${quarter(1)}${rest}<backup><duration>2</duration></backup>${quarter(2)}</measure><measure number="2">${notes(1, 5)}${full}${notes(2, 5)}</measure>`,
     ),
   );
-  expect(() => arrange(score, 0, 1)).not.toThrow();
+  expect(() => arrange(score, 0, 1, false, false)).not.toThrow();
   expect(notationStaves(score.tracks[0])).toHaveLength(1);
 });
 
@@ -120,7 +126,7 @@ it("moves chord names and sound changes to a beat that plays", async () => {
 it("opens a sample that becomes open chords and an unchanged tune at Beginner", async () => {
   const { score, tracks } = await loadSample();
   expect(planArrangements(tracks[0]).targets).toEqual([1]);
-  const result = arrange(score, tracks[0].index, 1);
+  const result = arrange(score, tracks[0].index, 1, false, false);
   expect(result.grade.level).toBe(1);
   expect(result.chordNotesRemoved).toBe(0);
   const staff = result.score.tracks[0].staves[0];

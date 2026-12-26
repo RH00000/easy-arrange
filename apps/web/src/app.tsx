@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { model } from "@coderline/alphatab";
-import { arrange, barLabel, planArrangements } from "@easy-arrange/engine";
+import {
+  arrange,
+  barLabel,
+  planArrangements,
+  simplifyByDefault,
+} from "@easy-arrange/engine";
 import {
   exportScore,
   lostBendBars,
@@ -111,8 +116,8 @@ export function App() {
   const [pickingByTrack, setPickingByTrack] = useState<
     Partial<Record<number, PickingStyle>>
   >({});
-  const [thinFast, setThinFast] = useState(false);
-  const [easyChords, setEasyChords] = useState(false);
+  const [thinFast, setThinFast] = useState(simplifyByDefault);
+  const [easyChords, setEasyChords] = useState(simplifyByDefault);
   const [oneStrum, setOneStrum] = useState(false);
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
@@ -141,7 +146,8 @@ export function App() {
           loaded.score,
           trackIndex,
           level,
-          thinFast,
+          // The switch is hidden when there is nothing to simplify.
+          thinFast && plan!.targets.length > 0,
           easyChords,
           oneStrum,
         ),
@@ -156,7 +162,7 @@ export function App() {
             : "The arrangement couldn't be prepared.",
       };
     }
-  }, [loaded, trackIndex, level, thinFast, easyChords, oneStrum]);
+  }, [loaded, trackIndex, plan, level, thinFast, easyChords, oneStrum]);
 
   async function open(importing: ReturnType<typeof importScore>) {
     const id = ++request.current;
@@ -171,8 +177,8 @@ export function App() {
       setPreferredTarget(1);
       setPickingByTrack({});
       setTone("written");
-      setThinFast(false);
-      setEasyChords(false);
+      setThinFast(simplifyByDefault);
+      setEasyChords(simplifyByDefault);
       setOneStrum(false);
       setLoopBars({ start: 0, end: next.score.masterBars.length - 1 });
       setLoaded({ ...next, id });

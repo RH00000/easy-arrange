@@ -5,9 +5,14 @@ import { parentPort, workerData } from "node:worker_threads";
 import { corpus, type LevelResult, type Song } from "./paths.ts";
 
 const { bundle, out } = workerData as { bundle: string; out: string };
-const { arrange, exportScore, importScore, planArrangements } = await import(
-  pathToFileURL(bundle).href
-);
+const {
+  arrange,
+  exportScore,
+  importScore,
+  planArrangements,
+  // Older versions started with the switches off.
+  simplifyByDefault = false,
+} = await import(pathToFileURL(bundle).href);
 const levels = { beginner: 1, intermediate: 2 } as const;
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -29,7 +34,7 @@ async function runSong(song: Song) {
   for (const { index } of song.tracks) {
     const plan = planArrangements(imported.score.tracks[index]);
     for (const [variant, switches] of [
-      ["default", false],
+      ["default", simplifyByDefault],
       ["switches", true],
     ] as const) {
       const folder = path.join(out, variant, song.id, String(index));
@@ -50,7 +55,7 @@ async function runSong(song: Song) {
             imported.score,
             index,
             level,
-            switches,
+            switches && plan.targets.length > 0,
             switches,
           );
           const ms = Math.round(performance.now() - start);

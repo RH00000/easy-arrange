@@ -45,7 +45,7 @@ async function bundleArranger(ref: string | undefined, name: string) {
   await build({
     stdin: {
       contents: `
-        export { arrange, planArrangements } from "@easy-arrange/engine";
+        export * from "@easy-arrange/engine";
         export { exportScore } from "./apps/web/src/export-score";
         export { importScore } from "./apps/web/src/import-score";`,
       resolveDir: root,

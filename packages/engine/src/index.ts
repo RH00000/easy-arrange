@@ -20,6 +20,9 @@ export {
 
 export type Level = 1 | 2 | 3;
 
+/** Whether Thin out fast melody and Easier chords start switched on. */
+export const simplifyByDefault = true;
+
 function* trackBeats(track: model.Track): Generator<model.Beat> {
   for (const staff of track.staves) {
     for (const bar of staff.bars) {
@@ -468,8 +471,8 @@ export function arrange(
   original: model.Score,
   trackIndex: number,
   level: Level,
-  thinFast = false,
-  easyChords = false,
+  thinFast = simplifyByDefault,
+  easyChords = simplifyByDefault,
   oneStrum = false,
 ) {
   let track = original.tracks[trackIndex];

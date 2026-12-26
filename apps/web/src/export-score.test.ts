@@ -19,7 +19,7 @@ it("keeps meter, repeat and tempo changes in the downloaded file", async () => {
       "utf8",
     ),
   );
-  const { score } = arrange(original, 1, 1);
+  const { score } = arrange(original, 1, 1, false, false);
   const file = exportScore(score, 1, "export-study.gp", "Beginner");
   const { score: reopened } = await importScore(file);
   expect(reopened.tracks.map((track) => track.name)).toEqual([
@@ -59,7 +59,7 @@ it("reopens just the selected arrangement track with its bars, tempo and voices"
         \voice
         r.8 | 3.5.2 | 3.5.4 -.5.4 | 3.5.2`,
   );
-  const { score } = arrange(original, 1, 1);
+  const { score } = arrange(original, 1, 1, false, false);
   const expected = Object.assign(new model.Score(), score, {
     tracks: [score.tracks[1]],
   });
@@ -108,7 +108,7 @@ it("keeps Timing Study's playback in both GP7 downloads", async () => {
       "utf8",
     ),
   );
-  const { score } = arrange(source, 0, 1);
+  const { score } = arrange(source, 0, 1, false, false);
   const compatible = exportScore(
     score,
     0,

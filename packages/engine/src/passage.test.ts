@@ -148,7 +148,7 @@ it("reports techniques on the original and measures the arrangement separately",
     vibrato: [1],
     ornament: [2],
   });
-  const { score: arrangement } = arrange(score, 0, 1);
+  const { score: arrangement } = arrange(score, 0, 1, false, false);
   expect(measurePassage(arrangement.tracks[0]).techniques).toEqual({
     "hammer-on": [1],
     "pull-off": [1],

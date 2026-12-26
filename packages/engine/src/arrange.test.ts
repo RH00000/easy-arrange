@@ -66,7 +66,7 @@ describe("grade-first arrangement workflow", () => {
       expect(plan.targets).toEqual(targets);
 
       const results = plan.targets.map((target) =>
-        arrange(original, 0, target),
+        arrange(original, 0, target, false, false),
       );
       expect(results.map(({ grade }) => grade.level)).toEqual(outputLevels);
       for (const result of results) validateTiming(original, result.score);
@@ -92,7 +92,7 @@ describe("ornament rule and timing validator", () => {
     "removes the two ornaments at level %s without changing the source or pitches",
     (level) => {
       const original = study();
-      const result = arrange(original, 0, level);
+      const result = arrange(original, 0, level, false, false);
       expect(ornaments(original.tracks[0])).toHaveLength(2);
       expect(ornaments(result.score.tracks[0])).toHaveLength(0);
       expect(result.ornamentsRemoved).toBe(2);
@@ -166,7 +166,7 @@ describe("ornament rule and timing validator", () => {
     const imported = importer.ScoreLoader.loadScoreFromBytes(bytes, settings);
     expect(ornaments(imported.tracks[0])).toHaveLength(2);
     expect(() => validateTiming(original, imported)).not.toThrow();
-    expect(arrange(imported, 0, 1).ornamentsRemoved).toBe(2);
+    expect(arrange(imported, 0, 1, false, false).ornamentsRemoved).toBe(2);
   });
 });
 
@@ -184,7 +184,13 @@ describe("Grace Study", () => {
     "silences leading, cross-bar and on-beat grace notes at level %s",
     (level) => {
       const original = study("grace-study");
-      const { score, graceNotesRemoved } = arrange(original, 0, level);
+      const { score, graceNotesRemoved } = arrange(
+        original,
+        0,
+        level,
+        false,
+        false,
+      );
       expect(graceNotesRemoved).toBe(3);
 
       const profile = (version: model.Score) =>
@@ -223,7 +229,7 @@ describe("Grace Study", () => {
 
   it("tags the highest sounding attack across voices and its tied continuation", () => {
     const original = study("grace-study");
-    const { score, melodyCandidates } = arrange(original, 0, 1);
+    const { score, melodyCandidates } = arrange(original, 0, 1, false, false);
     const bars = score.tracks[0].staves[0].bars;
     const otherVoice = bars[1].voices[1].beats[0].notes[0];
     expect(melodyCandidates.has(otherVoice)).toBe(true);
@@ -249,7 +255,7 @@ describe("Grace Study", () => {
     const original = importer.ScoreLoader.loadAlphaTex(
       String.raw`\ts (2 4) \ac :8 7.2{gr bb} | :2 1.2`,
     );
-    const { score, graceNotesRemoved } = arrange(original, 0, 1);
+    const { score, graceNotesRemoved } = arrange(original, 0, 1, false, false);
     expect(graceNotesRemoved).toBe(1);
     expect(score.masterBars.map((bar) => bar.start)).toEqual([0, 120]);
     expect([...trackNotes(score.tracks[0])]).toHaveLength(1);
@@ -260,7 +266,7 @@ describe("Grace Study", () => {
     const original = importer.ScoreLoader.loadAlphaTex(
       ":4 5.2{gr b} -.2 2.3 4.3 5.3",
     );
-    const { score, melodyCandidates } = arrange(original, 0, 1);
+    const { score, melodyCandidates } = arrange(original, 0, 1, false, false);
     const main = score.tracks[0].staves[0].bars[0].voices[0].beats[1].notes[0];
     expect(main.tieOrigin).toBeNull();
     expect(main.isTieDestination).toBe(false);
@@ -274,7 +280,13 @@ describe("Timing Study", () => {
     "preserves pickup, tuplet, voice, tie and repeat timing at level %s",
     (level) => {
       const original = study("timing-study");
-      const { score, ornamentsRemoved } = arrange(original, 0, level);
+      const { score, ornamentsRemoved } = arrange(
+        original,
+        0,
+        level,
+        false,
+        false,
+      );
       expect(ornamentsRemoved).toBe(2);
       expect(ornaments(original.tracks[0])).toHaveLength(2);
       expect(ornaments(score.tracks[0])).toHaveLength(0);
@@ -401,7 +413,7 @@ describe("Rhythm Study", () => {
     "simplifies accompaniment at level $level and preserves melody attacks and releases",
     ({ level, cells, bassTicks, warnings }) => {
       const original = study("rhythm-study");
-      const result = arrange(original, 0, level);
+      const result = arrange(original, 0, level, false, false);
       const bars = result.score.tracks[0].staves[0].bars;
       expect(result.rhythmCellsSimplified).toBe(cells);
       expect(result.difficultBars).toEqual(warnings);
@@ -435,7 +447,7 @@ describe("Rhythm Study", () => {
     const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
       :16 0.1 2.1 :4 0.1 :8 r | :2 r
       \voice :16 0.6 0.6 :4 r :8 r | :2 r`);
-    const result = arrange(original, 0, 1);
+    const result = arrange(original, 0, 1, false, false);
     expect(result.rhythmCellsSimplified).toBe(1);
     expect(result.difficultBars).toEqual([1]);
     const [bass, rest] =
@@ -454,7 +466,9 @@ describe("Rhythm Study", () => {
       ":8 0.2{h} 5.3 3.2 0.1 :2 r",
     );
     for (const level of [1, 2] as const) {
-      const [origin] = trackNotes(arrange(original, 0, level).score.tracks[0]);
+      const [origin] = trackNotes(
+        arrange(original, 0, level, false, false).score.tracks[0],
+      );
       expect(origin.hammerPullDestination?.fret).toBe(3);
     }
   });
@@ -527,11 +541,11 @@ describe("Rhythm Study", () => {
         [...trackNotes(score.tracks[0])]
           .filter((note) => !note.isTieDestination)
           .map((note) => [note.beat.absolutePlaybackStart, note.realValue]);
-      const kept = arrange(original, 0, level);
+      const kept = arrange(original, 0, level, false, false);
       expect(kept.fastNotesRemoved).toBe(0);
       expect(attacks(kept.score)).toEqual(attacks(original));
 
-      const thinned = arrange(original, 0, level, true);
+      const thinned = arrange(original, 0, level, true, false);
       expect(thinned.fastNotesRemoved).toBe(removed);
       expect(attacks(thinned.score)).toEqual(
         attacks(original).filter(([tick]) =>
@@ -546,7 +560,7 @@ describe("Rhythm Study", () => {
     const original = importer.ScoreLoader.loadAlphaTex(
       ":32 x.3 (0.1 1.2) 1.1 3.1 :8 0.1 :4 0.1 :2 r",
     );
-    const { score } = arrange(original, 0, 1, true);
+    const { score } = arrange(original, 0, 1, true, false);
     const [muted, chord] = score.tracks[0].staves[0].bars[0].voices[0].beats;
     expect(muted.isRest).toBe(true);
     expect(chord.notes).toHaveLength(2);
@@ -557,7 +571,7 @@ describe("Rhythm Study", () => {
     const original = importer.ScoreLoader.loadAlphaTex(
       "3.1.16 {gr} 0.2.16 (-.1 1.3).16 -.1.8 0.1.4 r.2",
     );
-    const result = arrange(original, 0, 1, true);
+    const result = arrange(original, 0, 1, true, false);
     expect(result.fastNotesRemoved).toBe(0);
     validateTiming(original, result.score);
   });
@@ -566,7 +580,7 @@ describe("Rhythm Study", () => {
     const original = importer.ScoreLoader.loadAlphaTex(
       ":16 5.1{h} 7.1 8.1{sl} 10.1 :4 0.1 :2 r",
     );
-    const { score, difficultBars } = arrange(original, 0, 1, true);
+    const { score, difficultBars } = arrange(original, 0, 1, true, false);
     const [first, second] = trackNotes(score.tracks[0]);
     expect(first.beat.playbackDuration).toBe(480);
     expect(first.isHammerPullOrigin).toBe(false);
@@ -578,7 +592,9 @@ describe("Rhythm Study", () => {
     const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
       :8 0.1 :16 0.1 0.1 :4 r | :2 r
       \voice :16 0.6{h} 0.4 r 3.6 :4 r | :2 r`);
-    const notes = [...trackNotes(arrange(original, 0, 1).score.tracks[0])];
+    const notes = [
+      ...trackNotes(arrange(original, 0, 1, false, false).score.tracks[0]),
+    ];
     expect(
       notes.find((note) => note.isHammerPullOrigin)?.hammerPullDestination
         ?.realValue,
@@ -595,7 +611,7 @@ describe("Rhythm Study", () => {
   ])("keeps a let-ring note sounding through %s", (_name, tex) => {
     const original = importer.ScoreLoader.loadAlphaTex(tex);
     for (const level of [1, 2] as const) {
-      const result = arrange(original, 0, level);
+      const result = arrange(original, 0, level, false, false);
       expect(melodyMidi(result.score)).toEqual(melodyMidi(original));
       expect(result.difficultBars).toEqual([1]);
     }
@@ -605,7 +621,7 @@ describe("Rhythm Study", () => {
     const original = importer.ScoreLoader.loadAlphaTex(String.raw`\ts 2 4
       :4 0.1 0.3 | :2 r
       \voice :2 3.2 | r`);
-    const result = arrange(original, 0, 2);
+    const result = arrange(original, 0, 2, false, false);
     expect(result.difficultChordBars).toEqual([]);
     expect(result.difficultBars).toEqual([1]);
     expect(result.difficultyWarnings).toEqual([
