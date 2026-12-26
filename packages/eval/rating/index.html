@@ -164,6 +164,38 @@
         }
       }
 
+      /** alphaTab can't draw a tie or slur that starts before the first bar shown, and a note tied into it would be silent. */
+      function cutLinksInto(track, firstBar) {
+        for (const staff of track.staves)
+          for (const bar of staff.bars.slice(firstBar))
+            for (const voice of bar.voices)
+              for (const beat of voice.beats) {
+                const before = (other) =>
+                  other && other.voice.bar.index < firstBar;
+                if (before(beat.effectSlurOrigin)) {
+                  beat.effectSlurOrigin.effectSlurDestination = null;
+                  beat.effectSlurOrigin = null;
+                }
+                for (const note of beat.notes) {
+                  for (const link of [
+                    "tie",
+                    "slur",
+                    "effectSlur",
+                    "hammerPull",
+                    "slide",
+                  ]) {
+                    const origin = note[`${link}Origin`];
+                    if (!before(origin?.beat)) continue;
+                    const target =
+                      link === "slide" ? "slideTarget" : `${link}Destination`;
+                    origin[target] = null;
+                    note[`${link}Origin`] = null;
+                    if (link === "tie") note.isTieDestination = false;
+                  }
+                }
+              }
+      }
+
       function addPanel(passage, version, title) {
         const section = document.createElement("section");
         section.innerHTML = `<div class="bar"><h2>${title}</h2><button disabled aria-label="Play ${title}">Play</button></div><div class="tab"></div>`;
@@ -171,7 +203,8 @@
         const button = section.querySelector("button");
         const surface = section.querySelector(".tab");
         const api = new alphaTab.AlphaTabApi(surface, {
-          core: { fontDirectory: "/alphatab/font/" },
+          // A worker would get a copy of the score with the cut links restored.
+          core: { fontDirectory: "/alphatab/font/", useWorkers: false },
           display: {
             startBar: passage.startBar,
             barCount: passage.barCount,
@@ -230,7 +263,16 @@
         players.push(api);
         fetch(`/tab/${passage.id}/${version}`)
           .then((response) => response.arrayBuffer())
-          .then((bytes) => api.load(new Uint8Array(bytes), [track]));
+          .then((bytes) => {
+            const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(
+              new Uint8Array(bytes),
+            );
+            cutLinksInto(score.tracks[track], passage.startBar - 1);
+            api.renderScore(score, [track]);
+          })
+          .catch(() => {
+            surface.textContent = "This tab could not be shown.";
+          });
         if (version === "original") return;
         for (const [key, label, choices] of questions) {
           const group = document.createElement("fieldset");

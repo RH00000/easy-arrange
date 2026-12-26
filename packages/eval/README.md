@@ -40,3 +40,7 @@ The app doesn't offer a target when it thinks the original is already easy enoug
 A run also has `run.json` (split, song list, arranger version, and `failures` for songs that hung or crashed). A file the app refuses to open gets `default/<song id>/import-error.json`.
 
 `corpus/picks.json` is the hand-chosen list. `node packages/eval/corpus/build-manifest.mjs` checks each file and rebuilds the manifest from it.
+
+## Rating by ear
+
+`node packages/eval/rating/pick.ts <old run> <new run>` chooses 20 passages and writes `.generated/human-check/passages.json`. It needs both runs, and the new run's report. `node packages/eval/rating/serve.ts` then serves the blind rating page at http://127.0.0.1:4180. Ratings are saved to `.generated/human-check/ratings.json` as they are made. `a` in `passages.json` says which version was shown as A.
