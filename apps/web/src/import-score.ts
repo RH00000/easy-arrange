@@ -212,67 +212,28 @@ function heldBeat(from: model.Beat, value: NoteValue) {
   return beat;
 }
 
-/** The text of a MusicXML file, which .mxl files keep in a ZIP. */
-async function readXml(bytes: Uint8Array) {
-  const text = (data: Uint8Array) => new TextDecoder().decode(data);
-  const view = new DataView(bytes.buffer);
-  if (view.getUint32(0) !== 0x504b0304) return text(bytes);
-  let end = bytes.length - 22;
-  while (view.getUint32(end) !== 0x504b0506) end--;
-  let xml = "";
-  let entry = view.getUint32(end + 16, true);
-  for (let i = view.getUint16(end + 10, true); i > 0; i--) {
-    const nameLength = view.getUint16(entry + 28, true);
-    const name = text(bytes.subarray(entry + 46, entry + 46 + nameLength));
-    if (/^(?!META-INF).*xml$/i.test(name)) {
-      const local = view.getUint32(entry + 42, true);
-      const start =
-        local +
-        30 +
-        view.getUint16(local + 26, true) +
-        view.getUint16(local + 28, true);
-      const data = bytes.slice(start, start + view.getUint32(entry + 20, true));
-      const stream = new Blob([data]).stream();
-      xml += await new Response(
-        view.getUint16(entry + 10, true)
-          ? stream.pipeThrough(new DecompressionStream("deflate-raw"))
-          : stream,
-      ).text();
-    }
-    entry +=
-      46 +
-      nameLength +
-      view.getUint16(entry + 30, true) +
-      view.getUint16(entry + 32, true);
-  }
-  return xml;
-}
-
-/** Ticks of the file's smallest time unit, or 0 when it can't be read. */
-async function timeUnit(bytes: Uint8Array) {
-  try {
-    // shortcut: one unit for the whole file, split by part if coarse parts lose their tuplets.
-    const divisions = (await readXml(bytes)).matchAll(
-      /<divisions>\s*([\d.]+)/g,
-    );
-    const finest = Math.max(...Array.from(divisions, ([, value]) => +value));
-    return finest > 0 ? wholeTicks / 4 / finest : 0;
-  } catch {
-    return 0;
-  }
-}
-
 /**
  * MusicXML beats carry a length beside their note value, but Guitar Pro files store only the note value.
  * Writes each length as note values, so the app shows and plays what the download contains.
  */
-function writeLengthsAsNoteValues(score: model.Score, unit: number) {
+function writeLengthsAsNoteValues(score: model.Score) {
   let retimed = false;
   for (const voice of score.tracks
     .flatMap((track) => track.staves)
     .flatMap((staff) => staff.bars)
     .flatMap((bar) => bar.voices)) {
     const { masterBar } = voice.bar;
+    const totalTicks = (length: (beat: model.Beat) => number) =>
+      voice.beats.reduce((ticks, beat) => ticks + length(beat), 0);
+    const lengths = totalTicks((beat) => beat.overrideDisplayDuration ?? 0);
+    const withTuplets = totalTicks((beat) =>
+      beat.hasTuplet ? valueTicks(beat) : (beat.overrideDisplayDuration ?? 0),
+    );
+    // Files with coarse time units round tuplet lengths. The written values are the exact ones if they add up.
+    const addUpTo = (ticks: number) =>
+      Math.abs(withTuplets - ticks) < shortestTicks;
+    const keepsTotal = addUpTo(lengths);
+    const fillsBar = addUpTo(masterBar.calculateDuration(false));
     const beats: model.Beat[] = [];
     // How far the note values so far fall short of the file's lengths.
     let carry = 0;
@@ -289,16 +250,12 @@ function writeLengthsAsNoteValues(score: model.Score, unit: number) {
           ? 0
           : masterBar.calculateDuration();
       retimed ||= Math.floor(written) !== length;
-      // A tuplet that doesn't fit the file's time unit has a rounded length, so its written value is the exact one.
-      const isRounded =
-        beat.hasTuplet &&
-        [length, length + carry].some(
-          (ticks) => Math.abs(written - ticks) < unit / 2,
-        );
-      // More than a leftover is what such tuplets lost to rounding.
-      if (!isRounded && Math.abs(carry) >= shortestTicks) carry = 0;
+      if (beat.hasTuplet && (keepsTotal || fillsBar)) {
+        if (keepsTotal) carry += length - written;
+        continue;
+      }
       const ticks = length + carry;
-      if (isRounded || Math.abs(written - ticks) < 1) {
+      if (Math.abs(written - ticks) < 1) {
         carry = ticks - written;
         continue;
       }
@@ -348,8 +305,7 @@ export async function importScore(file: File) {
   if (score.masterBars.length > 1000 || score.tracks.length > 64) {
     throw new Error("Choose a score with at most 1,000 bars and 64 tracks.");
   }
-  if (musicXmlExtensions.some((extension) => name.endsWith(extension)))
-    score = writeLengthsAsNoteValues(score, await timeUnit(bytes));
+  score = writeLengthsAsNoteValues(score);
   const tracks = score.tracks.filter((track) => {
     for (const note of trackNotes(track)) {
       const staff = note.beat.voice.bar.staff;

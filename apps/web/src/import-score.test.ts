@@ -309,6 +309,24 @@ it.each<[string, File, number, number[][]]>([
     Array.from({ length: 12 }, (_, index) => [index * 320, 320]),
   ],
   [
+    "rounded triplets before a bar with a finer time unit",
+    tabBars(
+      4,
+      tabNote(1, 1, type("eighth") + triplet).repeat(12),
+      "<attributes><divisions>480</divisions></attributes>" +
+        tabNote(1, 313, type("eighth")) +
+        tabNote(1, 167, type("eighth")) +
+        tabNote(1, 1440, type("half", 1)),
+    ),
+    0,
+    [
+      ...Array.from({ length: 12 }, (_, index) => [index * 320, 320]),
+      [3840, 640],
+      [4480, 320],
+      [4800, 2880],
+    ],
+  ],
+  [
     "a silent pickup",
     tabBars(
       1,
