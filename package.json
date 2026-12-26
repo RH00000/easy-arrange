@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "fixture:gp": "pnpm --filter @easy-arrange/engine fixture:gp",
-    "eval:run": "node packages/eval/src/run.ts"
+    "eval": "node packages/eval/src/run.ts current && node packages/eval/score/score.ts current && node packages/eval/score/compare.ts baseline current",
+    "eval:quick": "node packages/eval/src/run.ts quick --quick && node packages/eval/score/score.ts quick && node packages/eval/score/compare.ts baseline quick"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
