@@ -16,6 +16,8 @@ import { readAttacks, type Attack, type Position } from "./voicing";
 type Shape = { attack: Attack; position: Position }[];
 type Grip = {
   fresh: Shape;
+  /** Whether it stretches past the level's limit. */
+  wide: boolean;
   strings: number[];
   cost: number;
   original: boolean;
@@ -52,6 +54,8 @@ const statesKept = 24;
 const gripsTried = 32;
 // A path this much worse than the best one so far almost never catches up.
 const costMargin = 10;
+// The widest stretch an advanced player can hold, in millimeters.
+const longestReach = 130;
 
 /**
  * How bad it is to cut each note off, by the later note that would do it.
@@ -163,6 +167,11 @@ function stretchMm(low: number, high: number) {
   return 648 * (2 ** (-low / 12) - 2 ** (-high / 12));
 }
 
+/** How many strings a shape is from its written place. */
+function offsetOf([{ attack, position }]: Shape) {
+  return position.string - attack.original.string;
+}
+
 function fretRange(shape: Shape) {
   let low = Infinity;
   let high = 0;
@@ -200,13 +209,13 @@ function mustStay({ notes }: Attack) {
  * Finds the attacks that must share a string: the two ends of a hammer-on, pull-off or slide,
  * and a ringing note with the note that cuts it off. A chain with a fixed note is fixed as a whole.
  */
-function linkAttacks(attacks: Attack[]) {
+function linkAttacks(attacks: Attack[], pinned: ReadonlySet<Attack>) {
   const attackOf = new Map(
     attacks.flatMap((attack) => attack.notes.map((note) => [note, attack])),
   );
   const origins = new Map<Attack, Attack[]>();
   const targets = new Map<Attack, Attack[]>();
-  const fixed = new Set(attacks.filter(mustStay));
+  const fixed = new Set([...pinned, ...attacks.filter(mustStay)]);
   function link(from: Attack, to: Attack) {
     if (from === to) return;
     origins.set(to, [...(origins.get(to) ?? []), from]);
@@ -249,10 +258,11 @@ function search(
   level: 1 | 2,
   strict: boolean,
   costLimit = Infinity,
-) {
+  pinned: ReadonlySet<Attack> = new Set(),
+): { cost: number; moved: Map<model.Note, Position> } | undefined {
   const limits = difficultyProfiles[level];
   const { shiftSeconds, stretch, fretEffort } = comfort[level];
-  const { origins, targets, fixed } = linkAttacks(attacks);
+  const { origins, targets, fixed } = linkAttacks(attacks, pinned);
   const losses = ringLosses(attacks, limits.fretSpan);
   const letGo = findLetGo(attacks, limits.fretSpan);
   const releases = new Map(
@@ -345,23 +355,51 @@ function search(
     return options.length ? options : undefined;
   }
 
+  // A chord shape moves as a whole.
+  const together = new Map<Attack | model.Beat, Attack[]>();
+  for (const attack of attacks) {
+    const key = attack.chord ?? attack;
+    const unit = together.get(key);
+    if (unit) unit.push(attack);
+    else together.set(key, [attack]);
+  }
+  const unitOf = new Map<Attack, Attack[]>();
+  const choices = new Map<Attack[], Shape[]>();
+  for (const unit of together.values()) {
+    const options = listOptions(unit);
+    if (!options) return;
+    choices.set(unit, options);
+    for (const attack of unit) unitOf.set(attack, unit);
+  }
+  // Linked notes share a string, so each can only go where all the others can follow.
+  const unchecked = new Set(together.values());
+  for (const unit of unchecked) {
+    unchecked.delete(unit);
+    const offsets = new Set(choices.get(unit)!.map(offsetOf));
+    for (const attack of unit) {
+      for (const linked of [
+        ...(origins.get(attack) ?? []),
+        ...(targets.get(attack) ?? []),
+      ]) {
+        const other = unitOf.get(linked)!;
+        const all = choices.get(other)!;
+        const left = all.filter((shape) => offsets.has(offsetOf(shape)));
+        if (left.length === all.length) continue;
+        if (!left.length) return;
+        choices.set(other, left);
+        unchecked.add(other);
+      }
+    }
+  }
+
   /** Every way to play the notes that start together, easiest first. */
-  function listGrips(starts: Attack[]): Grip[] | undefined {
-    const units: Shape[][] = [];
-    // A chord shape moves as a whole.
-    const together = new Map<Attack | model.Beat, Attack[]>();
-    for (const attack of starts) {
-      const key = attack.chord ?? attack;
-      together.set(key, [...(together.get(key) ?? []), attack]);
-    }
-    for (const unit of together.values()) {
-      const options = listOptions(unit);
-      if (!options) return;
-      units.push(options);
-    }
+  function listGrips(starts: Attack[]): Grip[] {
+    const units = [...new Set(starts.map((attack) => unitOf.get(attack)!))].map(
+      (unit) => choices.get(unit)!,
+    );
     const grips: Grip[] = [];
     let budget = 4_000;
-    function add(fresh: Shape) {
+    function add(fresh: Shape, wide = false) {
       let cost = 0;
       // Behind a capo the frets are easier to press, but the hand is still up the neck.
       const reach = (capo ?? staffOf(starts[0]).capo) * 0.4;
@@ -373,6 +411,7 @@ function search(
       }
       grips.push({
         fresh,
+        wide,
         strings: [
           ...new Set(fresh.map(({ position }) => position.string)),
         ].sort((a, b) => a - b),
@@ -386,7 +425,9 @@ function search(
       if (--budget < 0) return;
       if (i === units.length) {
         const { low, high } = fretRange(fresh);
-        if (high - low <= limits.fretSpan) add(fresh);
+        const wide = high - low > limits.fretSpan;
+        // Linked notes may have no other way on.
+        if (!wide || !strict) add(fresh, wide);
         return;
       }
       for (const option of units[i]) {
@@ -399,7 +440,7 @@ function search(
       }
     }
     place(0, [], new Set());
-    grips.sort((a, b) => a.cost - b.cost);
+    grips.sort((a, b) => +a.wide - +b.wide || a.cost - b.cost);
     grips.length = Math.min(grips.length, gripsTried);
     // The written fingering stays a choice, even when it breaks a limit.
     if (!strict && !grips.some(({ original }) => original))
@@ -497,10 +538,13 @@ function search(
     const sounding = [...held, ...fresh];
     if (strict && tooManyNotes(sounding)) return;
     const { low, high } = fretRange(sounding);
+    const nut = capo ?? staffOf(fresh[0].attack).capo;
+    const reach = high ? stretchMm(low + nut, high + nut) : 0;
     let total = state.cost + cost;
     if (high - low > limits.fretSpan) {
       if (strict) return;
-      total += 200 + 50 * (high - low - limits.fretSpan);
+      // The same frets are further apart near the nut.
+      total += 200 + 50 * (high - low - limits.fretSpan) + 0.3 * reach;
     }
     const next: State = {
       previous: state,
@@ -517,9 +561,7 @@ function search(
       original: state.original && original,
     };
     if (fretRange(fresh).high) {
-      const { capo: written } = staffOf(fresh[0].attack);
-      const nut = capo ?? written;
-      next.cost += Math.max(0, stretchMm(low + nut, high + nut) - stretch) / 10;
+      next.cost += Math.max(0, reach - stretch) / 10;
       const { hand, movement } = placeHand(state.hand, low, high);
       // Reaching one fret further barely moves the hand.
       const effort = movement > 1 ? 2 + movement : 0.25;
@@ -626,18 +668,21 @@ function search(
     while (attacks[index]?.start === tick) starts.push(attacks[index++]);
     const nextTick = attacks[index]?.start ?? Infinity;
     const grips = listGrips(starts);
-    if (!grips) return;
     const next = new Map<string, State>();
     let lowest = Infinity;
+    let stuck = !strict && !states[0].original;
     for (const state of states) {
       for (const grip of grips) {
         if (
           state.cost + grip.cost > lowest + costMargin &&
           !(state.original && grip.original)
-        )
+        ) {
+          stuck = false;
           continue;
+        }
         const moved = moveTo(state, grip, tick, seconds, bar !== previousBar);
         if (!moved || moved.cost >= costLimit) continue;
+        if (!state.original) stuck = false;
         moved.held = moved.held.filter(({ attack }) => {
           const release = releases.get(attack)!;
           return (
@@ -651,6 +696,23 @@ function search(
         // This path can always go on, whatever the limits.
         if (moved.original && !strict) next.set("original", moved);
       }
+    }
+    if (stuck) {
+      // Only the import can go on from here, so keep just these notes as written and start over.
+      const blocking = [
+        ...starts,
+        ...states[0].held.map(({ attack }) => attack),
+      ].filter((attack) => !fixed.has(attack));
+      if (blocking.length)
+        return search(
+          attacks,
+          staffFrets,
+          capo,
+          level,
+          strict,
+          costLimit,
+          new Set([...pinned, ...blocking]),
+        );
     }
     if (!next.size) return;
     states = [...next.values()].sort((a, b) => a.cost - b.cost);
@@ -682,6 +744,20 @@ export function planRefingering(
 ) {
   const attacks = readAttacks(notes, new Set());
   if (!attacks.length) return;
+  // A written shape that no hand can hold isn't worth keeping whole.
+  const shapes = new Map<model.Beat, Shape>();
+  for (const attack of attacks) {
+    if (!attack.chord) continue;
+    const shape = shapes.get(attack.chord) ?? [];
+    shape.push({ attack, position: attack.original });
+    shapes.set(attack.chord, shape);
+  }
+  for (const [chord, shape] of shapes) {
+    const { low, high } = fretRange(shape);
+    const { capo } = chord.voice.bar.staff;
+    if (high && stretchMm(low + capo, high + capo) > longestReach)
+      for (const { attack } of shape) attack.chord = undefined;
+  }
   const staffFrets = new Map<model.Staff, number>();
   for (const attack of attacks) {
     const staff = staffOf(attack);

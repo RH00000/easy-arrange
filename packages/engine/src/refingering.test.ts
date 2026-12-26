@@ -133,3 +133,22 @@ it("keeps a bass note that rings under later notes", () => {
     47,
   );
 });
+
+it.each([
+  { name: "a grip", grip: "(14.6 3.5 3.3)", level: 1 },
+  { name: "a grip", grip: "(14.6 3.5 3.3)", level: 2 },
+  { name: "a chord shape", grip: "(14.6 3.5 3.4)", level: 1 },
+  { name: "a chord shape", grip: "(14.6 3.5 3.4)", level: 2 },
+] as const)(
+  "re-fingers $name that no hand can hold, whatever comes later (level $level)",
+  ({ grip, level }) => {
+    // The ringing notes hold each other in place, which leaves the search few ways on.
+    const { notes } = refinger(
+      `:4 ${grip} r x.6 r | :4 (5.3{lr} 10.2{lr}) 10.1{lr} (2.1{lr} 5.2{lr} 5.3{lr}) (8.1{lr} 2.2{lr})`,
+      level,
+    );
+    const frets = notes.slice(0, 3).map((note) => note.fret);
+    const pressed = frets.filter((fret) => fret > 0);
+    expect(Math.max(...pressed) - Math.min(...pressed)).toBeLessThan(5);
+  },
+);

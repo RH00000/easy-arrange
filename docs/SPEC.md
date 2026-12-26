@@ -55,7 +55,7 @@ An E or A shape barre is a strummed chord whose fretted notes match a movable E,
 
 Treat four or more notes played together in one beat, or three on neighboring strings, as a chord shape the hand holds and strums. Muted strings count as part of the shape. Treat everything else as picked notes.
 
-- **Chord shapes** stay whole. Never remove some of a shape's notes or move one of them on its own. The whole shape may move to other strings if it looks the same there, and a capo change may shift its frets. Open and muted strings take no finger, so a shape is easy when it frets few enough strings for the level and has no marked barre. At Intermediate, E and A shape barres are easy too. If a shape is still too hard, or another note overlaps it and the bar exceeds a limit, keep the shape and flag the bar.
+- **Chord shapes** stay whole. Never remove some of a shape's notes or move one of them on its own, unless no hand could hold the written shape. The whole shape may move to other strings if it looks the same there, and a capo change may shift its frets. Open and muted strings take no finger, so a shape is easy when it frets few enough strings for the level and has no marked barre. At Intermediate, E and A shape barres are easy too. If a shape is still too hard, or another note overlaps it and the bar exceeds a limit, keep the shape and flag the bar.
 - **Picked notes** keep the existing rules. Protect the highest picked note at each onset as the melody, and re-finger or reduce the accompaniment around it.
 - The top note of a chord shape is not melody, so fast repeats of one shape can merge under the rhythm rule.
 
