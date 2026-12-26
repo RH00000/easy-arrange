@@ -152,3 +152,35 @@ it.each([
     expect(Math.max(...pressed) - Math.min(...pressed)).toBeLessThan(5);
   },
 );
+
+it("gets past one dead end after another", () => {
+  // Each repeat only shows its dead end once the search is past the one before.
+  const phrase =
+    ":4 (2.4{lr} 8.1{lr}) (5.4{lr} 2.3{lr}) (0.5{lr} 5.1{lr}) (8.3{lr} 5.6{lr}) | :4 r (10.6{lr} 11.4{lr}) r 3.6{lr}";
+  const { notes } = refinger(
+    [":4 (14.6 3.5 3.3) r x.6 r", ...Array<string>(3).fill(phrase)].join(" | "),
+    2,
+  );
+  const frets = notes.slice(0, 3).map((note) => note.fret);
+  const pressed = frets.filter((fret) => fret > 0);
+  expect(Math.max(...pressed) - Math.min(...pressed)).toBeLessThan(5);
+});
+
+it("keeps ring lengths when two voices ring on one string", () => {
+  const { tab } = refinger(
+    String.raw`\voice :8 13.3{lr} 0.3 r r r r r r | r | r
+\voice
+:8 10.3{lr} r r r r r r r | r | r`,
+    2,
+  );
+  expect(tab).toHaveLength(3);
+});
+
+it("keeps a ring that is cut after its voice ended early", () => {
+  // Bar 1 is an eighth short, and the next note on the string comes after that gap.
+  const { notes } = refinger(
+    ":8 9.4{lr} 7.3 9.4 7.3 9.4 7.3 12.3{lr} | :8 7.3{lr} 9.4{lr} 7.2{lr} 9.4 7.3 7.2 9.4 7.3",
+    2,
+  );
+  expect(notes[7].string).toBe(notes[6].string);
+});

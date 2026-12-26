@@ -205,28 +205,48 @@ function mustStay({ notes }: Attack) {
   );
 }
 
+/** The note that cuts a let-ring note off, by the same rule as `noteEnd`: the next one on its string in its voice. */
+function findCutter(note: model.Note) {
+  if (!note.isLetRing) return;
+  const { beat } = note;
+  const limit =
+    beat.absolutePlaybackStart + beat.voice.bar.masterBar.calculateDuration();
+  for (
+    let next = beat.nextBeat;
+    // A voice may end before its bar does, so there can be a gap before the cut.
+    next && !next.isRest && next.absolutePlaybackStart < limit;
+    next = next.nextBeat
+  ) {
+    const cutter = next.getNoteOnString(note.string);
+    if (cutter) return cutter;
+  }
+}
+
 /**
  * Finds the attacks that must share a string: the two ends of a hammer-on, pull-off or slide,
  * and a ringing note with the note that cuts it off. A chain with a fixed note is fixed as a whole.
  */
-function linkAttacks(attacks: Attack[], pinned: ReadonlySet<Attack>) {
+function linkAttacks(attacks: Attack[]) {
   const attackOf = new Map(
     attacks.flatMap((attack) => attack.notes.map((note) => [note, attack])),
   );
   const origins = new Map<Attack, Attack[]>();
   const targets = new Map<Attack, Attack[]>();
-  const fixed = new Set([...pinned, ...attacks.filter(mustStay)]);
+  const fixed = new Set(attacks.filter(mustStay));
   function link(from: Attack, to: Attack) {
     if (from === to) return;
     origins.set(to, [...(origins.get(to) ?? []), from]);
     targets.set(from, [...(targets.get(from) ?? []), to]);
   }
-  const ringing = new Map<string, Attack>();
   for (const attack of attacks) {
     const { key } = attack.original;
-    const cut = ringing.get(key);
-    if (cut?.end === attack.start) link(cut, attack);
-    if (attack.notes.some((note) => note.isLetRing)) ringing.set(key, attack);
+    for (const note of attack.notes) {
+      const cutter = findCutter(note);
+      if (!cutter) continue;
+      const target = attackOf.get(cutter);
+      if (target) link(attack, target);
+      else fixed.add(attack);
+    }
     for (const { hammerPullDestination, slideTarget } of attack.notes) {
       for (const note of [hammerPullDestination, slideTarget]) {
         if (!note) continue;
@@ -258,11 +278,10 @@ function search(
   level: 1 | 2,
   strict: boolean,
   costLimit = Infinity,
-  pinned: ReadonlySet<Attack> = new Set(),
 ): { cost: number; moved: Map<model.Note, Position> } | undefined {
   const limits = difficultyProfiles[level];
   const { shiftSeconds, stretch, fretEffort } = comfort[level];
-  const { origins, targets, fixed } = linkAttacks(attacks, pinned);
+  const { origins, targets, fixed } = linkAttacks(attacks);
   const losses = ringLosses(attacks, limits.fretSpan);
   const letGo = findLetGo(attacks, limits.fretSpan);
   const releases = new Map(
@@ -390,6 +409,29 @@ function search(
         unchecked.add(other);
       }
     }
+  }
+
+  /** Keeps notes as written, with all they are linked to. Returns the first attack that this changes. */
+  function pin(blocking: Attack[]) {
+    let first = Infinity;
+    const units = new Set(blocking.map((attack) => unitOf.get(attack)!));
+    for (const unit of units) {
+      const all = choices.get(unit)!;
+      const written = all.filter((shape) =>
+        shape.every(({ attack, position }) => position === attack.original),
+      );
+      if (written.length === all.length) continue;
+      choices.set(unit, written);
+      for (const attack of unit) {
+        first = Math.min(first, indexOf.get(attack)!);
+        for (const linked of [
+          ...(origins.get(attack) ?? []),
+          ...(targets.get(attack) ?? []),
+        ])
+          units.add(unitOf.get(linked)!);
+      }
+    }
+    return first;
   }
 
   /** Every way to play the notes that start together, easiest first. */
@@ -657,9 +699,14 @@ function search(
     },
   ];
   const { masterBars } = staffOf(attacks[0]).track.score;
+  const indexOf = new Map(attacks.map((attack, i) => [attack, i]));
+  const steps: { states: State[]; bar: number; index: number }[] = [];
+  // Going back may repeat one song's worth of notes, so dense music stays fast.
+  let repeats = attacks.length;
   let bar = 0;
   let index = 0;
   while (index < attacks.length) {
+    steps.push({ states, bar, index });
     const tick = attacks[index].start;
     const seconds = secondsAt(tick);
     const previousBar = bar;
@@ -697,22 +744,18 @@ function search(
         if (moved.original && !strict) next.set("original", moved);
       }
     }
-    if (stuck) {
-      // Only the import can go on from here, so keep just these notes as written and start over.
-      const blocking = [
+    if (stuck && repeats > 0) {
+      // Only the import can go on from here. Keep the notes in the way as written and go back to the first of them.
+      const first = pin([
         ...starts,
         ...states[0].held.map(({ attack }) => attack),
-      ].filter((attack) => !fixed.has(attack));
-      if (blocking.length)
-        return search(
-          attacks,
-          staffFrets,
-          capo,
-          level,
-          strict,
-          costLimit,
-          new Set([...pinned, ...blocking]),
-        );
+      ]);
+      if (first < index) {
+        repeats -= index - first;
+        while (steps.at(-1)!.index > first) steps.pop();
+        ({ states, bar, index } = steps.pop()!);
+        continue;
+      }
     }
     if (!next.size) return;
     states = [...next.values()].sort((a, b) => a.cost - b.cost);
