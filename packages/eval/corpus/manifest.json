@@ -1,0 +1,6745 @@
+[
+  {
+    "id": "abo-hoshi-no-kanaderu-uta",
+    "title": "Hoshi no Kanaderu Uta",
+    "creator": "Takeshi Abo",
+    "kind": "real",
+    "file": "real/abo-hoshi-no-kanaderu-uta.gp",
+    "format": "gp",
+    "sha256": "ed6b322884c0fe476b565c35cd1e04b017b354e4024bbad140ba3b12f8a40765",
+    "source": "https://raw.githubusercontent.com/lxx2013/My-Guitar/HEAD/Steins%20Gate/%E6%98%9F%E3%81%AE%E5%A5%8F%E3%81%A7%E3%82%8B%E6%AD%8C.gp",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Steel Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "game",
+    "bars": 98,
+    "tempo": 74,
+    "features": ["empty-bars", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "acdc-highway-to-hell",
+    "title": "Highway to Hell",
+    "creator": "AC/DC",
+    "kind": "real",
+    "file": "real/acdc-highway-to-hell.gp5",
+    "format": "gp5",
+    "sha256": "c7e5f0c4be1566dd2765a4b2c7324c43a8a5db0d4d405213c3ef06e4003f48c9",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/ACDC-%20Highway%20to%20hell.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Angus Young",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 89,
+    "tempo": 116,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "albeniz-asturias",
+    "title": "Asturias (Leyenda)",
+    "creator": "Isaac Albéniz",
+    "kind": "real",
+    "file": "real/albeniz-asturias.musicxml",
+    "format": "musicxml",
+    "sha256": "2e13088cc5be6bb435fb27df4ed186ece780b1ce9050406857091c3fb0007591",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 137,
+    "tempo": 120,
+    "features": [
+      "grace-notes",
+      "multi-voice",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "10",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=65"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "anon-spanish-romance",
+    "title": "Spanish Romance",
+    "creator": "Anonymous",
+    "kind": "real",
+    "file": "real/anon-spanish-romance.mxl",
+    "format": "mxl",
+    "sha256": "38db8c68cb8a3bab23c4babb68b5512a12b75d6d80add3bf3d1427103b348ae5",
+    "source": "https://zenodo.org/records/15571083 mxl/12/47/QmUUfByAumf8DoCbrC7cphMnx4AFRwtSvUEjaN3Y59er4f.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Electric Guitar [Tablature]",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 32,
+    "tempo": 120,
+    "features": ["multi-voice", "repeats", "tuplets"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "5",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=34"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "arctic-do-i-wanna-know",
+    "title": "Do I Wanna Know?",
+    "creator": "Arctic Monkeys",
+    "kind": "real",
+    "file": "real/arctic-do-i-wanna-know.gp4",
+    "format": "gp4",
+    "sha256": "04477713014e653b17a8a522b70aa29c748db3ed5a8b33c66e1f7f51252b62bc",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Arctic%20Monkeys%20-%20Do%20I%20Wanna%20Know.gp4",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Jamie Cook - Lead Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Jamie Cook - Backing",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 98,
+    "tempo": 85,
+    "features": ["empty-bars", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "asphodelus-song",
+    "title": "Asphodelus",
+    "creator": "Asphodelus",
+    "kind": "real",
+    "file": "real/asphodelus-song.gp",
+    "format": "gp",
+    "sha256": "b4e49b1608ada8e9e85f2437665a757827409f4031d61420c952c8fd5c2148f6",
+    "source": "https://raw.githubusercontent.com/stastring/Asphodelus_guitar_tab/HEAD/aspguitar.gp",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Jazz Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 258,
+    "tempo": 160,
+    "features": ["empty-bars", "odd-meter", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "atmospheres-fickle-chicken",
+    "title": "The Fickle Chicken",
+    "creator": "The Atmospheres",
+    "kind": "real",
+    "file": "real/atmospheres-fickle-chicken.gp",
+    "format": "gp",
+    "sha256": "52ea684ffe766a370ee4c0d1d3af3ba931e276db459d61489468c7ac7a0815a0",
+    "source": "https://raw.githubusercontent.com/nofuss/tab-book/HEAD/Standard/TheFickleChicken/TheFickleChicken.gp",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Clean Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "surf",
+    "bars": 61,
+    "tempo": 116,
+    "features": ["grace-notes", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "bach-anh114-minuet",
+    "title": "Minuet in G, BWV Anh. 114",
+    "creator": "J. S. Bach",
+    "kind": "real",
+    "file": "real/bach-anh114-minuet.gpx",
+    "format": "gpx",
+    "sha256": "7d593083888a6d81f5a1d93dcbefe24fa059c6697b4f84ab00adfa54c91dccd4",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/_todays-tab-de/Bach_ANH-114-Minuet-in-G.gpx",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 32,
+    "tempo": 130,
+    "features": ["multi-voice", "repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "bach-badinerie",
+    "title": "Badinerie",
+    "creator": "J. S. Bach",
+    "kind": "real",
+    "file": "real/bach-badinerie.mxl",
+    "format": "mxl",
+    "sha256": "48d6421bdcab87f6f74eff9f2f725f63e1082fa4c52ec9153e556fb2545d6e36",
+    "source": "https://zenodo.org/records/15571083 mxl/16/36/QmYp3v9pBerRABmLy3Wh34J4dCt9kXXJp8g7TaJAx3xB5s.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitare électrique",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 40,
+    "tempo": 120,
+    "features": ["grace-notes", "repeats", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "bach-bwv1007-prelude",
+    "title": "Prelude, BWV 1007",
+    "creator": "J. S. Bach",
+    "kind": "real",
+    "file": "real/bach-bwv1007-prelude.gpx",
+    "format": "gpx",
+    "sha256": "c87726724b137982bd04c859fcdc253dcc2917d20838a8ca4d2b39853d9ae118",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/__repo_001%20bach/Bach_bwv_1007_I_prelude_in_d.gpx",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 42,
+    "tempo": 70,
+    "features": ["alternate-tuning", "multi-voice", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "bach-bwv1009-bourree-1",
+    "title": "Bourrée I, BWV 1009",
+    "creator": "J. S. Bach",
+    "kind": "real",
+    "file": "real/bach-bwv1009-bourree-1.gpx",
+    "format": "gpx",
+    "sha256": "75104914980cf3c448221097340677d264a379a1a069663724a070889b9492da",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/__repo_001%20bach/Bach_bwv_1009_V_bouree.gpx",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 56,
+    "tempo": 120,
+    "features": ["multi-voice", "pickup", "repeats"],
+    "publishedGrade": {
+      "system": "ABRSM",
+      "grade": "5",
+      "band": "intermediate",
+      "url": "https://www.abrsm.org/sites/default/files/2023-10/Guitar%20Practical%20Grade%20Syllabus_0.pdf#page=25"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "bach-bwv1009-gigue",
+    "title": "Gigue, BWV 1009",
+    "creator": "J. S. Bach",
+    "kind": "real",
+    "file": "real/bach-bwv1009-gigue.gpx",
+    "format": "gpx",
+    "sha256": "d1db4e30b01f36756ab55c5fc0fe9bf7386e1706b6b733d2353294aca9c47c66",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/__repo_001%20bach/Bach_bwv_1009_VII_gigue.gpx",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Untitled",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 111,
+    "tempo": 95,
+    "features": ["empty-bars", "multi-voice", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "bach-bwv846",
+    "title": "Prelude in C, BWV 846",
+    "creator": "J. S. Bach",
+    "kind": "real",
+    "file": "real/bach-bwv846.musicxml",
+    "format": "musicxml",
+    "sha256": "036aa59b8356db679cbb3467adefdf83458ec500ace56aaf626f781f73f25f70",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 38,
+    "tempo": 120,
+    "features": ["alternate-tuning", "multi-voice", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "bach-bwv996-bourree",
+    "title": "Bourrée, BWV 996",
+    "creator": "J. S. Bach",
+    "kind": "real",
+    "file": "real/bach-bwv996-bourree.xml",
+    "format": "xml",
+    "sha256": "3f1fa387538eb848d43f3063708ba964552c290ceab158856ca35a0250cc2d47",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 27,
+    "tempo": 120,
+    "features": ["grace-notes", "multi-voice", "repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "bach-bwv999",
+    "title": "Prelude in D minor, BWV 999",
+    "creator": "J. S. Bach",
+    "kind": "real",
+    "file": "real/bach-bwv999.musicxml",
+    "format": "musicxml",
+    "sha256": "4a8d45e85c71899491159ea28d27a0d2b8287195e8a309287d4d50724bd26e35",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 43,
+    "tempo": 95,
+    "features": ["multi-voice"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "7",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=44"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "bad-empty",
+    "title": "empty.gpx",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/bad-empty.gpx",
+    "format": "gpx",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source": "made for this corpus",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [],
+    "genre": "none",
+    "bars": 0,
+    "tempo": 0,
+    "features": [],
+    "expect": "reject",
+    "split": "heldout"
+  },
+  {
+    "id": "bad-malformed",
+    "title": "malformed.musicxml",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/bad-malformed.musicxml",
+    "format": "musicxml",
+    "sha256": "59868624330b75fbe776182059477544f128da3f9ff7848ee0fe137216325450",
+    "source": "made for this corpus",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [],
+    "genre": "none",
+    "bars": 0,
+    "tempo": 0,
+    "features": [],
+    "expect": "reject",
+    "split": "dev"
+  },
+  {
+    "id": "bad-no-score",
+    "title": "no-score.gp",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/bad-no-score.gp",
+    "format": "gp",
+    "sha256": "34028427b901b67e8fa99f482840b660a9ca7fb5bc4522413186e2df309e135d",
+    "source": "made for this corpus",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [],
+    "genre": "none",
+    "bars": 0,
+    "tempo": 0,
+    "features": [],
+    "expect": "reject",
+    "split": "dev"
+  },
+  {
+    "id": "bad-random-bytes",
+    "title": "random-bytes.gp",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/bad-random-bytes.gp",
+    "format": "gp",
+    "sha256": "3b2f8e02953e0c7563a45ec033c3571edda4e4dd65f1b9179aa99e36579bfc24",
+    "source": "made for this corpus",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [],
+    "genre": "none",
+    "bars": 0,
+    "tempo": 0,
+    "features": [],
+    "expect": "reject",
+    "split": "dev"
+  },
+  {
+    "id": "bad-truncated",
+    "title": "truncated.gp5",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/bad-truncated.gp5",
+    "format": "gp5",
+    "sha256": "3649f1daa8089a595be13f893fedd09c3653cfe525db7a8388ae9c36ffb043dd",
+    "source": "made for this corpus",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [],
+    "genre": "none",
+    "bars": 0,
+    "tempo": 0,
+    "features": [],
+    "expect": "reject",
+    "split": "heldout"
+  },
+  {
+    "id": "bad-wrong-extension",
+    "title": "wrong-extension.gp4",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/bad-wrong-extension.gp4",
+    "format": "gp4",
+    "sha256": "6a6e6a92fdb01240afa6158502e6bc38f02ac5d7d4155ff6d680b1a6b0ba221f",
+    "source": "made for this corpus",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [],
+    "genre": "none",
+    "bars": 0,
+    "tempo": 0,
+    "features": [],
+    "expect": "reject",
+    "split": "dev"
+  },
+  {
+    "id": "barrios-catedral-prelude",
+    "title": "La catedral: Preludio saudade",
+    "creator": "Agustín Barrios",
+    "kind": "real",
+    "file": "real/barrios-catedral-prelude.musicxml",
+    "format": "musicxml",
+    "sha256": "90cc4a5f41d4d674e5f909ace296d30198cca215d89bf42a90e1dc70bca2b59a",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 49,
+    "tempo": 50,
+    "features": ["multi-voice"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "8",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=53"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "bartolini-funky-blues-4",
+    "title": "Funky Blues, example 4",
+    "creator": "Robben Ford lesson",
+    "kind": "real",
+    "file": "real/bartolini-funky-blues-4.gp",
+    "format": "gp",
+    "sha256": "79b5288dddd05184b427efd419d4df6dae535cf648aef3e4598c4f110b67c2ee",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Robben%20Ford%20-%20Blues%20and%20Beyond/Funky%20Blues%20-%20Example%204.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Clean Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 12,
+    "tempo": 110,
+    "features": ["repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "bartolini-solo-in-g",
+    "title": "Solo in G",
+    "creator": "Gabriele Bartolini",
+    "kind": "real",
+    "file": "real/bartolini-solo-in-g.gp",
+    "format": "gp",
+    "sha256": "7a5f668b2feb8089d3a3b9a65eb7cc2f542c4989910426f44744d785479ea2b0",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Armonizzazione/Solo%20in%20G.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "jazz",
+    "bars": 26,
+    "tempo": 60,
+    "features": ["repeats", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "beal-jingle-bell-rock",
+    "title": "Jingle Bell Rock",
+    "creator": "Joe Beal and Jim Boothe",
+    "kind": "real",
+    "file": "real/beal-jingle-bell-rock.gp",
+    "format": "gp",
+    "sha256": "995334b2da018e91a2f691e6f82f5e9f40a43e8d43412fa5a571c2a6b5ced0ab",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Jingle%20Bell%20Rock.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Steel Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 20,
+    "tempo": 120,
+    "features": ["repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "beethoven-moonlight",
+    "title": "Moonlight Sonata, first movement",
+    "creator": "Ludwig van Beethoven",
+    "kind": "real",
+    "file": "real/beethoven-moonlight.musicxml",
+    "format": "musicxml",
+    "sha256": "b99e49db3f887f44d17e4f4f21eb62565d89526015b15329d75ec153313bf6b3",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 69,
+    "tempo": 40,
+    "features": ["multi-voice", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "berry-johnny-b-goode-intro",
+    "title": "Johnny B. Goode, intro",
+    "creator": "Chuck Berry",
+    "kind": "real",
+    "file": "real/berry-johnny-b-goode-intro.gp",
+    "format": "gp",
+    "sha256": "24705694c42071c52cb13a0f53189e8d7659bbe8394e93c63900be7549cfcd8f",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Johnny%20B%20Good%20-%20Back%20to%20the%20future/Johnny%20B%20Goode%20-%2001%20-%20Intro.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Overdriven Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 13,
+    "tempo": 160,
+    "features": ["grace-notes"],
+    "split": "dev"
+  },
+  {
+    "id": "blackmore-wind-in-the-willows",
+    "title": "Wind in the Willows",
+    "creator": "Blackmore's Night",
+    "kind": "real",
+    "file": "real/blackmore-wind-in-the-willows.gp5",
+    "format": "gp5",
+    "sha256": "1bf45206b9c09bb7039fb4d55f0af446cbf49ab5f5e74c18979a75820220177d",
+    "source": "https://raw.githubusercontent.com/rulojuka/gtp_files/HEAD/Blackmore%27s%20Night%20-%20Wind%20in%20the%20Willows.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "folk",
+    "bars": 52,
+    "tempo": 159,
+    "features": ["empty-bars"],
+    "split": "dev"
+  },
+  {
+    "id": "blindguardian-nightfall",
+    "title": "Nightfall",
+    "creator": "Blind Guardian",
+    "kind": "real",
+    "file": "real/blindguardian-nightfall.gp3",
+    "format": "gp3",
+    "sha256": "d00543b479d40adf68a656989de1518d0cc288cea1ded5551d9b3e49020d61e3",
+    "source": "https://raw.githubusercontent.com/agourlay/ruxguitar/HEAD/test-files/Blind%20Guardian%20-%20Nightfall.gp3",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Lead Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [63, 58, 54, 49, 44, 39],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Rhytm Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [63, 58, 54, 49, 44, 39],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [63, 58, 54, 49, 44, 39],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 175,
+    "tempo": 95,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "brouwer-dia-de-noviembre",
+    "title": "Un día de noviembre",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-dia-de-noviembre.musicxml",
+    "format": "musicxml",
+    "sha256": "19eae1fe4dedd70ba4e8e504eecd4567bae015e4269bce387898aba8fcf1e008",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 51,
+    "tempo": 90,
+    "features": ["grace-notes", "multi-voice", "repeats", "ties", "tuplets"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "7",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=46"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "brouwer-estudio-01",
+    "title": "Estudio sencillo No. 1",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-estudio-01.gp5",
+    "format": "gp5",
+    "sha256": "9cd544fd396854e7ca9ba49faad3c8b1cdda67b7225b60b8821879d027c1bf68",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/brouwer/gp5/brouwer_estudio1.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 24,
+    "tempo": 135,
+    "features": ["multi-voice", "ties"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "3",
+      "band": "beginner",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=25"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "brouwer-estudio-02",
+    "title": "Estudio sencillo No. 2",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-estudio-02.gpx",
+    "format": "gpx",
+    "sha256": "3c8562e15a977afb6e0bcce70e55a696c685cb2f97c608c91160f12687ce5600",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/brouwer/gpx/brouwer_estudio2.gpx",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 14,
+    "tempo": 65,
+    "features": ["repeats", "ties"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "3",
+      "band": "beginner",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=25"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "brouwer-estudio-03",
+    "title": "Estudio sencillo No. 3",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-estudio-03.gp5",
+    "format": "gp5",
+    "sha256": "a5ddb9a2f2d7316541c10dbb6f543bbcbf543ee575c2b967f745dc9c4f9cd3cd",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/brouwer/gp5/brouwer_estudio3.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 13,
+    "tempo": 200,
+    "features": ["multi-voice", "ties"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "5",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=35"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "brouwer-estudio-05",
+    "title": "Estudio sencillo No. 5",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-estudio-05.gpx",
+    "format": "gpx",
+    "sha256": "c78d88e14c7bbff61bf9de1b0e8c82398421f242e25d5b5a390fdec6b891a066",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/brouwer/gpx/brouwer_estudio5.gpx",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 27,
+    "tempo": 92,
+    "features": ["multi-voice", "ties"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "4",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=30"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "brouwer-estudio-06",
+    "title": "Estudio sencillo No. 6",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-estudio-06.gp5",
+    "format": "gp5",
+    "sha256": "7b74f69820f18c035d55c8eae1fb104ab325c1f508deb542d03266dd3f0b1c88",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/brouwer/gp5/brouwer_estudio6.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 18,
+    "tempo": 120,
+    "features": ["multi-voice", "repeats"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "6",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=41"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "brouwer-estudio-07",
+    "title": "Estudio sencillo No. 7",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-estudio-07.gpx",
+    "format": "gpx",
+    "sha256": "a5a52647a5a5e326c90b356edd7cc9c5fa706a352b644a201b301f51a5a6008b",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/brouwer/gpx/brouwer_estudio7.gpx",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 27,
+    "tempo": 220,
+    "features": ["empty-bars"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "6",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=41"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "brouwer-estudio-08",
+    "title": "Estudio sencillo No. 8",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-estudio-08.gp5",
+    "format": "gp5",
+    "sha256": "0e9e34c3d7528001955e05e58a937edfbaf8a5b03c913ad97bdead7e9e6a97da",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/brouwer/gp5/brouwer_estudio8.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 32,
+    "tempo": 90,
+    "features": ["repeats", "ties", "tuplets"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "4",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=30"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "brouwer-estudio-11",
+    "title": "Estudio sencillo No. 11",
+    "creator": "Leo Brouwer",
+    "kind": "real",
+    "file": "real/brouwer-estudio-11.gpx",
+    "format": "gpx",
+    "sha256": "5314d3050afca22080ebd9c871fd53ba71ad921f2e0e0a2cd92f8ddbe9952be0",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/brouwer/gpx/brouwer_estudio11.gpx",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 30,
+    "tempo": 110,
+    "features": ["empty-bars", "multi-voice", "repeats", "ties"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "6",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=41"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "carcassi-op60-07",
+    "title": "Étude, Op. 60 No. 7",
+    "creator": "Matteo Carcassi",
+    "kind": "real",
+    "file": "real/carcassi-op60-07.xml",
+    "format": "xml",
+    "sha256": "e25295e6bbaffd74612047f0a60b142d5242827005a2961c42f585222fb2a12e",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 28,
+    "tempo": 115,
+    "features": ["multi-voice", "repeats"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "5",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=35"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "carcassi-op60-10",
+    "title": "Étude, Op. 60 No. 10",
+    "creator": "Matteo Carcassi",
+    "kind": "real",
+    "file": "real/carcassi-op60-10.mxl",
+    "format": "mxl",
+    "sha256": "20bbfafb9d25908acd9ab7d5920681b16ea945e5c7301c1f9d39ef4620537810",
+    "source": "https://zenodo.org/records/15571083 mxl/2/4/Qmc5ar3HJsEL7ouse5o5ruYy4LdNHYZbwrsyr9pqRad7BF.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Guitare classique [Tablature]",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 40,
+    "tempo": 114,
+    "features": ["multi-voice", "repeats", "tempo-change", "tuplets"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "5",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=35"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "carulli-op241-05",
+    "title": "Andantino, Op. 241 No. 5",
+    "creator": "Ferdinando Carulli",
+    "kind": "real",
+    "file": "real/carulli-op241-05.mxl",
+    "format": "mxl",
+    "sha256": "65e56afaf16a6dbfb689c3d756f5dab7c344ce6a43f9d9d1c0d763ca78eddd9a",
+    "source": "https://zenodo.org/records/15571083 mxl/13/16/QmVDaX5YmZCxYK6KHvwZmKKf4fx35k56tcmMowDHPFNYL4.mxl",
+    "license": "Public domain mark (as set by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 16,
+    "tempo": 90,
+    "features": ["multi-voice", "repeats"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "1",
+      "band": "beginner",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=14"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "carulli-op241-18",
+    "title": "Andante, Op. 241 No. 18",
+    "creator": "Ferdinando Carulli",
+    "kind": "real",
+    "file": "real/carulli-op241-18.mxl",
+    "format": "mxl",
+    "sha256": "604782cd81dff03b928200e9e22257c1e559145e8e3746fd3340856be918bffe",
+    "source": "https://zenodo.org/records/15571083 mxl/14/34/QmWNTnas7hfJzJLPCUk5xjneZrdm8uVi4CR4R8BZT6z1YS.mxl",
+    "license": "Public domain mark (as set by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 50,
+    "tempo": 88,
+    "features": ["multi-voice", "pickup"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "2",
+      "band": "beginner",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=19"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "chang-canon-rock",
+    "title": "Canon Rock",
+    "creator": "JerryC, after Pachelbel",
+    "kind": "real",
+    "file": "real/chang-canon-rock.gp4",
+    "format": "gp4",
+    "sha256": "f5c033f9d103e4ce312d84f1e82b890669b25c8efb67e3b90e747fd305f3f48a",
+    "source": "https://raw.githubusercontent.com/agourlay/ruxguitar/HEAD/test-files/canon_rock.gp4",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "­µ­y 1",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 220,
+    "tempo": 90,
+    "features": ["empty-bars", "tempo-change", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "chang-dont-go",
+    "title": "Song by Jeff Chang",
+    "creator": "Jeff Chang",
+    "kind": "real",
+    "file": "real/chang-dont-go.gp3",
+    "format": "gp3",
+    "sha256": "820b1ebc126e7191f77172ab4143f04530e4941cda17007fa2cd3add4aba56e7",
+    "source": "https://raw.githubusercontent.com/iveney/gtp/HEAD/%E7%88%B1%E6%88%91%E5%88%AB%E8%B5%B0%EF%BC%88%E7%89%88%E6%9C%AC1%EF%BC%89.gp3",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "·R§Ú§O¨«(background)",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "·R§Ú§O¨« (Solo)",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 103,
+    "tempo": 93,
+    "features": ["empty-bars"],
+    "split": "dev"
+  },
+  {
+    "id": "clapton-somebodys-knocking",
+    "title": "Somebody's Knocking, intro",
+    "creator": "Eric Clapton",
+    "kind": "real",
+    "file": "real/clapton-somebodys-knocking.gp",
+    "format": "gp",
+    "sha256": "406b76e2d57a35bb7c879bd7a361ee23a5a2b14a5df34c9930c1d8cfdcabba37",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Eric%20Clapton%20-%20Somebody%20Knocking/Eric%20Clapton%20-%20Somebody%20Knocking%20-%20Intro.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Overdriven Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 25,
+    "tempo": 85,
+    "features": ["grace-notes", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "cohen-suzanne",
+    "title": "Suzanne",
+    "creator": "Leonard Cohen",
+    "kind": "real",
+    "file": "real/cohen-suzanne.gpx",
+    "format": "gpx",
+    "sha256": "b95bc34cc02a66e6b2249039722433291005d39224615c545f3b59f414f257c1",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/Suzanne.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "folk",
+    "bars": 88,
+    "tempo": 100,
+    "features": ["multi-voice", "repeats", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "cox-nobody-knows-you",
+    "title": "Nobody Knows You",
+    "creator": "Jimmy Cox",
+    "kind": "real",
+    "file": "real/cox-nobody-knows-you.gpx",
+    "format": "gpx",
+    "sha256": "6d246d9e9c655b8a6595ecefa9b0af498b079bf03b3526a70e96f9164bce7e87",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/NobodyKnowsYou.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 50,
+    "tempo": 100,
+    "features": ["repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "daanikus-autumn-reflection",
+    "title": "Autumn Reflection",
+    "creator": "Daanikus",
+    "kind": "real",
+    "file": "real/daanikus-autumn-reflection.gp5",
+    "format": "gp5",
+    "sha256": "28c47d03fa3520e9cde276327cbe3365d4f8de24f334b281c87b89e0a3383c5d",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/Autumn%20Reflection.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Track 1",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [57, 52, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 44,
+    "tempo": 120,
+    "features": ["alternate-tuning", "empty-bars", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "daanikus-changes",
+    "title": "Changes",
+    "creator": "Daanikus",
+    "kind": "real",
+    "file": "real/daanikus-changes.gp4",
+    "format": "gp4",
+    "sha256": "137d10c720d3d1402d6d70e4aaa67076655adaf7dd1da2f3b9e47121c9e8fdcd",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/Changes.gp4",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Track 1",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 36],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 78,
+    "tempo": 150,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "repeats",
+      "ties",
+      "tuplets"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "daanikus-everlasting-ward",
+    "title": "Everlasting Ward",
+    "creator": "Daanikus",
+    "kind": "real",
+    "file": "real/daanikus-everlasting-ward.gp5",
+    "format": "gp5",
+    "sha256": "cf81fa2212944b3a136571b42ffbd90860139fc30a71fa44ff56a3191b3e66fb",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/Everlasting%20Ward.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Lead",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 38],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Rhythm",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 109,
+    "tempo": 140,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "repeats",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "daanikus-nevermore-acoustic",
+    "title": "Nevermore Acoustic",
+    "creator": "Daanikus",
+    "kind": "real",
+    "file": "real/daanikus-nevermore-acoustic.gp5",
+    "format": "gp5",
+    "sha256": "41ca64cb44fd56efdfe500d869470ab4e534ec205b7c36c0feaf140499280566",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/NevermoreAcoustic.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Track 1",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 36,
+    "tempo": 120,
+    "features": ["repeats", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "daanikus-put-to-sleep",
+    "title": "Put to Sleep",
+    "creator": "Daanikus",
+    "kind": "real",
+    "file": "real/daanikus-put-to-sleep.gp5",
+    "format": "gp5",
+    "sha256": "aecf9e637b2d5032486e514fff408834a785cb131a0c2649b070284dc15017c1",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/Put%20To%20Sleep.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Track 1",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 126,
+    "tempo": 190,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "repeats",
+      "ties",
+      "tuplets"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "daftpunk-get-lucky",
+    "title": "Get Lucky",
+    "creator": "Daft Punk",
+    "kind": "real",
+    "file": "real/daftpunk-get-lucky.gp5",
+    "format": "gp5",
+    "sha256": "a20a9813f5074c461ced367320dd45dfcb025fe41490db2d551c22ea09e6c4bb",
+    "source": "user's own file",
+    "license": "Not stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 122,
+    "tempo": 120,
+    "features": ["empty-bars"],
+    "split": "dev"
+  },
+  {
+    "id": "diiv-dust",
+    "title": "Dust",
+    "creator": "DIIV",
+    "kind": "real",
+    "file": "real/diiv-dust.gp",
+    "format": "gp",
+    "sha256": "a3ff23744bb5f6568a82d34b4e1149a1cdbbd92a2c306861daf6a6211808837e",
+    "source": "https://raw.githubusercontent.com/olefirenque/gp-tabs/HEAD/tabs/DIIV-Dust_fp.gp",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Distortion Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "indie",
+    "bars": 32,
+    "tempo": 153,
+    "features": [],
+    "split": "heldout"
+  },
+  {
+    "id": "dowland-forlorn-hope",
+    "title": "Forlorn Hope Fancy",
+    "creator": "John Dowland",
+    "kind": "real",
+    "file": "real/dowland-forlorn-hope.gp3",
+    "format": "gp3",
+    "sha256": "7136f53d220586dd972fe6ea6aa1f810ce29b680e15f0fb8ca3216a56c93b53d",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/__repo_002%20classico/_downland/Dowland%2C%20John%20-%20Forlorn%20Hope%20Fancy.gp3",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "early music",
+    "bars": 36,
+    "tempo": 55,
+    "features": [],
+    "split": "dev"
+  },
+  {
+    "id": "dowland-frog-galliard",
+    "title": "The Frog Galliard",
+    "creator": "John Dowland",
+    "kind": "real",
+    "file": "real/dowland-frog-galliard.gpx",
+    "format": "gpx",
+    "sha256": "7b3bb750f4d5e1df025852cbb1637301d4432b6963d3b3b6e8865c36a7c8a41a",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/_classchef/john%20dowland/Dowland_The%20Frog%20Galliard.gpx",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Untitled",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 54, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "early music",
+    "bars": 64,
+    "tempo": 108,
+    "features": ["alternate-tuning", "multi-voice", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "dowland-tarletons",
+    "title": "Tarleton's Resurrection",
+    "creator": "John Dowland",
+    "kind": "real",
+    "file": "real/dowland-tarletons.gp3",
+    "format": "gp3",
+    "sha256": "613bb32350874f0322d76adfea9463cc94989beaa6a8eabdad7a4becab734be6",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/__repo_002%20classico/_downland/Dowland%2C%20John%20-%20Tarleton__s%20Resurrection.gp3",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitare",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "early music",
+    "bars": 14,
+    "tempo": 76,
+    "features": [],
+    "split": "dev"
+  },
+  {
+    "id": "duhamel-demo-v5",
+    "title": "Demo for Guitar Pro 5",
+    "creator": "Franck Duhamel",
+    "kind": "real",
+    "file": "real/duhamel-demo-v5.gp5",
+    "format": "gp5",
+    "sha256": "22f8dbed0426d642c5c366723d5b8363a5eff6e7ce8425aa9f0d7d573fe703c5",
+    "source": "https://raw.githubusercontent.com/agourlay/ruxguitar/HEAD/test-files/Demo%20v5.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Rhythm Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Solo Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 49,
+    "tempo": 165,
+    "features": [
+      "empty-bars",
+      "grace-notes",
+      "repeats",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "dylan-simple-twist",
+    "title": "A Simple Twist of Fate",
+    "creator": "Bob Dylan",
+    "kind": "real",
+    "file": "real/dylan-simple-twist.gp",
+    "format": "gp",
+    "sha256": "d85bde8e7af0328cd057503e8213ee42ab444e069035676b01ff72fdb247e9eb",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/A_Simple_Twist_Of_Fate.gp",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "folk",
+    "bars": 33,
+    "tempo": 80,
+    "features": ["alternate-tuning", "multi-voice", "repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "eagles-hotel-california",
+    "title": "Hotel California",
+    "creator": "Eagles",
+    "kind": "real",
+    "file": "real/eagles-hotel-california.gp",
+    "format": "gp",
+    "sha256": "d57f9cf570c2fbf1cc9c3e9b09d7b44be0411ec089b334a829f63976011dece4",
+    "source": "user's own file",
+    "license": "Not stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Clean Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 33,
+    "tempo": 75,
+    "features": ["empty-bars", "pickup", "repeats", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "earthland-dawn-of-infinity",
+    "title": "Dawn of Infinity",
+    "creator": "Earthland Realms",
+    "kind": "real",
+    "file": "real/earthland-dawn-of-infinity.gp5",
+    "format": "gp5",
+    "sha256": "3fcc791f35e9d10182ad900e2bdcbabf8ffe3009710378cb616c09ab7eb22aa3",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/POWERMETAL1.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Guitar 1",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 6,
+        "name": "Solo 1",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 137,
+    "tempo": 160,
+    "features": ["empty-bars", "repeats", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "egset12-01",
+    "title": "EGSet12 piece 01",
+    "creator": "EGSet12 players",
+    "kind": "real",
+    "file": "real/egset12-01.gp",
+    "format": "gp",
+    "sha256": "c2ba49408ed5a55d5f2d26bfbb73d95e732100acf6da1affe00409d6230d1780",
+    "source": "https://zenodo.org/records/11406378",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Clean Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "electric guitar",
+    "bars": 10,
+    "tempo": 80,
+    "features": ["tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "egset12-02",
+    "title": "EGSet12 piece 02",
+    "creator": "EGSet12 players",
+    "kind": "real",
+    "file": "real/egset12-02.gp",
+    "format": "gp",
+    "sha256": "36bf7e4a157a1ab2ac6759d9a13711f879d8223c351adad42820b3f7e8735d86",
+    "source": "https://zenodo.org/records/11406378",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Clean Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "electric guitar",
+    "bars": 16,
+    "tempo": 140,
+    "features": ["odd-meter"],
+    "split": "dev"
+  },
+  {
+    "id": "egset12-04",
+    "title": "EGSet12 piece 04",
+    "creator": "EGSet12 players",
+    "kind": "real",
+    "file": "real/egset12-04.gp",
+    "format": "gp",
+    "sha256": "e1cb255bd728c4ea6aa3f7bbada1ea6b6211e0c5bac0d5cc878630981184e6bd",
+    "source": "https://zenodo.org/records/11406378",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Clean Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "electric guitar",
+    "bars": 14,
+    "tempo": 110,
+    "features": [],
+    "split": "heldout"
+  },
+  {
+    "id": "egset12-08",
+    "title": "EGSet12 piece 08",
+    "creator": "EGSet12 players",
+    "kind": "real",
+    "file": "real/egset12-08.gp",
+    "format": "gp",
+    "sha256": "9a5c08ac8ac247f8c1114fb7bd953d1141cf8634c5fc2f9331e5dbd82c2b8d96",
+    "source": "https://zenodo.org/records/11406378",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "electric guitar",
+    "bars": 13,
+    "tempo": 98,
+    "features": [],
+    "split": "heldout"
+  },
+  {
+    "id": "egset12-09",
+    "title": "EGSet12 piece 09",
+    "creator": "EGSet12 players",
+    "kind": "real",
+    "file": "real/egset12-09.gp",
+    "format": "gp",
+    "sha256": "83c3ffafc154a308e970c93ad974e092ce68d320652be12b5cf25b16c277a449",
+    "source": "https://zenodo.org/records/11406378",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Clean Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "electric guitar",
+    "bars": 12,
+    "tempo": 95,
+    "features": ["ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "egset12-10",
+    "title": "EGSet12 piece 10",
+    "creator": "EGSet12 players",
+    "kind": "real",
+    "file": "real/egset12-10.gp",
+    "format": "gp",
+    "sha256": "6e0fe1640fd150df124ec54f0e20d09f95de4a119bf152f201b3355fb81a5c71",
+    "source": "https://zenodo.org/records/11406378",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Rhythm Guitar 1",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "electric guitar",
+    "bars": 12,
+    "tempo": 95,
+    "features": ["ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "egset12-11",
+    "title": "EGSet12 piece 11",
+    "creator": "EGSet12 players",
+    "kind": "real",
+    "file": "real/egset12-11.gp",
+    "format": "gp",
+    "sha256": "d47c860249682921f045a4de560ec9ff83e8c2bde8ca46a1fa7ee02e79001345",
+    "source": "https://zenodo.org/records/11406378",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitarra eléctrica",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "electric guitar",
+    "bars": 23,
+    "tempo": 176,
+    "features": [],
+    "split": "dev"
+  },
+  {
+    "id": "egset12-12",
+    "title": "EGSet12 piece 12",
+    "creator": "EGSet12 players",
+    "kind": "real",
+    "file": "real/egset12-12.gp",
+    "format": "gp",
+    "sha256": "74c1699ec9066c75fd38e9deaec9c4db9ffab52a596ac7f2401e4591e9a4121c",
+    "source": "https://zenodo.org/records/11406378",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "electric guitar",
+    "bars": 16,
+    "tempo": 165,
+    "features": ["ties"],
+    "split": "dev"
+  },
+  {
+    "id": "eubank-bad-dog-blues",
+    "title": "Bad Dog Blues",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/eubank-bad-dog-blues.gpx",
+    "format": "gpx",
+    "sha256": "5034f577e0fa86165b1a650c7a92e78b884cc4f1bb1fa066bddd79c73a1c8ec9",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/BadDogBlues.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 60,
+    "tempo": 100,
+    "features": ["repeats", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "eubank-crow-jane",
+    "title": "Crow Jane",
+    "creator": "Traditional",
+    "kind": "real",
+    "file": "real/eubank-crow-jane.gpx",
+    "format": "gpx",
+    "sha256": "a9616e0bb717aa78a51167b3a18e5b47b1f9da8b5f51e5181d011665f4595933",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/CrowJane.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 68,
+    "tempo": 100,
+    "features": ["grace-notes", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "eubank-devil-woman",
+    "title": "Devil Woman",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/eubank-devil-woman.gpx",
+    "format": "gpx",
+    "sha256": "5b7f9f117b46af931a7f73057d28e018aa5f3ec2ab49f438c790bf5b22ed063a",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/DevilWoman.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 63,
+    "tempo": 100,
+    "features": ["grace-notes", "repeats", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "ford-blues-improvisation",
+    "title": "Blues improvisation",
+    "creator": "Robben Ford",
+    "kind": "real",
+    "file": "real/ford-blues-improvisation.gp",
+    "format": "gp",
+    "sha256": "b98773795fabdd34b3ddcb6cca744555c10ce3f7ca0a507d878ad48dd192804a",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Robben%20Ford%20-%20Blues%20and%20Beyond/Robben%20Ford%20-%20Blues%20improvisation%20-%20Blues%20and%20beyond.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Solo",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Rhythm",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 72,
+    "tempo": 140,
+    "features": [
+      "empty-bars",
+      "grace-notes",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "gaps-el-columpio",
+    "title": "El Columpio",
+    "creator": "see GAPS metadata",
+    "kind": "real",
+    "file": "real/gaps-el-columpio.musicxml",
+    "format": "musicxml",
+    "sha256": "0b0aba77636408b6e63877e70836e216e5ef34f72805b9b84678fcdd70634a5a",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 32,
+    "tempo": 50,
+    "features": [
+      "alternate-tuning",
+      "grace-notes",
+      "multi-voice",
+      "repeats",
+      "ties",
+      "tuplets"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "gaps-el-raton",
+    "title": "El Ratón",
+    "creator": "see GAPS metadata",
+    "kind": "real",
+    "file": "real/gaps-el-raton.musicxml",
+    "format": "musicxml",
+    "sha256": "b10ad8ee0388f68e63850c5adf5a6112cb1cf4b6ac137cfdcfda9eabc955bcb4",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 63,
+    "tempo": 100,
+    "features": [
+      "alternate-tuning",
+      "grace-notes",
+      "multi-voice",
+      "tempo-change",
+      "tuplets"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "gilmour-5-am",
+    "title": "5 A.M.",
+    "creator": "David Gilmour",
+    "kind": "real",
+    "file": "real/gilmour-5-am.gp",
+    "format": "gp",
+    "sha256": "42c5dd6523e49cfd5bfc00b2ed3273d1f16c5e34875baf30afc3bbe7b1d1bf36",
+    "source": "https://raw.githubusercontent.com/IuryAlves/guitar-pro/HEAD/5-am-gilmour.gp",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Electric Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Steel Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 56,
+    "tempo": 74,
+    "features": ["empty-bars", "tempo-change", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "gnr-sweet-child",
+    "title": "Sweet Child O' Mine",
+    "creator": "Guns N' Roses",
+    "kind": "real",
+    "file": "real/gnr-sweet-child.gp4",
+    "format": "gp4",
+    "sha256": "2c20543e46a954e25431bad6abcd1e4adff29ba45f75ae279b777b95971748e7",
+    "source": "user's own file",
+    "license": "Not stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Guitar 1 (Slash)",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [63, 58, 54, 49, 44, 39],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Guitar 2 (Izzy)",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [63, 58, 54, 49, 44, 39],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 181,
+    "tempo": 127,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "grace-notes",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "publishedGrade": {
+      "system": "Trinity Rock & Pop",
+      "grade": "8",
+      "band": "advanced",
+      "url": "https://trinityrock.com/instruments/guitar/grade8"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "greenday-basket-case",
+    "title": "Basket Case",
+    "creator": "Green Day",
+    "kind": "real",
+    "file": "real/greenday-basket-case.gp5",
+    "format": "gp5",
+    "sha256": "3c96600277ca422a7a3b673cc2434a4146523e716d47501eee6f8333f211d0c9",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Green%20Day%20-%20Basket%20Case.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "[Rhythm] 1 - Billie Joe Armstrong",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": -2
+      }
+    ],
+    "genre": "punk",
+    "bars": 127,
+    "tempo": 170,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "greenday-september",
+    "title": "Wake Me Up When September Ends",
+    "creator": "Green Day",
+    "kind": "real",
+    "file": "real/greenday-september.gp5",
+    "format": "gp5",
+    "sha256": "e65a4bca95646dc2123713a5ce237d8c1ca293db9a7909d0d0a041617f160fad",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Green%20Day%20-%20Wake%20Me%20Up%20When%20September%20Ends.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Billie Joe Armstrong - Guitar 1",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": -2
+      },
+      {
+        "index": 2,
+        "name": "Billie Joe Armstrong - Guitar 2",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": -2
+      },
+      {
+        "index": 4,
+        "name": "Background Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": -2
+      }
+    ],
+    "genre": "rock",
+    "bars": 113,
+    "tempo": 105,
+    "features": ["empty-bars", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "holler-abraham-martin-john",
+    "title": "Abraham, Martin and John",
+    "creator": "Richard Holler",
+    "kind": "real",
+    "file": "real/holler-abraham-martin-john.gp",
+    "format": "gp",
+    "sha256": "25e2e5a7282b14e4982918b168e5c462944683ac8e8ebf82b8d40c59118e7e87",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/abrahamMartinandJohn.gp",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [62, 59, 55, 50, 43, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "folk",
+    "bars": 64,
+    "tempo": 90,
+    "features": ["alternate-tuning", "multi-voice", "repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-a-chor",
+    "title": "A chor",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-a-chor.gp",
+    "format": "gp",
+    "sha256": "901541011aac32a44f053c7ce84dd3acf351aebc3fc949c69b194f100e793c6f",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/A%20chor.gp",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Electric Guitar",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 144,
+    "tempo": 240,
+    "features": ["empty-bars", "repeats", "seven-string", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-chasing-the-solpugid",
+    "title": "Chasing the Solpugid",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-chasing-the-solpugid.gp",
+    "format": "gp",
+    "sha256": "50184c6218eb8f17bd02356203993a67163075d43208f5ac6deebcf73f66c9c8",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/Chasing%20The%20Solpugid.gp",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Distortion Guitar",
+        "style": "chords",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 49,
+    "tempo": 210,
+    "features": ["empty-bars", "repeats", "seven-string", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-faster-than-light",
+    "title": "Faster Than Light",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-faster-than-light.gp",
+    "format": "gp",
+    "sha256": "7556128ec90aa636749c8bcf9d9b66ea7616255353133f7ce374a6c821083818",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/Faster%20than%20light.gp",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Electric Guitar",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 184,
+    "tempo": 224,
+    "features": [
+      "empty-bars",
+      "repeats",
+      "seven-string",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-nate-and-travis",
+    "title": "Nate and Travis",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-nate-and-travis.gpx",
+    "format": "gpx",
+    "sha256": "97527a9d57cc3faef053ba8d94dcd39b18d4d1d5c0e47cf70a1ebc8018815b7b",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/Nate%20and%20Travis.gpx",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Nate",
+        "style": "riff",
+        "strings": 8,
+        "tuning": [64, 59, 55, 50, 45, 40, 35, 30],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 118,
+    "tempo": 170,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "repeats",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-nelifting",
+    "title": "Nelifting",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-nelifting.gpx",
+    "format": "gpx",
+    "sha256": "e2ce4e597ea0d63478918e81f1676ac6c42f6d4db4930e22f335d437a3a54ce5",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/Nelifting.gpx",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Electric Guitar",
+        "style": "solo",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 48,
+    "tempo": 130,
+    "features": ["empty-bars", "seven-string", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-new-idea",
+    "title": "New Idea 10/13/15",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-new-idea.gp",
+    "format": "gp",
+    "sha256": "9d6c07c2cc3f2296cfb44bf86279a00b1e24a022aed960cc3fde398e793e814f",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/New%20Idea%20101315%20eddie.gp",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 131,
+    "tempo": 215,
+    "features": [
+      "empty-bars",
+      "repeats",
+      "seven-string",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-new-song-2013",
+    "title": "New song, March 2013",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-new-song-2013.gpx",
+    "format": "gpx",
+    "sha256": "60085779149fb3a9352bdd5456a6fa915db85bc3c3151aae1f72006702bd794f",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/new-song-3-22-13.gpx",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Electric Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [61, 56, 52, 47, 42, 35],
+        "capo": 0
+      },
+      {
+        "index": 6,
+        "name": "Electric Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [61, 56, 52, 47, 42, 35],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 343,
+    "tempo": 140,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "grace-notes",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-newone-2",
+    "title": "Newone 2",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-newone-2.gp",
+    "format": "gp",
+    "sha256": "6d78ce3a4631358f6ad85c9015aa6a0b4329d86999a4e1f2330f6c7462d2773d",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/Newone_2_1_drmz.gp",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar 1",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 211,
+    "tempo": 120,
+    "features": ["empty-bars", "odd-meter", "seven-string", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "hunt-pretty",
+    "title": "Pretty",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-pretty.gp",
+    "format": "gp",
+    "sha256": "118afaa722785c03fbe190077abd7063b78db3b811533554f795b921be12d09e",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/pretty.gp",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Electric Guitar",
+        "style": "chords",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 245,
+    "tempo": 175,
+    "features": [
+      "empty-bars",
+      "seven-string",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "hunt-seven-string-142",
+    "title": "Untitled at 142 bpm",
+    "creator": "Travis Hunt",
+    "kind": "real",
+    "file": "real/hunt-seven-string-142.gp",
+    "format": "gp",
+    "sha256": "d9330194bbfe02a4e81e07dad9b6ebb05f080bc9b7cdac315fed20487d7ebbe9",
+    "source": "https://raw.githubusercontent.com/xenosyntaxerror/guitarprotabs/HEAD/Hail%20Satan.gp",
+    "license": "No license stated (author's own songs)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Danny 1",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [62, 57, 53, 48, 43, 38, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 128,
+    "tempo": 142,
+    "features": [
+      "empty-bars",
+      "odd-meter",
+      "repeats",
+      "seven-string",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "its-mytabs-demo",
+    "title": "Hare no Hi",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/its-mytabs-demo.gp",
+    "format": "gp",
+    "sha256": "34cf15fc1ce9a1a350c0f5022279e96a525dff73d96da51f282365192674ab73",
+    "source": "https://raw.githubusercontent.com/louislam/its-mytabs/HEAD/extra/demo-tab.gp",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 93,
+    "tempo": 82,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "jobim-corcovado",
+    "title": "Corcovado",
+    "creator": "Antônio Carlos Jobim",
+    "kind": "real",
+    "file": "real/jobim-corcovado.mxl",
+    "format": "mxl",
+    "sha256": "96ae2e9c0d8efff450d34c1441f3ca23c4f29eef39398890804a44961df65d74",
+    "source": "https://zenodo.org/records/15571083 mxl/17/15/QmZdVepm6kU6HtCbGgS8X1KFSpXRoEB1hCJwZCwJ7BXnZ2.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "jazz",
+    "bars": 39,
+    "tempo": 62,
+    "features": ["multi-voice", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "john-your-song",
+    "title": "Your Song",
+    "creator": "Elton John",
+    "kind": "real",
+    "file": "real/john-your-song.gp",
+    "format": "gp",
+    "sha256": "658f6b46e0d599a7a71a272e540c68067baa96b159bdc205660e375f2775c4db",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/yourSong.gp",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 37,
+    "tempo": 80,
+    "features": ["alternate-tuning", "empty-bars", "multi-voice", "repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "johnson-cliffs-of-dover",
+    "title": "Cliffs of Dover (excerpt)",
+    "creator": "Eric Johnson",
+    "kind": "real",
+    "file": "real/johnson-cliffs-of-dover.mxl",
+    "format": "mxl",
+    "sha256": "d297269889001161dc36b06c613fad66a028cc6d5bce314f46acaf30089e4b6c",
+    "source": "https://zenodo.org/records/15571083 mxl/3/38/QmdqtNN91P4nzJWE5a6wJtGPuJS1Ymc2YH9p9zdGPwLiEv.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 34,
+    "tempo": 120,
+    "features": ["empty-bars", "odd-meter", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "jones-sweet-georgia-brown",
+    "title": "Sweet Georgia Brown solo",
+    "creator": "Curtis Jones (performer)",
+    "kind": "real",
+    "file": "real/jones-sweet-georgia-brown.mxl",
+    "format": "mxl",
+    "sha256": "cf30bc97b3ca5817397b1935b65572d289877b7bc952909f9a5372b555a1665d",
+    "source": "https://zenodo.org/records/15571083 mxl/8/31/QmQmoaRvvdTiL9VHJZSiMKk7cHBW5Rpc7EFgFdMRNeHuJw.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "jazz",
+    "bars": 33,
+    "tempo": 180,
+    "features": ["ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "joplin-entertainer",
+    "title": "The Entertainer",
+    "creator": "Scott Joplin",
+    "kind": "real",
+    "file": "real/joplin-entertainer.musicxml",
+    "format": "musicxml",
+    "sha256": "efbfc64f878fe58351cb71c93d6c221c450c127a8e9ebae5271849a435162f9a",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 77,
+    "tempo": 66,
+    "features": ["multi-voice", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "kaskas-nfs-pause",
+    "title": "Need for Speed pause screen",
+    "creator": "Saki Kaskas",
+    "kind": "real",
+    "file": "real/kaskas-nfs-pause.gp5",
+    "format": "gp5",
+    "sha256": "274cdc0128e9dc579f02221bfe601e3e7c833210709f421b1e0749929939ab09",
+    "source": "https://raw.githubusercontent.com/CYON4D/CY-Guitar-Pro-Tabs/HEAD/Need%20For%20Speed%20-%20Pause%20Screen.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "game",
+    "bars": 11,
+    "tempo": 120,
+    "features": ["ties"],
+    "split": "dev"
+  },
+  {
+    "id": "klundert-depth-of-perception",
+    "title": "The Depth of Your Perception",
+    "creator": "Tim van de Klundert",
+    "kind": "real",
+    "file": "real/klundert-depth-of-perception.gp5",
+    "format": "gp5",
+    "sha256": "7205acbf28e69be3c6acc4a31a314aad4b390c7e35df8b67f6a355f7b5829682",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/The%20Depth%20of%20Your%20Perception4.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Dist 1",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 36],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Dist 3",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 36],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Clean",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 36],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 84,
+    "tempo": 210,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "odd-meter",
+      "repeats",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "kondo-mario",
+    "title": "Super Mario main theme",
+    "creator": "Koji Kondo",
+    "kind": "real",
+    "file": "real/kondo-mario.mxl",
+    "format": "mxl",
+    "sha256": "e4bd7ff6fb692e5cc586fd2dfd5387a4932866115ec8c57255a7d5cf0f0c4470",
+    "source": "https://zenodo.org/records/15571083 mxl/10/11/QmSbskjntq6AiH6fy4EQQeNLByzGPfWRZvTDufQejbBLg6.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "game",
+    "bars": 63,
+    "tempo": 200,
+    "features": ["empty-bars", "repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "lennon-imagine",
+    "title": "Imagine",
+    "creator": "John Lennon",
+    "kind": "real",
+    "file": "real/lennon-imagine.gp",
+    "format": "gp",
+    "sha256": "1ba4a868bc0f18f2be1d46c6b229538144f042a31798cc403175d82223779227",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/Imagine.gp",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "12 St. Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [62, 59, 55, 50, 43, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 26,
+    "tempo": 80,
+    "features": ["alternate-tuning", "multi-voice", "repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "marnoux-ant",
+    "title": "Ant",
+    "creator": "marnoux",
+    "kind": "real",
+    "file": "real/marnoux-ant.gp5",
+    "format": "gp5",
+    "sha256": "4dd0521a5a21e69b817280a9a7a0e5fabff3f45ab348c9f052ac0ad1519d631e",
+    "source": "https://raw.githubusercontent.com/marnoux/album/HEAD/Ant.gp5",
+    "license": "No license stated (author's own band)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar L",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 94,
+    "tempo": 117,
+    "features": [
+      "empty-bars",
+      "seven-string",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "marnoux-hello-garage",
+    "title": "Hello Garage",
+    "creator": "marnoux",
+    "kind": "real",
+    "file": "real/marnoux-hello-garage.gp5",
+    "format": "gp5",
+    "sha256": "f34a50332d4af65a032fdf19053dc4c2c8658bb43aff7f14bc65527851b41000",
+    "source": "https://raw.githubusercontent.com/marnoux/album/HEAD/Hello%20Garage.gp5",
+    "license": "No license stated (author's own band)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar L",
+        "style": "chords",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Guitar C",
+        "style": "solo",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 118,
+    "tempo": 109,
+    "features": ["empty-bars", "seven-string", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "marnoux-holistic",
+    "title": "Holistic",
+    "creator": "marnoux",
+    "kind": "real",
+    "file": "real/marnoux-holistic.gp5",
+    "format": "gp5",
+    "sha256": "7efcfc794f8905804c7137b2e7cf62db48f7cdc69552a32b70290bcf8a33e0bf",
+    "source": "https://raw.githubusercontent.com/marnoux/album/HEAD/Holistic.gp5",
+    "license": "No license stated (author's own band)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar L",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 181,
+    "tempo": 169,
+    "features": ["empty-bars", "seven-string", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "marnoux-idemia",
+    "title": "Idemia",
+    "creator": "marnoux",
+    "kind": "real",
+    "file": "real/marnoux-idemia.gp5",
+    "format": "gp5",
+    "sha256": "76780650bfd58175e27eeda7b7c4d7a8e6da5e5c8c18eeef4b8c834d322e2e1d",
+    "source": "https://raw.githubusercontent.com/marnoux/album/HEAD/Idemia.gp5",
+    "license": "No license stated (author's own band)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar L",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 69,
+    "tempo": 96,
+    "features": ["empty-bars", "seven-string", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "marnoux-jiraya",
+    "title": "Jiraya",
+    "creator": "marnoux",
+    "kind": "real",
+    "file": "real/marnoux-jiraya.gp5",
+    "format": "gp5",
+    "sha256": "f710b5e171edff85a8f9fccdb73799dc2245a5f5fe4214c1578393b5c799290b",
+    "source": "https://raw.githubusercontent.com/marnoux/album/HEAD/Jiraya.gp5",
+    "license": "No license stated (author's own band)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar L",
+        "style": "chords",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Clean Guitar C",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      },
+      {
+        "index": 4,
+        "name": "Lead Guitar R",
+        "style": "solo",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 99,
+    "tempo": 120,
+    "features": ["empty-bars", "seven-string", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "marnoux-noto",
+    "title": "Noto",
+    "creator": "marnoux",
+    "kind": "real",
+    "file": "real/marnoux-noto.gp5",
+    "format": "gp5",
+    "sha256": "1dbbb0d88355d04b02495ee4fb7e32a379b9f1e39d68fea7b9c3ff417b0c3fd5",
+    "source": "https://raw.githubusercontent.com/marnoux/album/HEAD/Noto.gp5",
+    "license": "No license stated (author's own band)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar L",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Guitar C",
+        "style": "fingerstyle",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 95,
+    "tempo": 93,
+    "features": ["empty-bars", "seven-string", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "marnoux-opium-hu",
+    "title": "Opium Hu",
+    "creator": "marnoux",
+    "kind": "real",
+    "file": "real/marnoux-opium-hu.gp5",
+    "format": "gp5",
+    "sha256": "db327ae1ffe03a16946a463f7c4287ee207a38a9223dd3fdb2f859692abe542b",
+    "source": "https://raw.githubusercontent.com/marnoux/album/HEAD/Opium%20Hu.gp5",
+    "license": "No license stated (author's own band)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar L",
+        "style": "chords",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 209,
+    "tempo": 180,
+    "features": ["empty-bars", "seven-string", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "marnoux-venture",
+    "title": "Venture",
+    "creator": "marnoux",
+    "kind": "real",
+    "file": "real/marnoux-venture.gp5",
+    "format": "gp5",
+    "sha256": "301c7638bfcaa982662acf5fb811d7aa377579056391a78fb58a7ed47581884c",
+    "source": "https://raw.githubusercontent.com/marnoux/album/HEAD/Venture.gp5",
+    "license": "No license stated (author's own band)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar L",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Clean Guitar L + R",
+        "style": "solo",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 33],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 135,
+    "tempo": 120,
+    "features": ["empty-bars", "seven-string", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "marquina-espana-cani",
+    "title": "España cañí",
+    "creator": "Pascual Marquina",
+    "kind": "real",
+    "file": "real/marquina-espana-cani.mxl",
+    "format": "mxl",
+    "sha256": "029cbb1924867fe19b830d07c7ae3d27ebfc5ba11c62c0f7c571d1fc32af93ab",
+    "source": "https://zenodo.org/records/15571083 mxl/0/12/QmaBZuNvi7fLdtD7iHCEQ2c7s8SpjXxnRqQ1xS35rd6MoC.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Guitarra clásica",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "latin",
+    "bars": 96,
+    "tempo": 116,
+    "features": ["repeats", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "mclean-american-pie",
+    "title": "American Pie",
+    "creator": "Don McLean",
+    "kind": "real",
+    "file": "real/mclean-american-pie.gpx",
+    "format": "gpx",
+    "sha256": "d5b48fef8faedd4cd76738c79ceeab875aea583ad3170b3e52df275beaa7b70e",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/AmericanPie.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [62, 59, 55, 50, 43, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "folk",
+    "bars": 95,
+    "tempo": 120,
+    "features": ["alternate-tuning", "multi-voice", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "metallica-enter-sandman",
+    "title": "Enter Sandman",
+    "creator": "Metallica",
+    "kind": "real",
+    "file": "real/metallica-enter-sandman.gp3",
+    "format": "gp3",
+    "sha256": "5d74b04d7e61937ca38cd1d2f9cb6f230b2300c4d8801f7dd7e1f00e74533444",
+    "source": "user's own file",
+    "license": "Not stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 3,
+        "name": "Guitar 2",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 168,
+    "tempo": 130,
+    "features": ["empty-bars", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "metallica-nothing-else-matters",
+    "title": "Nothing Else Matters",
+    "creator": "Metallica",
+    "kind": "real",
+    "file": "real/metallica-nothing-else-matters.gp5",
+    "format": "gp5",
+    "sha256": "52c6286b81ec23dc2660184fb2b283e6361df260929cb483822e9260cc4614f7",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Metallica%20-%20Nothing%20Else%20Matters.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Kirk Hammett(Clean)",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Kirk Hammett (Distortion)",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 6,
+        "name": "James Hetfield (Solo)",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 155,
+    "tempo": 69,
+    "features": ["empty-bars", "tempo-change", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "mgs-green-onions",
+    "title": "Green Onions",
+    "creator": "Booker T. & the M.G.'s",
+    "kind": "real",
+    "file": "real/mgs-green-onions.mxl",
+    "format": "mxl",
+    "sha256": "364a305177d906b97f4a173c28c6eb0e311d469d124a416df389137e8e513f9b",
+    "source": "https://zenodo.org/records/15571083 mxl/7/42/QmPsboXTxmXm1uQK29zqWnHiwMziGFsbjWMnzNLYzWvX4w.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Electric Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 102,
+    "tempo": 136,
+    "features": ["empty-bars", "pickup", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "michael-careless-whisper",
+    "title": "Careless Whisper",
+    "creator": "George Michael",
+    "kind": "real",
+    "file": "real/michael-careless-whisper.mxl",
+    "format": "mxl",
+    "sha256": "3324bdb192fa76995593e5a753d47d18dbf93e84c61f06f50291731b8de38f90",
+    "source": "https://zenodo.org/records/15571083 mxl/1/12/QmbBAFVe6VvF2FCk67dSFtbaV3gUmHbbMT4FCZ1FkFB8F9.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 122,
+    "tempo": 120,
+    "features": ["empty-bars", "tempo-change"],
+    "split": "dev"
+  },
+  {
+    "id": "nirvana-teen-spirit",
+    "title": "Smells Like Teen Spirit",
+    "creator": "Nirvana",
+    "kind": "real",
+    "file": "real/nirvana-teen-spirit.gp5",
+    "format": "gp5",
+    "sha256": "8256ac8d2e94618d8cdf1e37c279aac639843c0bc2dd245576f08502a778794f",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Nirvana%20-%20Smells%20Like%20Teen%20Spirit.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Kurt Cobain - Main Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Kurt Cobain - Guitar Solo",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 4,
+        "name": "Kurt Cobain - Guitar Overdubs",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 138,
+    "tempo": 114,
+    "features": ["empty-bars", "repeats", "ties"],
+    "publishedGrade": {
+      "system": "Trinity Rock & Pop",
+      "grade": "4",
+      "band": "intermediate",
+      "url": "https://trinityrock.com/instruments/guitar/grade4"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "nofuss-midnight-express",
+    "title": "Midnight Express",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/nofuss-midnight-express.gp",
+    "format": "gp",
+    "sha256": "5dd05c3d965efcbd0b4945af6db567f1833c646554e4876b5e4e14c39fdfdfdb",
+    "source": "https://raw.githubusercontent.com/nofuss/tab-book/HEAD/Standard/MidnightExpress/MidnightExpress.gp",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Clean Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 1
+      }
+    ],
+    "genre": "surf",
+    "bars": 78,
+    "tempo": 146,
+    "features": ["capo", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "onewayout-i-dont-care",
+    "title": "I Don't Care",
+    "creator": "OneWayOut",
+    "kind": "real",
+    "file": "real/onewayout-i-dont-care.gp5",
+    "format": "gp5",
+    "sha256": "da416851c8d4c8e35a2bb41327868f742ad06775d8d38264888f2452d2caf9f8",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/POPPUNK1%20-%20Copy.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Track 2",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "punk",
+    "bars": 50,
+    "tempo": 170,
+    "features": ["empty-bars", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pachelbel-canon",
+    "title": "Canon in D",
+    "creator": "Johann Pachelbel",
+    "kind": "real",
+    "file": "real/pachelbel-canon.musicxml",
+    "format": "musicxml",
+    "sha256": "374b9ce307d2fae3bdb4ab44ac21b2b33aba90effffea6e8c6e4bc7945ce1ff3",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 58,
+    "tempo": 90,
+    "features": ["multi-voice", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "paganini-caprice-24",
+    "title": "Caprice No. 24",
+    "creator": "Niccolò Paganini",
+    "kind": "real",
+    "file": "real/paganini-caprice-24.musicxml",
+    "format": "musicxml",
+    "sha256": "904e7841f12439cb3e6892c0a77e10946326df09df5cca683b1421fcc023e219",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Main Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 185,
+    "tempo": 120,
+    "features": ["grace-notes", "multi-voice", "repeats", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-blood-clots",
+    "title": "Blood Clots",
+    "creator": "Difficult Times",
+    "kind": "real",
+    "file": "real/pakonen-blood-clots.gp",
+    "format": "gp",
+    "sha256": "4a7240beec13b7c8a737f616be2cd0def2380e98ce11dc2b00fa9e76e2785b62",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/26%20Songwriter%20Student%20trash/VA%20-%20Blood%20clots.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Gtr Solo",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Gtr OD",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 113,
+    "tempo": 110,
+    "features": ["empty-bars", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "pakonen-candyday",
+    "title": "Time of Love",
+    "creator": "Difficult Times",
+    "kind": "real",
+    "file": "real/pakonen-candyday.gp",
+    "format": "gp",
+    "sha256": "10a51089a73320e9d349dd993ec9fc99e46522fecad840783ba969463bd23688",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/06%20Prom/VA%20-%20candyday.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Acoustic Gtr",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 81,
+    "tempo": 105,
+    "features": ["ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-epic",
+    "title": "Epic",
+    "creator": "Difficult Times",
+    "kind": "real",
+    "file": "real/pakonen-epic.gp",
+    "format": "gp",
+    "sha256": "6ac5968e7e74acb46daf1fd44f5cd8d038b7e1827375f940992dec22b85049c6",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/08%20Senior/VA%20-%20Epic.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 3,
+        "name": "Gtr Clean",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 4,
+        "name": "Gtr OD",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 116,
+    "tempo": 132,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-how-did-this-happen",
+    "title": "How Did This Happen",
+    "creator": "Difficult Times",
+    "kind": "real",
+    "file": "real/pakonen-how-did-this-happen.gp",
+    "format": "gp",
+    "sha256": "cfdd8baf8bd45fdcaade755fea9ce75e9bc7e08842aced5b25678ba5b4dcb239",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/11%20Super%20Senior/VA%20-%20How%20did%20this%20happen.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Gtr Solo",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Gtr OD",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 4,
+        "name": "Gtr Clean",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 136,
+    "tempo": 150,
+    "features": ["empty-bars", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-huuhtoutuu",
+    "title": "Huuhtoutuu menneet pois",
+    "creator": "Seppo Pakonen",
+    "kind": "real",
+    "file": "real/pakonen-huuhtoutuu.gp",
+    "format": "gp",
+    "sha256": "c22656ac0ed050eea490d11fc0be900cc20ff41d781c74ba44727d2e245688b7",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/28%20Entrepreneur%20Student/Huuhtoutuu%20menneet%20pois.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Chords",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 52,
+    "tempo": 87,
+    "features": ["repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-i-know-too-much",
+    "title": "I Know Too Much",
+    "creator": "Difficult Times",
+    "kind": "real",
+    "file": "real/pakonen-i-know-too-much.gp",
+    "format": "gp",
+    "sha256": "3d50cf6c87335b15db827fd74bad4018f48d0eb2ddf4886d880c5bfb7e6c72fd",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/11%20Super%20Senior/VA%20-%20I%20know%20too%20much.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Gtr Solo",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Gtr Clean",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 80,
+    "tempo": 113,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-kuka-kuivaa",
+    "title": "Kuka kuivaa kyyneleet",
+    "creator": "Seppo Pakonen",
+    "kind": "real",
+    "file": "real/pakonen-kuka-kuivaa.gp",
+    "format": "gp",
+    "sha256": "cef830cd09097433989143030b4059fda841fe45d1576c555209e9c15ea14e87",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/28%20Entrepreneur%20Student/Kuka%20kuivaa%20kyyneleet.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Chords",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 86,
+    "tempo": 100,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-not-sure",
+    "title": "Not Sure",
+    "creator": "Difficult Times",
+    "kind": "real",
+    "file": "real/pakonen-not-sure.gp",
+    "format": "gp",
+    "sha256": "e3fa79cbe36ee0a8ccfa8a6e01391d3e6deeb949c11e206d3f44b478afb350e0",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/11%20Super%20Senior/VA%20-%20Not%20Sure.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 3,
+        "name": "Gtr Clean",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 4,
+        "name": "Gtr OD",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 112,
+    "tempo": 125,
+    "features": ["empty-bars", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "pakonen-one",
+    "title": "One",
+    "creator": "Difficult Times",
+    "kind": "real",
+    "file": "real/pakonen-one.gp",
+    "format": "gp",
+    "sha256": "32e748b6c5fdfb993d0091ecc0f12361711abded7575dcfafa1fa520c94dcffb",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/26%20Songwriter%20Student%20trash/VA%20-%20One.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Gtr Solo",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Gtr OD",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 4,
+        "name": "Gtr Clean",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 146,
+    "tempo": 170,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-play",
+    "title": "Play",
+    "creator": "Vaikeat Ajat",
+    "kind": "real",
+    "file": "real/pakonen-play.gp",
+    "format": "gp",
+    "sha256": "60119deaaf9f32ad16277163f0b4b08cd94ec0e2b44dcbc93fc5eae62aba647f",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/11%20Super%20Senior/VA%20-%20Play.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 3,
+        "name": "Gtr OD",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 101,
+    "tempo": 117,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pakonen-rakastaa-saan",
+    "title": "Rakastaa saan",
+    "creator": "Seppo Pakonen",
+    "kind": "real",
+    "file": "real/pakonen-rakastaa-saan.gp",
+    "format": "gp",
+    "sha256": "d025827ce300908e43da6df6453de05b40799fb4b65aa9f32fb8138fc3f164d0",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/28%20Entrepreneur%20Student/Rakastaa%20saan.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Chords",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 48,
+    "tempo": 123,
+    "features": ["empty-bars", "repeats", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "pakonen-summer-2023",
+    "title": "Summer 2023",
+    "creator": "Difficult Times",
+    "kind": "real",
+    "file": "real/pakonen-summer-2023.gp",
+    "format": "gp",
+    "sha256": "bad4c18b6b9942daec8fc3671f22e4e7dd83b6969eb659b7e8d8e74e4b488389",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/26%20Songwriter%20Student%20trash/VA%20-%20Summer%202023.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 3,
+        "name": "Gtr OD",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 73,
+    "tempo": 125,
+    "features": ["empty-bars"],
+    "split": "dev"
+  },
+  {
+    "id": "pdmx-amigo",
+    "title": "Amigo",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/pdmx-amigo.mxl",
+    "format": "mxl",
+    "sha256": "e744827418249e58da59b50022eeb3fd533babf6092804f8a63e741459b87535",
+    "source": "https://zenodo.org/records/15571083 mxl/8/24/QmQHPVnEh8TgnpiJ3Zx3kyF7BomiZuxtAXok52LjSBDr7n.mxl",
+    "license": "Public domain mark (as set by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "latin",
+    "bars": 32,
+    "tempo": 120,
+    "features": ["repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "pdmx-arpeggios-from-hell",
+    "title": "Arpeggios from Hell",
+    "creator": "Yngwie Malmsteen",
+    "kind": "real",
+    "file": "real/pdmx-arpeggios-from-hell.mxl",
+    "format": "mxl",
+    "sha256": "26738bd1c1da92b8ee9eabd8b41adcb4ae40a4c4da20da7f38f50f80b8092d4a",
+    "source": "https://zenodo.org/records/15571083 mxl/8/40/QmQrWiJhWyrq2YZtLt8pW9rFcmp1dCjoAtxeCFa4Noj9PL.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 15,
+    "tempo": 176,
+    "features": ["ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "pdmx-beat-7-metal",
+    "title": "Beat 7 with Metal Band",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/pdmx-beat-7-metal.mxl",
+    "format": "mxl",
+    "sha256": "53103b80220ad3b8916f432a2cfe31cc7f7a78588355e3937f85aa1f0ce9470a",
+    "source": "https://zenodo.org/records/15571083 mxl/11/7/QmT8HvwNzoxRoJCfjipR4pqLvmsauu6kyVe7gSMEGGj9bw.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 143,
+    "tempo": 206,
+    "features": ["alternate-tuning", "empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pdmx-blues-rhythm",
+    "title": "Blues, rhythm guitar",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/pdmx-blues-rhythm.mxl",
+    "format": "mxl",
+    "sha256": "5bd8938b27f861c8ad958611b84b815e22ece58f1b5334478799e0807b4cf94e",
+    "source": "https://zenodo.org/records/15571083 mxl/12/29/QmUKyTuuUW8kGAnvE1LkPYZqY4kc8CyZPWQKr7bRnTS9zu.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitarra acústica",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 13,
+    "tempo": 120,
+    "features": ["empty-bars", "tempo-change", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "pdmx-good-morning-blues",
+    "title": "Good Morning Blues",
+    "creator": "Lead Belly",
+    "kind": "real",
+    "file": "real/pdmx-good-morning-blues.mxl",
+    "format": "mxl",
+    "sha256": "71faf28beb6977d8c8a8d34aedba64d0d162259dda9a1bd17b6d32c3574fefa7",
+    "source": "https://zenodo.org/records/15571083 mxl/15/37/QmXP2B1iUVx9XatDL1sgg6cY6ee9r4c9tyVDjMyDaXiidi.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 37,
+    "tempo": 120,
+    "features": ["multi-voice", "pickup", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pdmx-miasma",
+    "title": "Miasma",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/pdmx-miasma.mxl",
+    "format": "mxl",
+    "sha256": "fc3e892b742551699ad43f4f01e0cea1a117565071335ef4b8e7eb63999fe425",
+    "source": "https://zenodo.org/records/15571083 mxl/14/57/QmWZtkEnjrLvY44L7MGvEEYAP5AzBjsPUnbf7ahSy9r4Kg.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar 1",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 186,
+    "tempo": 150,
+    "features": ["empty-bars", "tempo-change", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pdmx-song-in-11-8",
+    "title": "Song in 11/8",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/pdmx-song-in-11-8.mxl",
+    "format": "mxl",
+    "sha256": "bfb8a836475f078d7c9827938f94266388bbb0afb568804f0ecbb9fcf945530f",
+    "source": "https://zenodo.org/records/15571083 mxl/16/21/QmYgAQZUsCnB59HdZ7WYqk2WKSzt9zmSTFfmyzNEJchPxS.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 63,
+    "tempo": 130,
+    "features": ["empty-bars", "odd-meter", "repeats"],
+    "split": "heldout"
+  },
+  {
+    "id": "pdmx-tangos-compas",
+    "title": "Flamenco tangos, compás",
+    "creator": "Traditional",
+    "kind": "real",
+    "file": "real/pdmx-tangos-compas.mxl",
+    "format": "mxl",
+    "sha256": "5b72a65cbe330df536b7efc7bb718781a66e6b2d0009752e5784526371bb5b86",
+    "source": "https://zenodo.org/records/15571083 mxl/1/30/QmbLzfCRx1gYYfHU5GDkVebHHsmJMuFESwQ8oyeC9Uehxj.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "flamenco",
+    "bars": 12,
+    "tempo": 150,
+    "features": ["ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "pdmx-tears",
+    "title": "Tears",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/pdmx-tears.mxl",
+    "format": "mxl",
+    "sha256": "8605c43e2fca81e8f9257f2a046f82425ab4319cf9367fddc1ba527e9442622e",
+    "source": "https://zenodo.org/records/15571083 mxl/12/28/QmUkkxyjqq7Y96jHdcyZrcicoh5aSdL7SK58ms1R3GDAk3.mxl",
+    "license": "Public domain mark (as set by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "jazz",
+    "bars": 34,
+    "tempo": 120,
+    "features": ["multi-voice", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "pdmx-the-cure",
+    "title": "The Cure",
+    "creator": "unknown",
+    "kind": "real",
+    "file": "real/pdmx-the-cure.mxl",
+    "format": "mxl",
+    "sha256": "133f82a54359c7c379257da7227e62448e728a84031ec797b7a91d03375edbbd",
+    "source": "https://zenodo.org/records/15571083 mxl/17/11/QmZbwvqRt5WzxaBvu3vgChmscp6fk9QAJHg89YFPwr1HeS.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Electric Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 64,
+    "tempo": 70,
+    "features": ["empty-bars"],
+    "split": "dev"
+  },
+  {
+    "id": "poko-mun-sivu",
+    "title": "Mun Sivu",
+    "creator": "Poko",
+    "kind": "real",
+    "file": "real/poko-mun-sivu.gp",
+    "format": "gp",
+    "sha256": "9b63df07f6cad3184d4eb996de8d04e39e9a8db99f364178775013c11ecb5044",
+    "source": "https://raw.githubusercontent.com/SeppoPakonen/AudioAssets/HEAD/escsrc/26%20Songwriter%20Student%20trash/Poko%20-%20Mun%20Sivu.gp",
+    "license": "CC BY 4.0",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 4,
+        "name": "Steel Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 5,
+        "name": "Steel Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 81,
+    "tempo": 88,
+    "features": ["empty-bars", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "police-every-breath",
+    "title": "Every Breath You Take",
+    "creator": "The Police",
+    "kind": "real",
+    "file": "real/police-every-breath.gp3",
+    "format": "gp3",
+    "sha256": "0c9f810b1f32974a2c0944822f690d13fa2edbd17cd104b54ec13262146b1315",
+    "source": "user's own file",
+    "license": "Not stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar 1 (Andy)",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 5,
+        "name": "Guitar 3 (Andy)",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 117,
+    "tempo": 115,
+    "features": ["empty-bars", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "polyphia-look-but-dont-touch",
+    "title": "Look But Don't Touch (7-string)",
+    "creator": "Polyphia",
+    "kind": "real",
+    "file": "real/polyphia-look-but-dont-touch.gp",
+    "format": "gp",
+    "sha256": "88e9db874fa6b99dd026b66de853a8b5e2bda95972355b0e8f62d3defa62f33c",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Polyphia%20-%20Look%20But%20Don_t%20Touch%20%287%20String%20Version%29.gp",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 40, 35, 28],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 36,
+    "tempo": 150,
+    "features": ["seven-string", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "polyphia-playing-god",
+    "title": "Playing God",
+    "creator": "Polyphia",
+    "kind": "real",
+    "file": "real/polyphia-playing-god.gp5",
+    "format": "gp5",
+    "sha256": "902509993ee8ef5f49ebd87ddae720352218ccfe63509e4f177bcf27f4969d45",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Polyphia%20-%20Playing%20God.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Tim",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 104,
+    "tempo": 137,
+    "features": ["empty-bars", "grace-notes", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "queen-under-pressure",
+    "title": "Under Pressure",
+    "creator": "Queen and David Bowie",
+    "kind": "real",
+    "file": "real/queen-under-pressure.gp",
+    "format": "gp",
+    "sha256": "77a3a633876d59db69d1a11de18fb475fc1e9955f78768a65b35bedf023e1de1",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Under%20pressure/Under%20pressure.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Distortion Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 75,
+    "tempo": 114,
+    "features": ["empty-bars", "repeats", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "rivers-beatrice",
+    "title": "Beatrice",
+    "creator": "Sam Rivers",
+    "kind": "real",
+    "file": "real/rivers-beatrice.mxl",
+    "format": "mxl",
+    "sha256": "919f7327f875be55d5b4f3bd4fbeccdf1d2a6570de21e65af42ef62694cddec5",
+    "source": "https://zenodo.org/records/15571083 mxl/1/28/Qmbk2PW1KRvibwE8iysg5B1QbMaZHeCNMM7QExFKGRmxXY.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Guitarra clásica",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "jazz",
+    "bars": 32,
+    "tempo": 135,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "santana-black-magic-woman",
+    "title": "Black Magic Woman",
+    "creator": "Santana",
+    "kind": "real",
+    "file": "real/santana-black-magic-woman.gp5",
+    "format": "gp5",
+    "sha256": "18337109e39ca41b4d01aa9bf97627d479f170dc18ec7027835ff6d5318a05af",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Santana%20-%20Black%20Magic%20Woman.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Santana - Solo",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "Guitarra 2 - Ritmo",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 158,
+    "tempo": 120,
+    "features": ["empty-bars", "tempo-change", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "sanz-gallardas",
+    "title": "Gallardas",
+    "creator": "Gaspar Sanz",
+    "kind": "real",
+    "file": "real/sanz-gallardas.xml",
+    "format": "xml",
+    "sha256": "dab3612f052b3b0903a7a1718f500546711bc7c4bf96f2707f4a7485cfe56782",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 55,
+    "tempo": 108,
+    "features": ["multi-voice"],
+    "split": "dev"
+  },
+  {
+    "id": "scallon-rain",
+    "title": "Rain",
+    "creator": "Rob Scallon",
+    "kind": "real",
+    "file": "real/scallon-rain.gp5",
+    "format": "gp5",
+    "sha256": "36f4ab183fdd918316a162a55d972f4d2325dafe76a247fd5e9e7dc93b9a5759",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Rob%20Scallon%20-%20Rain.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "with delay",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 60, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 58,
+    "tempo": 120,
+    "features": ["alternate-tuning"],
+    "split": "dev"
+  },
+  {
+    "id": "simon-sound-of-silence",
+    "title": "The Sound of Silence",
+    "creator": "Paul Simon",
+    "kind": "real",
+    "file": "real/simon-sound-of-silence.gp4",
+    "format": "gp4",
+    "sha256": "fe5bf9e916c0d4e48051441e913298297f120fea4a2ee3bcc8cbc3d2ffe0c9d6",
+    "source": "https://raw.githubusercontent.com/iveney/gtp/HEAD/theSoundOfSilence2.gp4",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Ö÷ÐýÂÉ",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 1,
+        "name": "°é×à2",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "°é×à1",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "folk",
+    "bars": 64,
+    "tempo": 140,
+    "features": ["empty-bars", "repeats", "tempo-change", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "skynyrd-sweet-home-alabama",
+    "title": "Sweet Home Alabama",
+    "creator": "Lynyrd Skynyrd",
+    "kind": "real",
+    "file": "real/skynyrd-sweet-home-alabama.gp5",
+    "format": "gp5",
+    "sha256": "2f3efe8f41a8e710feabd4205393439bc8ecf9a949f7467f1a8309b7a69389c6",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Lynyrd%20Skynyrd%20-%20Sweet%20Home%20Alabama.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitare 1",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 117,
+    "tempo": 96,
+    "features": ["empty-bars", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "soad-chop-suey",
+    "title": "Chop Suey!",
+    "creator": "System of a Down",
+    "kind": "real",
+    "file": "real/soad-chop-suey.gp5",
+    "format": "gp5",
+    "sha256": "dc2db197499f7cf524990c1b925feeea70e088cf188c071ac6de1c0870cd1f57",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/System%20Of%20A%20Down%20-%20Chop%20Suey%21.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Daron Malakian",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 36],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Daron Malakian",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 36],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Daron Malakian",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 36],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 111,
+    "tempo": 130,
+    "features": ["alternate-tuning", "empty-bars", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "sor-op35-17",
+    "title": "Exercice, Op. 35 No. 17",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op35-17.musicxml",
+    "format": "musicxml",
+    "sha256": "34c3a591aaef7370cdcc7b5e4043d137324ad37895c2512476971d1c60d29322",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 33,
+    "tempo": 120,
+    "features": ["multi-voice"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "6",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=41"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "sor-op35-22",
+    "title": "Exercice, Op. 35 No. 22",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op35-22.musicxml",
+    "format": "musicxml",
+    "sha256": "3bac5d323232f458b826fe7ecf97bab648c9124183e6c2719f708b28c2dc6561",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 48,
+    "tempo": 80,
+    "features": ["multi-voice", "repeats", "ties"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "6",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=41"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "sor-op42-2",
+    "title": "Op. 42 No. 2",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op42-2.musicxml",
+    "format": "musicxml",
+    "sha256": "924b832ef52f98329826d948cf456ced21948654f28bef7252ea7ce4b405b8c5",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 45,
+    "tempo": 80,
+    "features": ["grace-notes", "multi-voice", "repeats", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "sor-op44-14",
+    "title": "Op. 44 No. 14",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op44-14.musicxml",
+    "format": "musicxml",
+    "sha256": "8714d2229c1587683c48d40b6460207daec45c307d1e5b813aa6f0b14f71156d",
+    "source": "https://zenodo.org/records/15571083 mxl/0/30/QmaLjNQy8Eopzk3bTh4PppDF262Z3P6qVnPkp7Mauh5p13.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 29,
+    "tempo": 130,
+    "features": ["grace-notes", "multi-voice", "ties"],
+    "publishedGrade": {
+      "system": "ABRSM",
+      "grade": "4",
+      "band": "intermediate",
+      "url": "https://www.abrsm.org/sites/default/files/2023-10/Guitar%20Practical%20Grade%20Syllabus_0.pdf#page=23"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "sor-op6-11",
+    "title": "Étude, Op. 6 No. 11",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op6-11.musicxml",
+    "format": "musicxml",
+    "sha256": "b06e72b9d056ed6c05581ab7df71c3fbba5b27ad9ab00ed8fc18a4c93e563057",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 87,
+    "tempo": 90,
+    "features": ["multi-voice", "tuplets"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "8",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=55"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "sor-op60-01",
+    "title": "Op. 60 No. 1",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op60-01.musicxml",
+    "format": "musicxml",
+    "sha256": "ef6c3176d82ae85fde07182fe9d13383422a7adfcf5bf959989e6d910c5c1949",
+    "source": "https://zenodo.org/records/15571083 mxl/6/25/QmNiBeugxCrfP9yS8w3znXzoAfEA5sMaYumtHJBFifUSSW.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitare classique (Tablature)",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 16,
+    "tempo": 120,
+    "features": ["repeats"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "Preparatory",
+      "band": "beginner",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=12"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "sor-op60-02",
+    "title": "Op. 60 No. 2",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op60-02.musicxml",
+    "format": "musicxml",
+    "sha256": "b3dd9b8f3a4d19510afca36ea1addb3ce498a60200e6cf03e67bc4952bd8941e",
+    "source": "https://zenodo.org/records/15571083 mxl/6/25/QmNiBeugxCrfP9yS8w3znXzoAfEA5sMaYumtHJBFifUSSW.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitare classique (Tablature)",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 40,
+    "tempo": 120,
+    "features": [],
+    "publishedGrade": {
+      "system": "ABRSM",
+      "grade": "2",
+      "band": "beginner",
+      "url": "https://www.abrsm.org/sites/default/files/2023-10/Guitar%20Practical%20Grade%20Syllabus_0.pdf#page=19"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "sor-op60-06",
+    "title": "Op. 60 No. 6",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op60-06.musicxml",
+    "format": "musicxml",
+    "sha256": "273fc3b0f48def959a6994ab993e7952e7aa26bcc804825fb087152b6118adde",
+    "source": "https://zenodo.org/records/15571083 mxl/6/25/QmNiBeugxCrfP9yS8w3znXzoAfEA5sMaYumtHJBFifUSSW.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitare classique (Tablature)",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 36,
+    "tempo": 120,
+    "features": ["multi-voice", "pickup", "repeats", "ties"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "2",
+      "band": "beginner",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=19"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "sor-op60-08",
+    "title": "Op. 60 No. 8",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op60-08.musicxml",
+    "format": "musicxml",
+    "sha256": "0d51760f04ec8a930bcdb151878239390220d6761ce3e950d84686c745c10a0c",
+    "source": "https://zenodo.org/records/15571083 mxl/6/25/QmNiBeugxCrfP9yS8w3znXzoAfEA5sMaYumtHJBFifUSSW.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitare classique (Tablature)",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 16,
+    "tempo": 120,
+    "features": ["multi-voice", "repeats"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "1",
+      "band": "beginner",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=15"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "sor-op60-23",
+    "title": "Op. 60 No. 23",
+    "creator": "Fernando Sor",
+    "kind": "real",
+    "file": "real/sor-op60-23.musicxml",
+    "format": "musicxml",
+    "sha256": "f6a40cdb65e08c511b65fe1bd86450b0c2913af23135f46fd8e865e4615aa457",
+    "source": "https://zenodo.org/records/15571083 mxl/6/25/QmNiBeugxCrfP9yS8w3znXzoAfEA5sMaYumtHJBFifUSSW.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitare classique (Tablature)",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 33,
+    "tempo": 120,
+    "features": ["multi-voice", "ties"],
+    "publishedGrade": {
+      "system": "ABRSM",
+      "grade": "6",
+      "band": "advanced",
+      "url": "https://www.abrsm.org/sites/default/files/2023-10/Guitar%20Practical%20Grade%20Syllabus_0.pdf#page=27"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "stones-angie",
+    "title": "Angie",
+    "creator": "The Rolling Stones",
+    "kind": "real",
+    "file": "real/stones-angie.gpx",
+    "format": "gpx",
+    "sha256": "11d8a7b04ab842f44a09d6bc5eaf13d0591ff0e1d12c11670e973251775b6ccc",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/Angie.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 80,
+    "tempo": 80,
+    "features": ["grace-notes", "multi-voice", "repeats", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "swift-august",
+    "title": "August",
+    "creator": "Taylor Swift",
+    "kind": "real",
+    "file": "real/swift-august.gp",
+    "format": "gp",
+    "sha256": "87349fa6eba2572769659c155f7692e4c7848f58d45b1ec76b5c6c84acbe4159",
+    "source": "https://raw.githubusercontent.com/ludsnow/GuitarProTabs/HEAD/Taylor%20Swift/Folklore/August.gp",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Steel Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 3
+      },
+      {
+        "index": 4,
+        "name": "Steel Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 3
+      }
+    ],
+    "genre": "pop",
+    "bars": 98,
+    "tempo": 90,
+    "features": ["capo", "empty-bars", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "syn-capo-strum",
+    "title": "Capo strum",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-capo-strum.gp",
+    "format": "gp",
+    "sha256": "9b1b46a13d6771782d487239a9487fdf9365c2ccc02613dc3c88ee25ebd6f0e6",
+    "source": "packages/eval/corpus/synthetic/capo-strum.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 3
+      }
+    ],
+    "genre": "study",
+    "bars": 16,
+    "tempo": 100,
+    "features": ["capo"],
+    "split": "heldout"
+  },
+  {
+    "id": "syn-capo-study",
+    "title": "Capo study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-capo-study.gp",
+    "format": "gp",
+    "sha256": "8a80f2a15896c605baf226fba010635634207aded3405ca73db3f9bd61a547db",
+    "source": "packages/engine/fixtures/capo-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 2,
+    "tempo": 90,
+    "features": ["ties"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-empty-bars",
+    "title": "Empty bars",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-empty-bars.gp",
+    "format": "gp",
+    "sha256": "e7544b522256b0057d46976ca93a15c919dc8d2e2779479cdc2087490efc9c5f",
+    "source": "packages/eval/corpus/synthetic/empty-bars.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 12,
+    "tempo": 90,
+    "features": ["empty-bars"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-export-study",
+    "title": "Export study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-export-study.gp",
+    "format": "gp",
+    "sha256": "f30b3e6893dcff66dd129c17aedf6f7fda2650927379886a8a641ff23dcd24b6",
+    "source": "packages/engine/fixtures/export-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guide guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 4,
+    "tempo": 96,
+    "features": ["repeats", "tempo-change"],
+    "split": "heldout"
+  },
+  {
+    "id": "syn-grace-study",
+    "title": "Grace study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-grace-study.gp",
+    "format": "gp",
+    "sha256": "8f132814b5bd428acb12117cdb9ef5ad7fbc2bbc1b35f9558ebf735780d0208e",
+    "source": "packages/engine/fixtures/grace-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 4,
+    "tempo": 90,
+    "features": ["grace-notes", "multi-voice", "pickup", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-level-switch-study",
+    "title": "Level switch study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-level-switch-study.gp",
+    "format": "gp",
+    "sha256": "f3dcccf7bb5f0b3374f9a007a4e8c774766cc269d46ac23e6e11dc4f6f6ad4e8",
+    "source": "packages/engine/fixtures/level-switch-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 80,
+    "tempo": 80,
+    "features": ["ties"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-long-ties",
+    "title": "Long ties",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-long-ties.gp",
+    "format": "gp",
+    "sha256": "4b7f9cbce72c132a54d1e5dddc9130d756b7edeb9f85023dfed2a4308d3f87c1",
+    "source": "packages/eval/corpus/synthetic/long-ties.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 8,
+    "tempo": 80,
+    "features": ["empty-bars", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "syn-odd-meter",
+    "title": "Odd meter",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-odd-meter.gp",
+    "format": "gp",
+    "sha256": "e831b0fda7d0d0a5fdbf5e00fdecd0cfe370d292ed6e07ae16541fa11c07df73",
+    "source": "packages/eval/corpus/synthetic/odd-meter.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 8,
+    "tempo": 132,
+    "features": ["odd-meter"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-one-finger-melody",
+    "title": "One finger melody",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-one-finger-melody.gp",
+    "format": "gp",
+    "sha256": "99f71bc621345bff5569a9e15452e6ef04d387608776d833514c57bd74583566",
+    "source": "packages/eval/corpus/synthetic/one-finger-melody.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 16,
+    "tempo": 72,
+    "features": [],
+    "split": "dev"
+  },
+  {
+    "id": "syn-open-strum",
+    "title": "Open strum",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-open-strum.gp",
+    "format": "gp",
+    "sha256": "46ccc73b9320596e818a4f9427197e0ac7e3aba067212726073498282c0bbf97",
+    "source": "packages/eval/corpus/synthetic/open-strum.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 16,
+    "tempo": 84,
+    "features": [],
+    "split": "dev"
+  },
+  {
+    "id": "syn-ornament-study",
+    "title": "Ornament study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-ornament-study.gp",
+    "format": "gp",
+    "sha256": "37e35bc53973fe3c9513d18583782704fdc9c0bd91cebd2a9f4fde99d7a9f386",
+    "source": "packages/engine/fixtures/ornament-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 4,
+    "tempo": 96,
+    "features": [],
+    "split": "dev"
+  },
+  {
+    "id": "syn-repeats-endings",
+    "title": "Repeats endings",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-repeats-endings.gp",
+    "format": "gp",
+    "sha256": "72fc7f3e7973b5482f40e18773a64d242323e7a8a79c63d66ce6d2a755b8cea6",
+    "source": "packages/eval/corpus/synthetic/repeats-endings.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 7,
+    "tempo": 110,
+    "features": ["repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-rhythm-study",
+    "title": "Rhythm study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-rhythm-study.gp",
+    "format": "gp",
+    "sha256": "f3c12ed271de72ec8eb9af69876f2efcde8aa7f9d26b62ed39163b87e4ee4183",
+    "source": "packages/engine/fixtures/rhythm-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 3,
+    "tempo": 92,
+    "features": ["multi-voice", "ties"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-seven-string-chug",
+    "title": "Seven string chug",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-seven-string-chug.gp",
+    "format": "gp",
+    "sha256": "658129aa964c60b411072b868ce7db26a0b7a825eebc5ec7805612c3ab4e93f1",
+    "source": "packages/eval/corpus/synthetic/seven-string-chug.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "riff",
+        "strings": 7,
+        "tuning": [64, 59, 55, 50, 45, 40, 35],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 8,
+    "tempo": 140,
+    "features": ["seven-string"],
+    "split": "heldout"
+  },
+  {
+    "id": "syn-strum-study",
+    "title": "Strum study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-strum-study.gp",
+    "format": "gp",
+    "sha256": "7c449e02b99be1097df7491671f1958154d189cd0f75d0c613b5283b83dc4c7a",
+    "source": "packages/engine/fixtures/strum-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 12,
+    "tempo": 84,
+    "features": ["grace-notes"],
+    "split": "heldout"
+  },
+  {
+    "id": "syn-sweep-arpeggios",
+    "title": "Sweep arpeggios",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-sweep-arpeggios.gp",
+    "format": "gp",
+    "sha256": "e3afe97e27bc6b79075f10d31b6010badfe2659611a4a8dbe17580d6d3948636",
+    "source": "packages/eval/corpus/synthetic/sweep-arpeggios.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 8,
+    "tempo": 130,
+    "features": ["tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "syn-tapping-run",
+    "title": "Tapping run",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-tapping-run.gp",
+    "format": "gp",
+    "sha256": "5e5cdb32569b6d41997a8129483a7657558b1e50b6aa4328d620f882df5283a2",
+    "source": "packages/eval/corpus/synthetic/tapping-run.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 8,
+    "tempo": 138,
+    "features": ["tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-tempo-changes",
+    "title": "Tempo changes",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-tempo-changes.gp",
+    "format": "gp",
+    "sha256": "7e531cd24fb6d66d0df6fff41f7571b6fd709ce19d629a420b44a482bb5fd8f4",
+    "source": "packages/eval/corpus/synthetic/tempo-changes.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 8,
+    "tempo": 70,
+    "features": ["tempo-change"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-timing-study",
+    "title": "Timing study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-timing-study.gp",
+    "format": "gp",
+    "sha256": "a54999c8c1dd43e1f88c26fcb09b9ece21fdb3122c9ca58b1936a74c1418a372",
+    "source": "packages/engine/fixtures/timing-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 4,
+    "tempo": 90,
+    "features": ["multi-voice", "pickup", "repeats", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-tuplets",
+    "title": "Tuplets",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-tuplets.gp",
+    "format": "gp",
+    "sha256": "7f484e74e9f9199d900c7cdf827a6c3368ba47ec08fa16cd030926bcdf77cff9",
+    "source": "packages/eval/corpus/synthetic/tuplets.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 8,
+    "tempo": 96,
+    "features": ["tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "syn-two-voices",
+    "title": "Two voices",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-two-voices.gp",
+    "format": "gp",
+    "sha256": "794fb1fcce6bc1a9b44fd8ed31725934182e9989952beb73a9a215ea52ca69b8",
+    "source": "packages/eval/corpus/synthetic/two-voices.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 8,
+    "tempo": 76,
+    "features": ["multi-voice"],
+    "split": "heldout"
+  },
+  {
+    "id": "syn-voicing-study",
+    "title": "Voicing study",
+    "creator": "Easy Arrange",
+    "kind": "synthetic",
+    "file": "synthetic/syn-voicing-study.gp",
+    "format": "gp",
+    "sha256": "4f28ef92525fb541d493e778e960ea76257bbfd145e54efb8de0610beb2f1452",
+    "source": "packages/engine/fixtures/voicing-study.alphatex",
+    "license": "Project file",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "study",
+    "bars": 3,
+    "tempo": 90,
+    "features": ["multi-voice"],
+    "split": "dev"
+  },
+  {
+    "id": "tarrega-adelita",
+    "title": "Adelita",
+    "creator": "Francisco Tárrega",
+    "kind": "real",
+    "file": "real/tarrega-adelita.gp3",
+    "format": "gp3",
+    "sha256": "688204f8d7b895504a657dd40eb946840833bcfdf4ee1ad72326f94a9ae14a48",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/_todays-tab-de/Tarrega_Francisco-Adelita.gp3",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 16,
+    "tempo": 94,
+    "features": ["grace-notes", "repeats", "tempo-change", "ties"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "6",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=39"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "tarrega-capricho-arabe",
+    "title": "Capricho árabe",
+    "creator": "Francisco Tárrega",
+    "kind": "real",
+    "file": "real/tarrega-capricho-arabe.gp3",
+    "format": "gp3",
+    "sha256": "4ac1b0e41dec1585b088abae7a461b7dd178ec3ad5d8bbbddcac0a4e816cad27",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/_todays-tab-de/Tarrega_Francisco-Capricho_arabe.gp3",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "guitare classique",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 65,
+    "tempo": 52,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "grace-notes",
+      "repeats",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "9",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=59"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "tarrega-gran-vals",
+    "title": "Gran vals",
+    "creator": "Francisco Tárrega",
+    "kind": "real",
+    "file": "real/tarrega-gran-vals.xml",
+    "format": "xml",
+    "sha256": "fa8dff2147338314c6cff0da7cb2543829944ae576007b54d247f8c39485295d",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 89,
+    "tempo": 145,
+    "features": ["grace-notes", "multi-voice", "repeats", "ties"],
+    "publishedGrade": {
+      "system": "ABRSM",
+      "grade": "8",
+      "band": "advanced",
+      "url": "https://www.abrsm.org/sites/default/files/2023-10/Guitar%20Practical%20Grade%20Syllabus_0.pdf#page=31"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "tarrega-lagrima",
+    "title": "Lágrima",
+    "creator": "Francisco Tárrega",
+    "kind": "real",
+    "file": "real/tarrega-lagrima.musicxml",
+    "format": "musicxml",
+    "sha256": "173707eafd07406190d2ca72068e766be8c501e1aded5274d18c779e710beab1",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 16,
+    "tempo": 80,
+    "features": ["multi-voice", "repeats"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "4",
+      "band": "intermediate",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=30"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "tarrega-pavana",
+    "title": "Pavana",
+    "creator": "Francisco Tárrega",
+    "kind": "real",
+    "file": "real/tarrega-pavana.xml",
+    "format": "xml",
+    "sha256": "9a5149de23037309125af529abaa1e8de518503a267d8ad929433aaf76965332",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 24,
+    "tempo": 85,
+    "features": ["grace-notes", "multi-voice", "repeats", "tempo-change"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "7",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=46"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "tarrega-recuerdos",
+    "title": "Recuerdos de la Alhambra",
+    "creator": "Francisco Tárrega",
+    "kind": "real",
+    "file": "real/tarrega-recuerdos.musicxml",
+    "format": "musicxml",
+    "sha256": "fa6474c550cebfad3718859aa9a6be1f434899e60a99897c0e41896c7833e8f4",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Steel Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 58,
+    "tempo": 80,
+    "features": ["multi-voice", "repeats", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "tarrega-tango",
+    "title": "Tango",
+    "creator": "Francisco Tárrega",
+    "kind": "real",
+    "file": "real/tarrega-tango.gp4",
+    "format": "gp4",
+    "sha256": "d96c9d50f12f530b2b7997ff2d60768bd7c67308ee8bd65f96831553fe4239ae",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/_todays-tab-de/Tarrega_Francisco-Tango.gp4",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 43, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 67,
+    "tempo": 67,
+    "features": ["alternate-tuning", "empty-bars", "ties", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "toadyone-dwarf-fortress",
+    "title": "Dwarf Fortress theme",
+    "creator": "Tarn Adams",
+    "kind": "real",
+    "file": "real/toadyone-dwarf-fortress.gp5",
+    "format": "gp5",
+    "sha256": "715dbe799f9c01fd6ee85dc8ad64630daf3834af432bba2a628abbebd4ecc23b",
+    "source": "https://raw.githubusercontent.com/geraldhumphries/df-guitar-tabs/HEAD/gp5/song_game.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Track 1",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 2
+      }
+    ],
+    "genre": "game",
+    "bars": 92,
+    "tempo": 100,
+    "features": ["capo", "odd-meter", "tempo-change", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "trad-closer-walk",
+    "title": "Just a Closer Walk with Thee",
+    "creator": "Traditional",
+    "kind": "real",
+    "file": "real/trad-closer-walk.mxl",
+    "format": "mxl",
+    "sha256": "aaf6651786600d995da781f494a7378ad846fa22f26096cfd26d2a236072292f",
+    "source": "https://zenodo.org/records/15571083 mxl/17/35/QmZofQnuVBAZqc3SgepwfCQVWGbnU66VUVPfDWzjRPQA5N.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "jazz",
+    "bars": 10,
+    "tempo": 80,
+    "features": ["repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "trad-el-vito",
+    "title": "El Vito",
+    "creator": "Traditional",
+    "kind": "real",
+    "file": "real/trad-el-vito.xml",
+    "format": "xml",
+    "sha256": "169c94030531b3a4d38e3e6a114d01177fb5c50aa3dc7c6667f186babdd463c9",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 95,
+    "tempo": 120,
+    "features": ["grace-notes", "multi-voice", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "trad-hesitation-blues",
+    "title": "Hesitation Blues",
+    "creator": "Traditional",
+    "kind": "real",
+    "file": "real/trad-hesitation-blues.gpx",
+    "format": "gpx",
+    "sha256": "d29971912893639599ec29ffc17d5cec4ce0e9b685b1369cfabb0cb01867faae",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/myHesitationBlues.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "blues",
+    "bars": 23,
+    "tempo": 100,
+    "features": ["tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "trad-rising-sun",
+    "title": "House of the Rising Sun",
+    "creator": "Traditional",
+    "kind": "real",
+    "file": "real/trad-rising-sun.mxl",
+    "format": "mxl",
+    "sha256": "a19ca218679b4e3f4e1c0a31e649e3b6ae1f2dc103ccc8edae2339417fd24d1a",
+    "source": "https://zenodo.org/records/15571083 mxl/2/43/QmcSpLDfoxFD9pmhdU6sk2hiJ34tRJGJkNmjtkiyCa7PRe.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "folk",
+    "bars": 17,
+    "tempo": 130,
+    "features": ["repeats"],
+    "split": "dev"
+  },
+  {
+    "id": "trad-scarborough-fair",
+    "title": "Scarborough Fair",
+    "creator": "Traditional, after Paul Simon",
+    "kind": "real",
+    "file": "real/trad-scarborough-fair.gp3",
+    "format": "gp3",
+    "sha256": "a883bc7a31a761710dc25736098aa936610c28e0513da7783c31ad90989ea85c",
+    "source": "https://raw.githubusercontent.com/iveney/gtp/HEAD/ScarboughFair.gp3",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 7
+      }
+    ],
+    "genre": "folk",
+    "bars": 49,
+    "tempo": 120,
+    "features": ["capo", "repeats", "tempo-change", "tuplets"],
+    "split": "heldout"
+  },
+  {
+    "id": "trad-water-is-wide",
+    "title": "The Water Is Wide",
+    "creator": "Traditional",
+    "kind": "real",
+    "file": "real/trad-water-is-wide.gpx",
+    "format": "gpx",
+    "sha256": "1da51e55f5e610a3709919a80effa17888189ae181a9bad9f7fd4ec5edee78c1",
+    "source": "https://raw.githubusercontent.com/REubank/REubank.github.io/HEAD/WaterIsWide.gpx",
+    "license": "No license stated (own arrangement of a song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Acoustic guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [62, 57, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "folk",
+    "bars": 65,
+    "tempo": 120,
+    "features": ["alternate-tuning"],
+    "split": "dev"
+  },
+  {
+    "id": "tull-aqualung-solo",
+    "title": "Aqualung, solo",
+    "creator": "Jethro Tull",
+    "kind": "real",
+    "file": "real/tull-aqualung-solo.gp",
+    "format": "gp",
+    "sha256": "41baf70df66ee68b68ba1229b69d30076e3c87d4ce04cf65be78c103da64252f",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Jethro%20Tull%20-%20Aqualung/Aqualung%20-%2004%20-%20Solo.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Electric Guitar (Overdrive)",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "rock",
+    "bars": 19,
+    "tempo": 178,
+    "features": ["ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "unterberger-ode-to-billys-hoe",
+    "title": "Ode to Billy's Hoe",
+    "creator": "Giovanni Unterberger",
+    "kind": "real",
+    "file": "real/unterberger-ode-to-billys-hoe.gp5",
+    "format": "gp5",
+    "sha256": "93a6a82b26d2611411c53dceec183fd7f386d862d17ba7644a74f3c0bd416fdb",
+    "source": "https://raw.githubusercontent.com/mammadori/scores/HEAD/OdeToBillysHoe.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar 1",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "fusion",
+    "bars": 27,
+    "tempo": 120,
+    "features": ["grace-notes", "multi-voice", "repeats", "ties"],
+    "split": "heldout"
+  },
+  {
+    "id": "veil-revealing-destiny",
+    "title": "Revealing Destiny",
+    "creator": "Veil of Misery",
+    "kind": "real",
+    "file": "real/veil-revealing-destiny.gp5",
+    "format": "gp5",
+    "sha256": "68e22bfc0b04cf58441a739a59077996a6035ab4a17a6247f6a5488c8e56d768",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/Revealing%20Destiny.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Track 1",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 38],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Track 2",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 67,
+    "tempo": 120,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "repeats",
+      "tempo-change",
+      "ties"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "veil-unforgiving-day",
+    "title": "The Unforgiving Day",
+    "creator": "Veil of Misery",
+    "kind": "real",
+    "file": "real/veil-unforgiving-day.gp5",
+    "format": "gp5",
+    "sha256": "eb97341c634b55db071b561cb19e4c8998ef3096f86be910c483a6484cc875ef",
+    "source": "https://raw.githubusercontent.com/Daanikus/guitar-pro-tabs/HEAD/The%20Unforgiving%20Day.gp5",
+    "license": "No license stated (appears to be the author's own)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Guitar 2",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [62, 57, 53, 48, 43, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 119,
+    "tempo": 170,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "repeats",
+      "ties",
+      "tuplets"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "veilofmaya-mikasa",
+    "title": "Mikasa",
+    "creator": "Veil of Maya",
+    "kind": "real",
+    "file": "real/veilofmaya-mikasa.gp5",
+    "format": "gp5",
+    "sha256": "6a89bce910903fb6c4c65ac0e33712eee68f88a997098be82e0ea7b1c0da94fb",
+    "source": "https://raw.githubusercontent.com/krypton1101/rstabs/HEAD/resources/Veil%20Of%20Maya-Mikasa.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 2,
+        "name": "Guitar R",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [61, 56, 52, 47, 42, 35],
+        "capo": 0
+      },
+      {
+        "index": 3,
+        "name": "Acoustic",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [61, 56, 52, 47, 42, 35],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 113,
+    "tempo": 146,
+    "features": ["alternate-tuning", "empty-bars", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "villa-lobos-choros-1",
+    "title": "Choros No. 1",
+    "creator": "Heitor Villa-Lobos",
+    "kind": "real",
+    "file": "real/villa-lobos-choros-1.musicxml",
+    "format": "musicxml",
+    "sha256": "a978e49a17e7642a9a9189dc292d984fe7b2db18ef00449a16befd3aa9afc623",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Nylon Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 74,
+    "tempo": 90,
+    "features": [
+      "grace-notes",
+      "multi-voice",
+      "repeats",
+      "tempo-change",
+      "ties",
+      "tuplets"
+    ],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "9",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=60"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "villa-lobos-etude-08",
+    "title": "Étude No. 8",
+    "creator": "Heitor Villa-Lobos",
+    "kind": "real",
+    "file": "real/villa-lobos-etude-08.gpx",
+    "format": "gpx",
+    "sha256": "3871933c0675f47af1a5560e2f680449c58d8db7494700f71fd108a53064e23b",
+    "source": "https://raw.githubusercontent.com/otnemrasordep/gp-classical-guitar/HEAD/villa-lobos/gpx/villa-lobos_etude8.gpx",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Classical Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 62,
+    "tempo": 80,
+    "features": ["multi-voice", "repeats", "tempo-change", "ties", "tuplets"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "8",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=55"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "villa-lobos-prelude-2",
+    "title": "Prélude No. 2",
+    "creator": "Heitor Villa-Lobos",
+    "kind": "real",
+    "file": "real/villa-lobos-prelude-2.musicxml",
+    "format": "musicxml",
+    "sha256": "fbbed7c87e3ccb8e977f8ad39653b36ec33dd3e02355467ede4a58b18f721a10",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Untitled",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 90,
+    "tempo": 100,
+    "features": ["multi-voice", "tempo-change", "ties", "tuplets"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "10",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=66"
+    },
+    "split": "heldout"
+  },
+  {
+    "id": "villa-lobos-prelude-3",
+    "title": "Prélude No. 3",
+    "creator": "Heitor Villa-Lobos",
+    "kind": "real",
+    "file": "real/villa-lobos-prelude-3.musicxml",
+    "format": "musicxml",
+    "sha256": "c6673b458d72eab0e04233243f48d4456ce5fee8770e93c588dad032697a50fd",
+    "source": "https://zenodo.org/records/17152440",
+    "license": "CC BY-NC-SA 4.0 (dataset)",
+    "licenseStatus": "clear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 1,
+        "name": "Guitar",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 37,
+    "tempo": 88,
+    "features": ["multi-voice", "ties", "tuplets"],
+    "publishedGrade": {
+      "system": "RCM",
+      "grade": "7",
+      "band": "advanced",
+      "url": "https://rcmusic-production-strapi-media.s3.ca-central-1.amazonaws.com/s47_guitarsyllabus_online_2018_f_45cefee42b.pdf#page=47"
+    },
+    "split": "dev"
+  },
+  {
+    "id": "vivaldi-storm",
+    "title": "Storm",
+    "creator": "Antonio Vivaldi",
+    "kind": "real",
+    "file": "real/vivaldi-storm.gp5",
+    "format": "gp5",
+    "sha256": "ab46b5aed3b7db693edc1e7281e4b6550812d1a1881c6a7c780b4d9e7890a51a",
+    "source": "https://raw.githubusercontent.com/AlexMi-Ha/GuitarTabs/HEAD/Vivaldi%20-%20Storm.gp5",
+    "license": "No license stated (transcription of a commercial song)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Solo Guitar 1",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [63, 58, 54, 49, 44, 39],
+        "capo": 0
+      },
+      {
+        "index": 2,
+        "name": "Rhythm Guitar",
+        "style": "riff",
+        "strings": 6,
+        "tuning": [63, 58, 54, 49, 44, 39],
+        "capo": 0
+      }
+    ],
+    "genre": "metal",
+    "bars": 136,
+    "tempo": 140,
+    "features": [
+      "alternate-tuning",
+      "empty-bars",
+      "repeats",
+      "ties",
+      "tuplets"
+    ],
+    "split": "heldout"
+  },
+  {
+    "id": "walkthemoon-shut-up-and-dance",
+    "title": "Shut Up and Dance",
+    "creator": "Walk the Moon",
+    "kind": "real",
+    "file": "real/walkthemoon-shut-up-and-dance.gp",
+    "format": "gp",
+    "sha256": "734e4aadabb1770fa6e3b6ed6792f8b841d18b00ec545e2711d1aa3d96f9c19a",
+    "source": "https://raw.githubusercontent.com/gbartolini/guitar-pro-exercises/HEAD/Shut%20up%20and%20dance.gp",
+    "license": "CC0 1.0 (transcription only)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Steel Guitar",
+        "style": "chords",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "pop",
+    "bars": 20,
+    "tempo": 135,
+    "features": ["empty-bars", "grace-notes"],
+    "split": "heldout"
+  },
+  {
+    "id": "yradier-la-paloma",
+    "title": "La Paloma",
+    "creator": "Sebastián Yradier, arr. Tárrega",
+    "kind": "real",
+    "file": "real/yradier-la-paloma.gp4",
+    "format": "gp4",
+    "sha256": "64a4b9036b649089d5bc9bb6b334b452253eabf23fcc0cfdc03237325391625d",
+    "source": "https://raw.githubusercontent.com/Riffjordan1/guitar-tabs/HEAD/_todays-tab-de/Tarrega_Francisco-Tarrega.gp4",
+    "license": "No license stated (composition is public domain)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "¸ë×Ó",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 0
+      }
+    ],
+    "genre": "classical",
+    "bars": 49,
+    "tempo": 60,
+    "features": ["alternate-tuning", "repeats", "ties", "tuplets"],
+    "split": "dev"
+  },
+  {
+    "id": "zimmer-hes-a-pirate",
+    "title": "He's a Pirate",
+    "creator": "Klaus Badelt",
+    "kind": "real",
+    "file": "real/zimmer-hes-a-pirate.mxl",
+    "format": "mxl",
+    "sha256": "3af4cc5ead46c598fea8df251769d35eb0fe8a1dd3afe633b78f4c8b773cb3fe",
+    "source": "https://zenodo.org/records/15571083 mxl/13/1/QmV2jGTXz442febk9BVBbkr8wsi4oxw6iumpzUsNdfmfe6.mxl",
+    "license": "CC0 1.0 (as marked by the uploader)",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "Guitar",
+        "style": "solo",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 40],
+        "capo": 0
+      }
+    ],
+    "genre": "film",
+    "bars": 53,
+    "tempo": 120,
+    "features": ["empty-bars", "pickup", "repeats"],
+    "split": "heldout"
+  },
+  {
+    "id": "zone-secret-base",
+    "title": "Secret Base",
+    "creator": "ZONE",
+    "kind": "real",
+    "file": "real/zone-secret-base.gp5",
+    "format": "gp5",
+    "sha256": "3eb3192922298c54dd9596c3179dcba115f6a1a3b7e69d1c58d85756718880c0",
+    "source": "https://raw.githubusercontent.com/debugyes/GTP/HEAD/secret%20base.gp5",
+    "license": "No license stated",
+    "licenseStatus": "unclear",
+    "retrieved": "2026-12-26",
+    "tracks": [
+      {
+        "index": 0,
+        "name": "",
+        "style": "fingerstyle",
+        "strings": 6,
+        "tuning": [64, 59, 55, 50, 45, 38],
+        "capo": 4
+      }
+    ],
+    "genre": "pop",
+    "bars": 82,
+    "tempo": 62,
+    "features": ["alternate-tuning", "capo", "tuplets"],
+    "split": "heldout"
+  }
+]

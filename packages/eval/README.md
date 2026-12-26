@@ -38,3 +38,5 @@ Measures whether the arranger's output suits each level and still sounds like th
 The app doesn't offer a target when it thinks the original is already easy enough. The player then plays the original, so score the original for that level. The advanced player always gets the original.
 
 A run also has `run.json` (split, song list, arranger version, and `failures` for songs that hung or crashed). A file the app refuses to open gets `default/<song id>/import-error.json`.
+
+`corpus/picks.json` is the hand-chosen list. `node packages/eval/corpus/build-manifest.mjs` checks each file and rebuilds the manifest from it.
