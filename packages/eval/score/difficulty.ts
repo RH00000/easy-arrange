@@ -174,6 +174,11 @@ export function movesOf(part: Part): Move[] {
     move.changed = !i || key(move) !== key(moves[i - 1]);
     const notes = move.notes.filter((n) => !n.dead);
     if (!notes.length) return;
+    // A repeat keeps the hand still, even in a grip too wide to add notes to.
+    if (shape && notes.every((n) => shape!.strings.get(n.string) === n.fret)) {
+      move.shape = shape;
+      return;
+    }
     const merged = new Map(shape?.strings);
     const clash = notes.some(
       (n) => merged.has(n.string) && merged.get(n.string) !== n.fret,

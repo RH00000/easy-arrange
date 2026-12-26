@@ -1,5 +1,5 @@
 import { model } from "@coderline/alphatab";
-import { easeChords } from "./easy-chords";
+import { easeChords, onsetKey } from "./easy-chords";
 import {
   findBeatsUnderRing,
   isRetainedAttack,
@@ -149,21 +149,29 @@ function attackKey(note: model.Note) {
 }
 
 /** Easier chords may change strums, but not picked notes or where a strum can start. */
-function validateEasedChords(original: model.Track, eased: model.Track) {
+function validateEasedChords(
+  original: model.Track,
+  eased: model.Track,
+  chordOnsets: ReadonlySet<string>,
+  gripOnsets: ReadonlySet<string>,
+) {
   const picked = (track: model.Track) =>
     [...trackNotes(track)]
-      .filter((note) => !isChordShape(note.beat) && isRetainedAttack(note))
-      // A muted strum can be covered by the chord held before it.
-      .filter((note) => !note.isDead)
-      .map(attackKey)
+      .filter(
+        (note) =>
+          !chordOnsets.has(onsetKey(note.beat)) &&
+          isRetainedAttack(note) &&
+          // A muted strum can be covered by the chord held before it.
+          !note.isDead,
+      )
+      .map((note) =>
+        // Notes picked from a chord follow its new shape, where the octave can differ.
+        gripOnsets.has(onsetKey(note.beat))
+          ? `${onsetKey(note.beat)}:${note.realValue % 12}`
+          : attackKey(note),
+      )
       .sort();
-  const onset = ({ beat }: model.Note) =>
-    [
-      beat.voice.bar.staff.index,
-      beat.voice.index,
-      beat.voice.bar.index,
-      beat.displayStart,
-    ].join(":");
+  const onset = ({ beat }: model.Note) => onsetKey(beat);
   const onsets = new Set([...trackNotes(original)].map(onset));
   if (
     picked(original).join() !== picked(eased).join() ||
@@ -345,12 +353,22 @@ export function arrange(
   validateTiming(original, score);
   let eased = { chordsSwapped: 0, strumsJoined: 0 };
   if (easyChords) {
-    eased = easeChords(score.tracks[trackIndex], level, oneStrum);
+    const { chordOnsets, gripOnsets, ...counts } = easeChords(
+      score.tracks[trackIndex],
+      level,
+      oneStrum,
+    );
+    eased = counts;
     score = model.JsonConverter.jsObjectToScore(
       model.JsonConverter.scoreToJsObject(score),
     );
     validateTiming(original, score);
-    validateEasedChords(track, score.tracks[trackIndex]);
+    validateEasedChords(
+      track,
+      score.tracks[trackIndex],
+      chordOnsets,
+      gripOnsets,
+    );
     // The new chords are what later rules have to keep.
     track = model.JsonConverter.jsObjectToScore(
       model.JsonConverter.scoreToJsObject(score),
