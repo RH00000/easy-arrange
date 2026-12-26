@@ -103,75 +103,71 @@ function normalizeKeys(score: model.Score) {
 }
 
 const wholeTicks = 3840;
+/** A 256th note. Shorter leftovers move to the next beat. */
+const shortestTicks = 15;
 
-function valueTicks(
-  duration: number,
-  dots: number,
-  numerator = 1,
-  denominator = 1,
-) {
-  const plain = duration < 0 ? wholeTicks * -duration : wholeTicks / duration;
-  // alphaTab rounds each step down and reads three dots or more as none.
-  const dotted =
-    dots === 1
-      ? plain + Math.floor(plain / 2)
-      : dots === 2
-        ? plain + Math.floor(plain / 4) * 3
-        : plain;
-  return Math.floor((dotted * denominator) / numerator);
-}
-
-const noteValues = [
-  [-1, -1],
-  [3, 2],
-  [5, 4],
-  [7, 4],
-  [9, 8],
-].flatMap(([numerator, denominator]) =>
-  [0, 1, 2].flatMap((dots) =>
-    Object.values(model.Duration)
-      .filter((duration) => typeof duration === "number")
-      .map((duration) => ({
-        duration,
-        dots,
-        numerator,
-        denominator,
-        ticks: valueTicks(
-          duration,
-          dots,
-          Math.abs(numerator),
-          Math.abs(denominator),
-        ),
-      })),
-  ),
+type NoteValue = Pick<
+  model.Beat,
+  "duration" | "dots" | "tupletNumerator" | "tupletDenominator"
+> & { ticks: number };
+const noteValues: NoteValue[] = [
+  [0, -1, -1],
+  [1, -1, -1],
+  [2, -1, -1],
+  [0, 3, 2],
+  [0, 5, 4],
+  [0, 7, 4],
+  [0, 9, 8],
+].flatMap(([dots, tupletNumerator, tupletDenominator]) =>
+  Object.values(model.Duration)
+    .filter((duration) => typeof duration !== "string")
+    .map((duration) => {
+      const value = { duration, dots, tupletNumerator, tupletDenominator };
+      return { ...value, ticks: valueTicks(value) };
+    }),
 );
-type NoteValue = (typeof noteValues)[number];
 const plainValues = noteValues
-  .filter(({ numerator }) => numerator < 0)
+  .filter(({ tupletNumerator }) => tupletNumerator < 0)
   .sort((a, b) => b.ticks - a.ticks);
 
-/** Splits a length into note values, longest first. Less than a 256th note can be left over. */
+/** The exact length, which alphaTab rounds down. It reads three dots or more as none. */
+function valueTicks(value: Omit<NoteValue, "ticks">) {
+  const { duration, dots, tupletNumerator, tupletDenominator } = value;
+  const plain = duration < 0 ? wholeTicks * -duration : wholeTicks / duration;
+  const dotted = dots > 2 ? plain : plain * (2 - 0.5 ** dots);
+  return tupletNumerator > 0
+    ? (dotted * tupletDenominator) / tupletNumerator
+    : dotted;
+}
+
+/** Writes a length as the closest note value, or as several when none is close. */
 function splitLength(ticks: number, allowed: (value: NoteValue) => boolean) {
   const values: NoteValue[] = [];
   // A malformed length must not fill the bar with endless beats.
   let left = Math.min(ticks, 64 * wholeTicks);
-  while (left >= 1) {
+  do {
+    const distance = (value: NoteValue) => Math.abs(value.ticks - left);
+    const closest = noteValues
+      .filter(allowed)
+      .reduce((best, value) =>
+        distance(value) < distance(best) ? value : best,
+      );
     const next =
-      noteValues.find(
-        (value) => Math.abs(value.ticks - left) < 1 && allowed(value),
-      ) ?? plainValues.find((value) => value.ticks <= left && allowed(value));
-    if (!next) break;
+      distance(closest) < shortestTicks
+        ? closest
+        : (plainValues.find((value) => value.ticks <= left && allowed(value)) ??
+          plainValues.at(-1)!);
     values.push(next);
     left -= next.ticks;
-  }
-  return values.length ? values : plainValues.slice(-1);
+  } while (left >= shortestTicks);
+  return { values, left: left || 0 };
 }
 
 function setValue(beat: model.Beat, value: NoteValue) {
   beat.duration = value.duration;
   beat.dots = value.dots;
-  beat.tupletNumerator = value.numerator;
-  beat.tupletDenominator = value.denominator;
+  beat.tupletNumerator = value.tupletNumerator;
+  beat.tupletDenominator = value.tupletDenominator;
 }
 
 /** A beat that holds the notes of the one before it. */
@@ -227,7 +223,20 @@ function writeLengthsAsNoteValues(score: model.Score) {
     .flatMap((staff) => staff.bars)
     .flatMap((bar) => bar.voices)) {
     const { masterBar } = voice.bar;
+    const totalTicks = (length: (beat: model.Beat) => number) =>
+      voice.beats.reduce((ticks, beat) => ticks + length(beat), 0);
+    const lengths = totalTicks((beat) => beat.overrideDisplayDuration ?? 0);
+    const withTuplets = totalTicks((beat) =>
+      beat.hasTuplet ? valueTicks(beat) : (beat.overrideDisplayDuration ?? 0),
+    );
+    // Files with coarse time units round tuplet lengths. The written values are the exact ones if they add up.
+    const addUpTo = (ticks: number) =>
+      Math.abs(withTuplets - ticks) < shortestTicks;
+    const keepsTotal = addUpTo(lengths);
+    const fillsBar = addUpTo(masterBar.calculateDuration(false));
     const beats: model.Beat[] = [];
+    // How far the note values so far fall short of the file's lengths.
+    let carry = 0;
     for (const beat of voice.beats) {
       beats.push(beat);
       const length = beat.overrideDisplayDuration;
@@ -236,27 +245,29 @@ function writeLengthsAsNoteValues(score: model.Score) {
       // A whole rest alone lasts the full bar, which a pickup measures from its beats.
       const pickupRest = masterBar.isAnacrusis && beat.isRest;
       const written = !beat.isFullBarRest
-        ? valueTicks(
-            beat.duration,
-            beat.dots,
-            ...(beat.hasTuplet
-              ? [beat.tupletNumerator, beat.tupletDenominator]
-              : []),
-          )
+        ? valueTicks(beat)
         : pickupRest
           ? 0
           : masterBar.calculateDuration();
-      if (written === length) continue;
-      retimed = true;
-      // Files with coarse time units round tuplet lengths, so the written value is the exact one.
-      if (Math.abs(written - length) < (beat.hasTuplet ? length / 2 : 1))
+      retimed ||= Math.floor(written) !== length;
+      if (beat.hasTuplet && (keepsTotal || fillsBar)) {
+        if (keepsTotal) carry += length - written;
         continue;
-      const [first, ...others] = splitLength(
-        length,
+      }
+      const ticks = length + carry;
+      if (Math.abs(written - ticks) < 1) {
+        carry = ticks - written;
+        continue;
+      }
+      retimed = true;
+      const { values, left } = splitLength(
+        ticks,
         ({ duration }) => !pickupRest || duration !== model.Duration.Whole,
       );
-      setValue(beat, first);
-      for (const value of others) beats.push(heldBeat(beats.at(-1)!, value));
+      carry = left;
+      setValue(beat, values[0]);
+      for (const value of values.slice(1))
+        beats.push(heldBeat(beats.at(-1)!, value));
     }
     voice.beats = beats;
   }
