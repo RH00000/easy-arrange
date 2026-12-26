@@ -85,4 +85,44 @@ describe("reducing fingerstyle texture", () => {
     expect(ends(after)).toEqual(ends(before));
     expect(after[1]).toEqual(after[0]);
   });
+
+  it("counts a muted string as strummed", () => {
+    const { before, after } = reduce(
+      String.raw`\tempo 100 :8 (3.6 x.5 0.4 0.3 3.2 3.1) 3.1 (3.6 x.5 0.4 0.3 3.2 3.1) 3.2 (2.6 x.5 0.4 2.3 3.2 2.1) 2.1 (2.6 x.5 0.4 2.3 3.2 2.1) 3.2`,
+    );
+    expect(after).toEqual(before);
+  });
+
+  it("keeps a root that only an inner voice plays", () => {
+    // C over G, then D over A, too quick to fret every note with ease.
+    const { after } = reduce(
+      String.raw`\tempo 170 :8 (3.6 5.3 5.2) 5.2 (5.6 7.3 7.2) 7.2 (3.6 5.3 5.2) 5.2 (5.6 7.3 7.2) 7.2`,
+    );
+    const chords = after[0].filter(({ length }) => length > 1);
+    expect(chords.map((pitches) => pitches[1])).toEqual([60, 62, 60, 62]);
+  });
+
+  it("keeps the bass and third of a chord it cut down", () => {
+    // The bends can't be played together, so later rules also look for notes to drop.
+    const { after } = reduce(
+      String.raw`\tempo 80 :4 (2.6 4.5 4.4 3.3 7.1) 7.1 5.1 3.1 | :1 (1.6{b (0 4)} 12.1{b (0 4)})`,
+    );
+    expect(after[0][0]).toEqual([42, 58, 71]);
+  });
+
+  it("treats the second beat of 6/8 as a beat", () => {
+    const { after } = reduce(
+      String.raw`\ts 6 8 \tempo 150 :8 (3.6 5.2) 5.2 (3.6 5.1) (3.6 5.3 5.2) 5.2 7.2`,
+    );
+    expect(after[0][3]).toEqual([43, 60, 64]);
+  });
+
+  it("drops one of two notes written on one string", () => {
+    const { before, after } = reduce(
+      String.raw`\tempo 80 \voice :2 (0.6 2.4 2.1) (0.5 2.1) \voice :2 0.4 r`,
+      2,
+    );
+    expect(before[0][0]).toEqual([40, 50, 52, 66]);
+    expect(after[0][0]).toEqual([40, 50, 66]);
+  });
 });

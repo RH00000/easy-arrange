@@ -4,15 +4,32 @@ import { hasEasyFingering, noteTechniques } from "./passage";
 
 const quarter = 960;
 
-/** What a hand can hold at each level, from docs/LEVELS.md, sections 4 and 9. */
+/**
+ * What a hand can hold at each level. This is looser than docs/LEVELS.md, sections 4 and 9,
+ * because its own limits would leave many bars with only the tune and the bass.
+ */
 const holds = {
   1: { plucked: 3, stretch: 70, position: 4, fingers: 3, changeSeconds: 1.2 },
   2: { plucked: 4, stretch: 100, position: 7, fingers: 4, changeSeconds: 0.6 },
 } as const;
 
+/** Compound meters such as 6/8 have dotted beats, as in thinning.ts. */
+function beatTicks(bar: model.MasterBar) {
+  return bar.timeSignatureDenominator === 8 &&
+    bar.timeSignatureNumerator % 3 === 0
+    ? quarter * 1.5
+    : quarter;
+}
+
 /** One pitch struck at one moment. Two voices can write it at once. */
 type Tone = { pitch: number; notes: model.Note[]; end: number };
-type Onset = { start: number; bar: number; tones: Tone[] };
+type Onset = {
+  start: number;
+  bar: number;
+  tones: Tone[];
+  /** Every string struck, muted ones included. */
+  strings: Set<number>;
+};
 
 function tiedChain(note: model.Note) {
   const chain = [note];
@@ -32,12 +49,14 @@ function endOf(note: model.Note) {
 /** Reads the notes that start together, low to high. */
 function readOnsets(staff: model.Staff): Onset[] {
   const onsets = new Map<number, Map<number, Tone>>();
+  const strings = new Map<number, Set<number>>();
   for (const bar of staff.bars)
     for (const beat of bar.voices.flatMap(({ beats }) => beats))
       for (const note of beat.notes.filter(isRetainedAttack)) {
+        const start = Math.round(beat.absolutePlaybackStart);
+        strings.set(start, (strings.get(start) ?? new Set()).add(note.string));
         // A muted hit is neither tune nor bass.
         if (note.isDead) continue;
-        const start = Math.round(beat.absolutePlaybackStart);
         const tones = onsets.get(start) ?? new Map<number, Tone>();
         onsets.set(start, tones);
         const tone = tones.get(note.realValue);
@@ -57,6 +76,7 @@ function readOnsets(staff: model.Staff): Onset[] {
       start,
       bar: [...tones.values()][0].notes[0].beat.voice.bar.index,
       tones: [...tones.values()].sort((a, b) => a.pitch - b.pitch),
+      strings: strings.get(start)!,
     }));
 }
 
@@ -116,8 +136,10 @@ function findRoot(pitches: number[]) {
 function harmonyWorth(pitch: number, others: number[], root: number) {
   if (others.some((other) => pitchClass(other - pitch) === 0)) return 0.1;
   const step = pitchClass(pitch - root);
-  if (step === 3 || step === 4) return 1.6;
-  if (step === 10 || step === 11) return 1.3;
+  if (step === 3 || step === 4) return 2;
+  if (step === 10 || step === 11) return 1.5;
+  // Nothing else sounds this root, or it would be a doubling.
+  if (step === 0) return 1.4;
   return step === 7 ? 0.4 : 0.8;
 }
 
@@ -138,12 +160,8 @@ function canDrop({ notes }: Tone) {
 
 const pitchesOf = (tones: Tone[]) => tones.map(({ pitch }) => pitch).join();
 
-const stringsOf = (tones: Tone[]) =>
-  new Set(tones.map(({ notes }) => notes[0].string));
-
 /** Fingers have to pluck a chord that skips a string, while a pick can strum one that doesn't. */
-function skipsString(tones: Tone[]) {
-  const strings = stringsOf(tones);
+function skipsString({ strings }: Onset) {
   return Math.max(...strings) - Math.min(...strings) >= strings.size;
 }
 
@@ -171,12 +189,12 @@ function readTempo(score: model.Score) {
 function findStyle(onsets: Onset[]) {
   const chords = onsets.filter(({ tones }) => tones.length > 2);
   const plucked = chords.filter(
-    ({ tones }) => skipsString(tones) || inVoices(tones) > 1,
+    (onset) => skipsString(onset) || inVoices(onset.tones) > 1,
   );
   // A bass and a tune, with at least two unused strings between them.
-  const pinches = onsets.filter(({ tones }) => {
-    const [a, b] = stringsOf(tones);
-    return tones.length === 2 && Math.abs(a - b) > 2;
+  const pinches = onsets.filter(({ tones, strings }) => {
+    const [a, b] = strings;
+    return tones.length === 2 && strings.size === 2 && Math.abs(a - b) > 2;
   });
   if (chords.length >= (onsets.length * 2) / 3) return "strummed";
   if (plucked.length >= chords.length * 0.4) return "plucked";
@@ -219,6 +237,24 @@ function chooseKept(
   return kept;
 }
 
+/** Finds what is left of the fingerstyle chords that lost notes. They may no longer look like chords, which later rules protect. */
+export function findThinnedChords(track: model.Track, original: model.Track) {
+  return track.staves.flatMap((staff) => {
+    if (!staff.isStringed || staff.isPercussion) return [];
+    const imported = readOnsets(original.staves[staff.index]);
+    if (findStyle(imported) === "strummed") return [];
+    const sizes = new Map(
+      imported.map(({ start, tones }) => [start, tones.length]),
+    );
+    return readOnsets(staff)
+      .filter(
+        ({ start, tones }) =>
+          tones.length > 1 && tones.length < (sizes.get(start) ?? 0),
+      )
+      .flatMap(({ tones }) => tones.flatMap(({ notes }) => notes));
+  });
+}
+
 /**
  * Finds inner notes to leave out where plucking or holding them all is too hard for the level.
  * The tune and the bass stay. `original` shows whether the part is fingerstyle.
@@ -241,16 +277,18 @@ export function findInnerNotes(
     for (const onset of readOnsets(staff))
       bars.set(onset.bar, [...(bars.get(onset.bar) ?? []), onset]);
     let held: Tone[] = [];
-    let grip: Tone[] = [];
-    let gripStart = -Infinity;
     for (const [index, onsets] of bars) {
       const { masterBar } = staff.bars[index];
+      const beat = beatTicks(masterBar);
+      // Each bar starts afresh, so equal bars are reduced alike.
+      let grip: Tone[] = [];
+      let gripStart = -Infinity;
       const isNew = (tone: Tone, from: Tone[]) =>
         !open.includes(tone.pitch) &&
         !from.some(({ pitch }) => pitch === tone.pitch);
       const stacked = onsets.filter(({ tones }) => tones.length > 1);
       const changes = stacked.filter(({ tones }, i) =>
-        tones.some((tone) => isNew(tone, stacked[i - 1]?.tones ?? grip)),
+        tones.some((tone) => isNew(tone, stacked[i - 1]?.tones ?? [])),
       ).length;
       const barSeconds =
         (masterBar.calculateDuration() / quarter) *
@@ -261,14 +299,14 @@ export function findInnerNotes(
           1,
           Math.max(0, (changes * changeSeconds) / barSeconds - 1) * 2,
         ) * 0.9;
-      for (const { start, tones } of onsets) {
+      for (const onset of onsets) {
+        const { start, tones } = onset;
         held = held.filter(({ end }) => end > start + 1);
         const inner = tones.slice(1, -1).filter(canDrop);
         const before = [...held, ...grip];
         // Harmony counts less off the beat, right after another grip.
         const isPassing =
-          (start - masterBar.start) % quarter > 0 &&
-          start - gripStart < quarter;
+          (start - masterBar.start) % beat > 0 && start - gripStart < beat;
         const measure = (choice: Tone[]) =>
           measureStrain(
             [...new Set([...held, ...choice].map(({ pitch }) => pitch))],
@@ -276,17 +314,22 @@ export function findInnerNotes(
             level,
           ) +
           Math.max(0, choice.length - plucked) * 3 +
+          // Some imports write two notes on one string, which nobody can play.
+          (new Set(choice.map(({ notes }) => notes[0].string)).size <
+          choice.length
+            ? 20
+            : 0) +
           inner.filter((tone) => choice.includes(tone) && isNew(tone, before))
             .length *
             hurry;
         // A full easy chord with nothing else in the bar, such as the last one, is easy to strum with the thumb.
         const isStrum =
           (onsets.every(
-            (onset) => pitchesOf(onset.tones) === pitchesOf(tones),
+            (other) => pitchesOf(other.tones) === pitchesOf(tones),
           ) ||
             (style === "mixed" && inVoices(tones) === 1)) &&
           tones.length > 3 &&
-          !skipsString(tones) &&
+          !skipsString(onset) &&
           hasEasyFingering(
             staff,
             tones.map(({ notes }) => notes[0]),

@@ -16,7 +16,7 @@ import {
 } from "./passage";
 import { planRefingering } from "./refingering";
 import { simplifyRhythm } from "./rhythm";
-import { findInnerNotes } from "./texture";
+import { findThinnedChords, findInnerNotes } from "./texture";
 import { thinFastNotes } from "./thinning";
 import { planVoicings, type Position } from "./voicing";
 
@@ -430,7 +430,12 @@ export function arrange(
   if (!plan) {
     const { removed } = planVoicings(
       trackNotes(trackToArrange),
-      beforeVoicing,
+      thinFast
+        ? new Set([
+            ...beforeVoicing,
+            ...findThinnedChords(trackToArrange, original.tracks[trackIndex]),
+          ])
+        : beforeVoicing,
       level,
     );
     chordNotesRemoved += removed.length;
