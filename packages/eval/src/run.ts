@@ -95,22 +95,27 @@ async function runAll(songs: Song[], bundle: string, out: string) {
         stdout: true,
         stderr: true,
       });
+      worker.stdout.resume();
+      worker.stderr.resume();
       const current = worker;
       const error = await new Promise<string | undefined>((resolve) => {
         const timer = setTimeout(
-          () => resolve(`timed out after ${songTimeoutMs / 1000} s`),
+          () => done(`timed out after ${songTimeoutMs / 1000} s`),
           songTimeoutMs,
         );
-        const done = (reason?: string) => {
+        const finished = (result: { error?: string }) => done(result.error);
+        const crashed = (cause: Error) => done(`crashed: ${cause.message}`);
+        const exited = () => done("worker exited");
+        function done(reason?: string) {
           clearTimeout(timer);
-          current.removeAllListeners();
+          current.off("message", finished);
+          current.off("error", crashed);
+          current.off("exit", exited);
           resolve(reason);
-        };
-        current.once("message", (result: { error?: string }) =>
-          done(result.error),
-        );
-        current.once("error", (cause) => done(`crashed: ${cause.message}`));
-        current.once("exit", () => done("worker exited"));
+        }
+        current.on("message", finished);
+        current.on("error", crashed);
+        current.on("exit", exited);
         current.postMessage(song);
       });
       if (error) {
