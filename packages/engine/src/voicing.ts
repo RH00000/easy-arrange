@@ -58,6 +58,28 @@ export function findBeatsInsideLinks(notes: model.Note[]) {
   return insideLink;
 }
 
+/** Joins one note written in two voices, since the hand plays it once. */
+function mergeUnisons(attacks: Attack[]) {
+  const merged = new Map<string, Attack>();
+  for (const attack of attacks) {
+    const key = `${attack.start}:${attack.original.key}:${attack.pitch}`;
+    const twin = merged.get(key);
+    if (!twin) {
+      merged.set(key, attack);
+      continue;
+    }
+    // The chord's own note goes first, because it says which shape this belongs to.
+    twin.notes = attack.chord
+      ? [...attack.notes, ...twin.notes]
+      : [...twin.notes, ...attack.notes];
+    twin.end = Math.max(twin.end, attack.end);
+    twin.chord ??= attack.chord;
+    twin.required ||= attack.required;
+    twin.fixed ||= attack.fixed;
+  }
+  return [...merged.values()];
+}
+
 export function readAttacks(
   notes: Iterable<model.Note>,
   melody: ReadonlySet<model.Note>,
@@ -104,7 +126,7 @@ export function readAttacks(
       removed: false,
     });
   }
-  return attacks.sort((a, b) => a.start - b.start);
+  return mergeUnisons(attacks).sort((a, b) => a.start - b.start);
 }
 
 /** The later beats in the voice that start while a let-ring note still sounds. */
@@ -353,12 +375,8 @@ export function planVoicings(
   }
 
   const removed: model.Note[] = [];
-  const moved = new Map<model.Note, Position>();
   for (const attack of attacks) {
     if (attack.removed) removed.push(...attack.notes);
-    else if (attack.position !== attack.original) {
-      for (const note of attack.notes) moved.set(note, attack.position);
-    }
   }
-  return { removed, moved };
+  return { removed };
 }

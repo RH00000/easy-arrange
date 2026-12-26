@@ -326,7 +326,7 @@ it.each([
   "re-fingers the bars around $name and keeps the rest in place",
   ({ hard }) => {
     const original = importer.ScoreLoader.loadAlphaTex(
-      `:4 5.2 7.2 5.2 7.2 | ${hard} | :4 1.1 9.3 1.1 9.3`,
+      `\\tempo 60 :4 1.2 3.2 1.2 3.2 | ${hard} | :4 1.1 9.3 1.1 9.3`,
     );
     const { score, difficultBars } = arrange(original, 0, 1, false, false);
     const positions = (from: model.Score) =>

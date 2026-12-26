@@ -393,14 +393,14 @@ export function arrange(
   let plan = planRefingering([...trackNotes(trackToArrange)], level);
   let chordNotesRemoved = 0;
   if (!plan) {
-    const local = planVoicings(
+    const { removed } = planVoicings(
       trackNotes(trackToArrange),
       beforeVoicing,
       level,
     );
-    applyVoicings(trackToArrange, local);
-    chordNotesRemoved = local.removed.length;
-    if (chordNotesRemoved || local.moved.size) {
+    chordNotesRemoved = removed.length;
+    if (chordNotesRemoved) {
+      applyVoicings(trackToArrange, { removed, moved: new Map() });
       score = model.JsonConverter.jsObjectToScore(
         model.JsonConverter.scoreToJsObject(score),
       );
