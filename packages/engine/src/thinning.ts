@@ -1,5 +1,6 @@
 import { model } from "@coderline/alphatab";
 import { isRetainedAttack, unlinkNote } from "./notes";
+import { noteTechniques } from "./passage";
 
 const quarter = 960;
 
@@ -30,7 +31,7 @@ type Onset = {
   top: number;
   low: number;
   muted: boolean;
-  /** A note held into the next bar needs its attack. */
+  /** The first beat and a note held into the next bar need their attack. */
   fixed: boolean;
 };
 
@@ -102,8 +103,12 @@ function readOnsets(
       top: Math.max(...pitches),
       low: Math.min(...pitches),
       muted: !pitched.length,
-      fixed: notes.some((note) => lastTied(note).beat.voice.bar !== bar),
+      fixed:
+        (tick === 0 && pitched.length > 0) ||
+        notes.some((note) => lastTied(note).beat.voice.bar !== bar),
     };
+    // A note written in two voices belongs to a line.
+    if (pitched.length > new Set(pitches).size) onset.worth += 0.5;
     // A muted hit keeps time but carries no tune.
     if (onset.muted) onset.worth = 0.05;
     else if (isRepeat(onset, previous)) onset.worth *= 0.5;
@@ -155,7 +160,6 @@ function findExcess(
   barEnd: number,
   barSeconds: number,
   level: 1 | 2,
-  slack = 1.001,
 ) {
   const kinds = findKinds(kept);
   // Count the next downbeat, so a run into it isn't missed.
@@ -176,7 +180,11 @@ function findExcess(
       for (let j = i; j <= i + gaps && j < kept.length; j++)
         loads[j] = Math.max(loads[j], load);
     }
-  return loads.map((load) => (load > slack ? load - 1 : 0));
+  return loads.map((load) => (load > 1.05 ? load - 1 : 0));
+}
+
+function findCommonStep(a: number, b: number): number {
+  return b ? findCommonStep(b, a % b) : a;
 }
 
 /** Builds a score for a choice of attacks: what is left of the song, less what is too fast or limps. */
@@ -185,6 +193,7 @@ function makeJudge(
   bar: model.MasterBar,
   barEnd: number,
   level: 1 | 2,
+  triplets: Onset[][],
 ) {
   const beat = beatTicks(bar);
   const duration = bar.calculateDuration();
@@ -214,6 +223,7 @@ function makeJudge(
     kept: Set<Onset>,
     group: Onset[],
     is: (onset: Onset) => boolean,
+    passing = 0.2,
   ) => {
     const same = group.filter(is);
     const left = same.filter((onset) => kept.has(onset));
@@ -223,7 +233,7 @@ function makeJudge(
       const next = onsets.find((onset) => onset.tick > tick);
       return tick % grid === 0 || (next?.tick ?? duration) - tick > grid;
     });
-    return stays || same.length > 1 ? 1 : 0.2;
+    return stays || same.length > 1 ? 1 : passing;
   };
   const value = (kept: Set<Onset>) => {
     let sum = 0;
@@ -238,30 +248,51 @@ function makeJudge(
         bonus(kept, group, (onset) => onset.low === low) *
         (low === before?.low ? 0.1 : 0.3);
     }
-    return sum + bonus(kept, onsets, ({ top }) => top === peak) * 1.2;
+    return sum + bonus(kept, onsets, ({ top }) => top === peak, 0.3) * 1.2;
   };
   const pitched = onsets.filter(({ muted }) => !muted);
   const ticks = [...pitched.map(({ tick }) => tick), duration];
 
+  const isSteady = (from: number, to: number, step: number) => {
+    for (let tick = from; tick <= to; tick += step)
+      if (!ticks.includes(tick)) return false;
+    return true;
+  };
+
   return (kept: Set<Onset>) => {
+    if (
+      triplets.some(
+        ([lead, ...rest]) =>
+          rest.some((onset) => kept.has(onset)) &&
+          ![lead, ...rest].every((onset) => kept.has(onset)),
+      )
+    )
+      return -Infinity;
     const list = onsets.filter((onset) => kept.has(onset));
     const at = ticks.filter(
-      // The bar's first note counts even when dropped, since starting late limps too.
-      (_, i) => !i || i === pitched.length || kept.has(pitched[i]),
+      (_, i) => i === pitched.length || kept.has(pitched[i]),
     );
-    let limps = 0;
-    const isEven = (from: number, to: number) => {
-      const run = ticks.slice(ticks.indexOf(from), ticks.indexOf(to) + 1);
-      const step = run[1] - run[0];
-      return run.every((tick, i) => !i || tick - run[i - 1] === step) && step;
-    };
-    // A note before the beat leads in at any distance.
-    for (let i = at[0] % beat ? 1 : 0; i + 1 < at.length; i++) {
+    // Players feel a hole in steady eighths more than one in sixteenths.
+    const cost = (gap: number) => (gap >= quarter / 2 ? 4 : 1);
+    // Starting late limps too.
+    let limps = ticks[0] === at[0] ? 0 : ticks[0] % (quarter / 2) ? 1 : 4;
+    // An offbeat sixteenth leads in at any distance.
+    for (let i = at[0] % (quarter / 2) ? 1 : 0; i + 1 < at.length; i++) {
       const gap = at[i + 1] - at[i];
-      const step = isEven(at[i], at[i + 1]);
-      if (step && gap === 3 * step && gap % beat) limps++;
-      if (i + 2 < at.length && at[i + 2] - at[i + 1] !== gap)
-        if (isEven(at[i], at[i + 2])) limps++;
+      const third = gap / 3;
+      if (
+        third % (quarter / 8) === 0 &&
+        gap % beat &&
+        isSteady(at[i], at[i + 1], third)
+      )
+        limps += cost(third);
+      const next = at[i + 2] - at[i + 1];
+      if (
+        next &&
+        next !== gap &&
+        isSteady(at[i], at[i + 2], findCommonStep(gap, next))
+      )
+        limps += cost(Math.min(gap, next));
     }
     const shapes = beats.map(({ group }) =>
       group
@@ -271,9 +302,19 @@ function makeJudge(
     );
     // The same figure on every beat is a rhythm of its own.
     if (shapes.every((shape) => shape === shapes[0])) limps /= 2;
+    // An empty beat is a hole, unless the whole bar moves in longer notes.
+    if (shapes.some((shape) => shape && shape !== "0"))
+      limps += shapes.filter((shape) => !shape).length * 2;
+    // Three of the same in a row where the song moves say little.
+    const stuck = list.filter(
+      (onset, i) =>
+        isRepeat(onset, list[i - 1]) &&
+        isRepeat(onset, list[i - 2]) &&
+        !isRepeat(onset, onsets[onsets.indexOf(onset) - 1]),
+    ).length;
     return findExcess(list, barEnd, barSeconds, level).reduce(
       (sum, excess) => sum - (excess && 0.4 + excess * 0.8),
-      value(kept) - limps,
+      value(kept) - limps - stuck * 2,
     );
   };
 }
@@ -286,19 +327,34 @@ function chooseDropped(
   level: 1 | 2,
 ) {
   const barSeconds = fullBarSeconds(bar, barEnd);
-  if (!findExcess(onsets, barEnd, barSeconds, level, 1.05).some(Boolean))
-    return [];
-  const judge = makeJudge(onsets, bar, barEnd, level);
+  if (!findExcess(onsets, barEnd, barSeconds, level).some(Boolean)) return [];
+  // Part of a triplet is harder to count than all of it or only its beat.
+  const triplets = [
+    ...new Set(onsets.map(({ tick }) => Math.floor(tick / quarter))),
+  ]
+    .map((index) => {
+      const [lead, ...rest] = onsets.filter(
+        ({ tick, muted }) => !muted && Math.floor(tick / quarter) === index,
+      );
+      return [lead, ...rest.filter(({ tick }) => tick % (quarter / 32))];
+    })
+    .filter(
+      (group) => group.length > 1 && !group.some(({ fixed }, i) => i && fixed),
+    );
+  const judge = makeJudge(onsets, bar, barEnd, level, triplets);
   const beat = beatTicks(bar);
   const places = [...new Set(onsets.map(({ tick }) => tick % beat))];
   // A step of 0 keeps nothing, so a very fast song can use every other beat.
   const steps = [1, quarter / 4, quarter / 3, quarter / 2, beat, 0];
   const rhythms = [
-    ...steps.flatMap((step) =>
-      steps.map((other) => (tick: number) => {
-        const place = tick % (beat * 2);
-        return place < beat ? place % step === 0 : (place - beat) % other === 0;
-      }),
+    // One rhythm for the odd beats and one for the even, or one for each half.
+    ...[beat, bar.calculateDuration() / 2].flatMap((part) =>
+      steps.flatMap((step) =>
+        steps.map(
+          (other) => (tick: number) =>
+            (tick % beat) % (Math.floor(tick / part) % 2 ? other : step) === 0,
+        ),
+      ),
     ),
     ...[quarter / 2, beat].flatMap((step) =>
       places.map(
@@ -336,15 +392,21 @@ function chooseDropped(
     ]),
   );
   const twice = onsets.every((onset) => twins.get(onset));
+  const units = [
+    ...triplets.map(([, ...rest]) => rest),
+    ...onsets
+      .filter((onset) => !triplets.some((group) => group.indexOf(onset) > 0))
+      .map((onset) => [onset]),
+  ].filter((unit) => !unit.some(({ fixed }) => fixed));
   for (let better = true; better;) {
     better = false;
     const from = kept;
-    for (const onset of onsets) {
-      // Part of a triplet is harder to count than all or none of it.
-      if (onset.fixed || (onset.tick % quarter) % (quarter / 8)) continue;
+    for (const unit of units) {
       const choice = new Set(from);
-      for (const one of twice ? [onset, twins.get(onset)!] : [onset])
-        if (from.has(onset)) choice.delete(one);
+      for (const one of twice
+        ? unit.flatMap((onset) => [onset, twins.get(onset)!])
+        : unit)
+        if (from.has(unit[0])) choice.delete(one);
         else choice.add(one);
       better = consider(choice) || better;
     }
@@ -402,6 +464,11 @@ function joinLength(run: model.Beat[], swing: boolean) {
   }
 }
 
+function attackAt(note: model.Note) {
+  while (note.tieOrigin) note = note.tieOrigin;
+  return note.beat.absoluteDisplayStart;
+}
+
 /** Another voice may need the string before the held note would end. */
 function canHold(held: model.Beat, over: model.Beat) {
   const { voice } = held;
@@ -415,7 +482,15 @@ function canHold(held: model.Beat, over: model.Beat) {
               beat.displayStart < over.displayStart + over.displayDuration &&
               beat.displayStart + beat.displayDuration >
                 over.displayStart + 1 &&
-              beat.notes.some(({ string }) => string === note.string),
+              beat.notes.some(
+                (heard) =>
+                  heard.string === note.string &&
+                  // One note written in two voices is no clash.
+                  !(
+                    heard.fret === note.fret &&
+                    attackAt(heard) === attackAt(note)
+                  ),
+              ),
           ),
       ),
   );
@@ -525,7 +600,31 @@ function dropOnsets(dropped: Onset[], bar: model.Bar) {
       note = next;
     }
   }
-  for (const voice of bar.voices) holdNotes(voice, silenced);
+  for (const voice of bar.voices) {
+    // A tie in front of a dropped note can join the longer note.
+    for (let i = voice.beats.length - 2; i > 0; i--) {
+      const [held, beat, next] = voice.beats.slice(i - 1);
+      if (
+        beat.notes.length &&
+        beat.notes.length === held.notes.length &&
+        silenced.has(next) &&
+        canHold(held, beat) &&
+        beat.notes.every(
+          (note) =>
+            note.tieOrigin?.beat === held &&
+            !note.tieDestination &&
+            !Object.values(noteTechniques(note)).some(Boolean),
+        )
+      ) {
+        for (const note of [...beat.notes]) {
+          unlinkNote(note);
+          beat.removeNote(note);
+        }
+        silenced.add(beat);
+      }
+    }
+    holdNotes(voice, silenced);
+  }
 }
 
 /**

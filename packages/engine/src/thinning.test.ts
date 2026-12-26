@@ -149,6 +149,88 @@ describe("thinning fast notes", () => {
     expect(fastNotesRemoved).toBeGreaterThan(4);
   });
 
+  it.each([
+    [
+      1,
+      220,
+      "0.5 2.4 2.4 1.2 5.1 0.2 2.4 0.5 0.1 2.3 2.4 0.5 3.1 0.1 0.1 2.4",
+      45,
+    ],
+    [
+      2,
+      160,
+      "0.1 5.1 0.5 3.5 2.3 0.1 2.3 5.1 3.5 0.2 3.1 1.2 1.2 5.1 2.4 0.2",
+      64,
+    ],
+  ] as const)(
+    "never drops a pitched note on beat 1 at level %i",
+    (level, tempo, notes, pitch) => {
+      const { attacks, removed } = thin(
+        String.raw`\tempo ${tempo} :16 ${notes}`,
+        level,
+      );
+      expect(removed).toBeGreaterThan(0);
+      expect(attacks[0]).toEqual([0, 0, pitch]);
+    },
+  );
+
+  it("holds a note that two voices write at once", () => {
+    const { score, removed } = thin(String.raw`\tempo 115
+      :16 0.5 2.3 1.2 2.3 3.5 2.3 0.1 2.3 0.5 2.3 1.2 2.3 3.5 2.3 0.1 2.3 | r.1
+      \voice :4 0.5 3.5 0.5 3.5 | r.1`);
+    expect(removed).toBe(8);
+    const [voice] = score.tracks[0].staves[0].bars[0].voices;
+    expect(voice.beats.map(({ displayDuration }) => displayDuration)).toEqual(
+      Array(8).fill(480),
+    );
+    expect(voice.beats.some(({ isRest }) => isRest)).toBe(false);
+  });
+
+  it.each([
+    // 3.8 notes a second.
+    [115, "0.5 2.3 3.5 2.3 3.4 2.3 2.4 2.3"],
+    [150, "0.5 1.2 3.5 0.1 2.5 3.2 0.4 1.2"],
+    [150, "r 0.1 4.1 5.1 7.1 5.1 4.1 3.1"],
+  ])("keeps steady eighths steady at %i bpm", (tempo, notes) => {
+    const { attacks } = thin(String.raw`\tempo ${tempo} :8 ${notes}`);
+    const ticks = attacks.map(([, tick]) => tick);
+    const gaps = ticks.slice(1).map((tick, i) => tick - ticks[i]);
+    expect(new Set(gaps).size).toBe(1);
+  });
+
+  it("keeps a triplet whole or only its beat", () => {
+    for (const tempo of [90, 120, 150]) {
+      const { attacks } = thin(
+        String.raw`\ts 3 4 \tempo ${tempo} :16 {tu 3} 0.5 7.2 8.1 2.5 7.2 8.1 3.5 7.2 8.1 0.5 7.2 8.1 2.5 7.2 8.1 3.5 7.2 8.1`,
+      );
+      for (const beat of [0, 1, 2]) {
+        const parts = attacks.filter(
+          ([, tick]) => Math.floor(tick / 960) === beat && tick % 480,
+        );
+        expect([0, 4]).toContain(parts.length);
+      }
+    }
+  });
+
+  it("prefers a note that moves over a third repeat", () => {
+    const { attacks } = thin(
+      String.raw`\ts 3 4 \tempo 95 :16 0.4 7.3 6.2 5.1 6.2 7.3 6.2 7.3 7.4 7.3 8.5 7.3`,
+    );
+    expect(attacks.map(([, , pitch]) => pitch)).toContain(69);
+  });
+
+  it("writes a plain note where a tied triplet loses its last attack", () => {
+    const chord = "(5.5 4.4 3.3)";
+    const { score } = thin(
+      String.raw`\tempo 200 :8 {tu 3} ${Array(4)
+        .fill(`${chord} (-.5 -.4 -.3) ${chord}`)
+        .join(" ")}`,
+    );
+    const { beats } = score.tracks[0].staves[0].bars[0].voices[0];
+    expect(beats.map(({ duration }) => duration)).toEqual([4, 4, 4, 4]);
+    expect(beats.some(({ hasTuplet }) => hasTuplet)).toBe(false);
+  });
+
   it("keeps a note that is held into the next bar", () => {
     const { attacks, score } = thin(
       String.raw`\tempo 150 :8 0.1 1.1 3.1 5.1 7.1 5.1 3.1 1.1 | -.1.2 r.2`,
