@@ -88,6 +88,67 @@ describe("thinning fast notes", () => {
     expect(pitches.length).toBeLessThanOrEqual(6);
   });
 
+  it("keeps a short pickup whole when each note has room", () => {
+    const { removed } = thin(
+      String.raw`\tempo 76 \ac :8 4.3 :16 3.2 5.2 | \ts 4 4 r.1`,
+    );
+    expect(removed).toBe(0);
+  });
+
+  it("turns an even run into an even rhythm that keeps the tune", () => {
+    // The tune is on the eighths, over a pedal.
+    const { attacks } = thin(
+      String.raw`\ts 3 4 \tempo 120 :16 2.5 0.2 4.5 0.2 0.4 0.2 2.5 0.2 4.5 0.2 0.4 0.2`,
+    );
+    const ticks = attacks.map(([, tick]) => tick);
+    const gaps = ticks.map((tick, i) => (ticks[i + 1] ?? 2880) - tick);
+    expect(ticks[0]).toBe(0);
+    expect(new Set(gaps).size).toBe(1);
+    expect(attacks.map(([, , pitch]) => pitch)).not.toContain(59);
+  });
+
+  it("brings back every attack that fits without a limp", () => {
+    // Only the sixteenths on beat 1 are too fast.
+    const { attacks } = thin(
+      String.raw`\tempo 80 :16 0.1 1.1 3.1 5.1 :4 7.1 5.1 3.1`,
+    );
+    expect(attacks.map(([, tick]) => tick)).toEqual([0, 480, 960, 1920, 2880]);
+  });
+
+  it("keeps a peak that stands alone between the counts", () => {
+    const { attacks } = thin(
+      String.raw`\tempo 115 :16 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 5.1 r.4`,
+    );
+    expect(attacks.map(([, , pitch]) => pitch)).toContain(69);
+  });
+
+  it("keeps the tune and the bass of a tremolo on every beat", () => {
+    const beat = "r.32 5.1.32 5.1.32 5.1.32 r.32 5.1.32 5.1.32 5.1.32";
+    const { attacks } = thin(String.raw`\ts 3 4 \tempo 80
+      ${beat} ${beat} ${beat}
+      \voice :8 0.5 2.4 2.3 2.4 2.3 2.4`);
+    for (const beat of [0, 1, 2]) {
+      const pitches = attacks
+        .filter(([, tick]) => Math.floor(tick / 960) === beat)
+        .map(([, , pitch]) => pitch);
+      expect(pitches).toContain(69);
+      expect(pitches.length).toBeGreaterThan(1);
+    }
+  });
+
+  it("ignores a written tempo of 0", () => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      String.raw`\tempo 150 ${scale} | ${scale}`,
+    );
+    const [change] = original.masterBars[0].tempoAutomations;
+    const stop = new model.Automation();
+    stop.type = change.type;
+    stop.ratioPosition = 0.5;
+    original.masterBars[0].tempoAutomations.push(stop);
+    const { fastNotesRemoved } = arrange(original, 0, 1, true, false);
+    expect(fastNotesRemoved).toBeGreaterThan(4);
+  });
+
   it("keeps a note that is held into the next bar", () => {
     const { attacks, score } = thin(
       String.raw`\tempo 150 :8 0.1 1.1 3.1 5.1 7.1 5.1 3.1 1.1 | -.1.2 r.2`,
