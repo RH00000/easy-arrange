@@ -19,7 +19,8 @@ import {
   type Song,
 } from "./paths.ts";
 
-const songTimeoutMs = 60_000;
+// One song is up to three parts, each arranged four times, and other jobs may be using the computer.
+const songTimeoutMs = 180_000;
 
 /** Bundles one version of the app's own import, arrange and export code. */
 async function bundleArranger(ref: string | undefined, name: string) {
