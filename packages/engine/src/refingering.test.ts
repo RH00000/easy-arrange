@@ -184,3 +184,23 @@ it("keeps a ring that is cut after its voice ended early", () => {
   );
   expect(notes[7].string).toBe(notes[6].string);
 });
+
+it.each([0, 1])("ignores a written tempo of 0 in bar %i", (bar) => {
+  const read = (zero: boolean) => {
+    const original = importer.ScoreLoader.loadAlphaTex(
+      Array(12)
+        .fill(String.raw`\tempo 120 :8 12.1 15.1 12.2 15.2 14.3 12.3 16.4 12.4`)
+        .join(" | "),
+    );
+    if (zero) original.masterBars[bar].tempoAutomations[0].value = 0;
+    const { score } = arrange(original, 0, 1, false, false);
+    return [
+      score.tracks[0].staves[0].capo,
+      ...[...trackNotes(score.tracks[0])].map(({ string, fret }) => [
+        string,
+        fret,
+      ]),
+    ];
+  };
+  expect(read(true)).toEqual(read(false));
+});

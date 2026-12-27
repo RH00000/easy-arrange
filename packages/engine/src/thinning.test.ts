@@ -304,3 +304,15 @@ describe("thinning fast notes", () => {
       expect(thin(tex, 1, fixedLength).removed).toBeGreaterThan(0);
   });
 });
+
+it("keeps a tie whole when it is held over dropped notes", () => {
+  const { score } = thin(
+    String.raw`\tempo 180 :16 (0.1 0.3 2.4 0.6) 0.5 1.5 3.5 3.5 -.4 r 0.2 r r 2.1 2.3 r 0.1 r r`,
+  );
+  const notes = new Set(trackNotes(score.tracks[0]));
+  for (const note of notes)
+    if (note.isTieDestination) {
+      expect(notes).toContain(note.tieOrigin);
+      expect(note.tieOrigin!.tieDestination).toBe(note);
+    }
+});

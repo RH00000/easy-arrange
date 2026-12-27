@@ -139,12 +139,15 @@ function barreReplaced(beat: model.Beat, capo: number) {
 /** Turns ticks, asked for in ascending order, into seconds. */
 function clock(score: model.Score) {
   const changes = score.masterBars.flatMap((bar) =>
-    bar.tempoAutomations.map(({ ratioPosition, value }) => ({
-      tick: bar.start + ratioPosition * bar.calculateDuration(),
-      tempo: value,
-    })),
+    bar.tempoAutomations
+      // Some files hold a tempo of 0.
+      .filter(({ value }) => value > 0)
+      .map(({ ratioPosition, value }) => ({
+        tick: bar.start + ratioPosition * bar.calculateDuration(),
+        tempo: value,
+      })),
   );
-  let tempo = score.tempo;
+  let tempo = score.tempo || 120;
   let last = 0;
   let seconds = 0;
   let next = 0;

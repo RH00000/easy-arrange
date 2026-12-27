@@ -1,4 +1,4 @@
-import { importer } from "@coderline/alphatab";
+import { importer, model, Settings } from "@coderline/alphatab";
 import { describe, expect, it } from "vitest";
 import { arrange, trackNotes, validateTiming } from "./index";
 
@@ -125,4 +125,22 @@ describe("reducing fingerstyle texture", () => {
     expect(before[0][0]).toEqual([40, 50, 52, 66]);
     expect(after[0][0]).toEqual([40, 50, 66]);
   });
+});
+
+it("doesn't search a chord no guitar could play", () => {
+  const original = importer.ScoreLoader.loadAlphaTex(
+    String.raw`\tempo 80 :4 (0.5 7.4 6.3 5.1) 5.2 7.4 5.2`,
+  );
+  const [beat] = original.tracks[0].staves[0].bars[0].voices[0].beats;
+  // A broken or hostile file can stack any number of notes on one string.
+  for (let fret = 1; fret <= 22; fret++) {
+    const note = new model.Note();
+    note.string = 3;
+    note.fret = fret;
+    beat.addNote(note);
+  }
+  original.finish(new Settings());
+  const started = performance.now();
+  arrange(original, 0, 1, true, false);
+  expect(performance.now() - started).toBeLessThan(1000);
 });

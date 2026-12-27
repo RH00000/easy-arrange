@@ -521,6 +521,9 @@ function tieBeat(origin: model.Beat, over: model.Beat) {
     note.isLetRing = from.isLetRing;
     note.isTieDestination = true;
     note.tieOrigin = from;
+    // The held note may already be tied to a later one.
+    note.tieDestination = from.tieDestination;
+    if (note.tieDestination) note.tieDestination.tieOrigin = note;
     from.tieDestination = note;
     beat.addNote(note);
   }

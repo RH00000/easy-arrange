@@ -1,6 +1,6 @@
 # Arrangement evaluation report
 
-Measured on 26 December 2026, branch `eval`. Old means `main`, new means `eval` with default settings. Scores run from 0 to 100, and real songs and synthetic tests are kept apart.
+Measured on 26 December 2026, before branch `eval` was merged. Old means `main` before the merge, new means `eval` with default settings. Scores run from 0 to 100, and real songs and synthetic tests are kept apart.
 
 ## Result
 

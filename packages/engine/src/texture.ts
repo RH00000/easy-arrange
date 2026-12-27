@@ -209,6 +209,8 @@ function chooseKept(
   isPassing: boolean,
   measure: (choice: Tone[]) => number,
 ) {
+  // Every choice is tried, so a file with an impossible stack of notes would freeze the page.
+  if (inner.length > 10) return tones;
   const root = findRoot([...held, ...tones].map(({ pitch }) => pitch));
   let kept = tones;
   let best = -Infinity;
