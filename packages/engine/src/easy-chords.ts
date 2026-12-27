@@ -20,7 +20,7 @@ type Target = { frets: Frets; name: string | undefined };
 const openPitches = [40, 45, 50, 55, 59, 64];
 const noteNames = "C C# D Eb E F F# G Ab A Bb B".split(" ");
 
-// F and Bm need a barre, so Beginner uses a close relative with the same root and third.
+// F and Bm need a barre, so Beginner uses Fmaj7 and a Bm without its low strings.
 const basicShapes: {
   root: number;
   minor?: true;
@@ -40,7 +40,8 @@ const basicShapes: {
   { root: 9, frets: "x02220" },
   { root: 9, minor: true, frets: "x02210" },
   { root: 11, frets: "x24442", level: 2 },
-  { root: 11, minor: true, frets: "x20202", suffix: "7", level: 1 },
+  // The empty suffix marks a stand-in, so a capo that allows a full shape still wins.
+  { root: 11, minor: true, frets: "xx0432", suffix: "", level: 1 },
   { root: 11, minor: true, frets: "x24432", level: 2 },
   { root: 4, seventh: true, frets: "020100" },
   { root: 9, seventh: true, frets: "x02020" },

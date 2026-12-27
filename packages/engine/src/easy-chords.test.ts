@@ -118,7 +118,7 @@ it("uses close relatives for barre chords at Beginner and real ones at Intermedi
   const tex = `:2 (1.6 3.5 3.4 2.3 1.2 1.1) (2.5 4.4 4.3 3.2 2.1) | (2.5 4.4 4.3 4.2 2.1) (0.6 2.5 2.4 0.3 0.2 0.1) | :1 (0.5 2.4 2.3 1.2 0.1) | (3.5 2.4 0.3 1.2 0.1)`;
   const beginner = ease(tex);
   expect(read(beginner.staff).slice(0, 2)).toEqual([
-    "Fmaj7xx3210/2 Bm7x20202/2",
+    "Fmaj7xx3210/2 Bmxx0432/2",
     "Bxxx442/2 Em022000/2",
   ]);
   expect(beginner.difficultBars).toEqual([]);
