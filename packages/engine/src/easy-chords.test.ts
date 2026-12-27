@@ -257,6 +257,18 @@ it("judges low and high halves of a strum as one grip", () => {
   expect(read(staff)[0]).toBe("Bbmaj7xx3210/4 xx3210/4 xx3210/4 xx3210/4");
 });
 
+it("keeps strums of only the low or high strings apart from full ones", () => {
+  // A and Bm barre chords, each strummed whole, then on part of its strings. Capo 2 makes them open G and Am shapes.
+  const tex = `:4 (5.6 7.5 7.4 6.3 5.2) (5.6 7.5 7.4) (5.6 7.5 7.4 6.3 5.2) (7.4 6.3 5.2) |
+    (7.6 9.5 9.4 7.3 7.2) (7.6 9.5 9.4) (7.6 9.5 9.4 7.3 7.2) (9.4 7.3 7.2)`;
+  expect(read(ease(tex, 1, false).staff)).toEqual([
+    "A320003/4 320xxx/4 320003/4 xxx003/4",
+    "Bmx02210/4 x022xx/4 x02210/4 xxx210/4",
+  ]);
+  // One strum per chord still holds the whole shape.
+  expect(read(ease(tex).staff)).toEqual(["A320003/1", "Bmx02210/1"]);
+});
+
 it("finds the basic shapes in a drop tuning and on seven strings", () => {
   const strum = "(3.5 5.4 5.3 5.2 3.1)";
   const drop = String.raw`\tuning e4 b3 g3 d3 a2 d2 `;

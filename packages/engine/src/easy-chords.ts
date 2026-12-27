@@ -493,6 +493,39 @@ function gripOf(
     .flatMap(({ notes }) => notes.filter(isPitched));
 }
 
+/** The part of a new shape for a strum that hits only the low or high strings of a fuller one in its bar. */
+function findPartialShape(
+  strum: model.Beat,
+  frets: Frets,
+  harmonies: Map<model.Beat, Harmony | undefined>,
+): Frets {
+  const name = harmonies.get(strum);
+  if (!name) return frets;
+  const stringsOf = (beat: model.Beat) =>
+    beat.notes
+      .filter(isPitched)
+      .map(({ string }) => string)
+      .sort((a, b) => a - b);
+  const own = stringsOf(strum);
+  const [full] = strum.voice.beats
+    .filter((beat) => {
+      const other = harmonies.get(beat);
+      return other && harmonyKey(other) === harmonyKey(name);
+    })
+    .map(stringsOf)
+    .sort((a, b) => b.length - a.length);
+  const used = frets.flatMap((fret, i) => (fret === null ? [] : [i]));
+  const size = Math.min(own.length, used.length - 1);
+  if (own.length >= full.length || size < 3) return frets;
+  let kept: number[];
+  if (own.join() === full.slice(0, own.length).join())
+    kept = used.slice(0, size);
+  else if (own.join() === full.slice(-own.length).join())
+    kept = used.slice(-size);
+  else return frets;
+  return frets.map((fret, i) => (kept.includes(i) ? fret : null));
+}
+
 /** How many semitones a note is above the chord's root. */
 function chordStep(note: model.Note, { root }: Harmony) {
   const { capo, tuning } = note.beat.voice.bar.staff;
@@ -963,6 +996,16 @@ export function easeChords(
       )
       .reduce((a, b) => (b.cost < a.cost ? b : a));
     const { targets } = plan;
+    if (!oneStrum)
+      for (const [beat, target] of targets) {
+        const held = heldBeats.get(beat);
+        if (held) targets.set(beat, targets.get(held)!);
+        else if (target.name !== undefined)
+          targets.set(beat, {
+            ...target,
+            frets: findPartialShape(beat, target.frets, harmonies),
+          });
+      }
 
     const capoChanged = plan.capo !== staff.capo;
     const swapped = new Set(
