@@ -394,6 +394,17 @@ details ul {
   background: #a9cbd680;
 }
 
+/* An open score runs to the window edge, so browser zoom reflows its bars. */
+@media (width > 860px) {
+  .masthead:has(+ .workspace) {
+    width: calc(100% - 64px);
+  }
+  .workspace {
+    width: auto;
+    margin-inline: 32px 0;
+  }
+}
+
 @media (max-width: 860px) {
   .masthead,
   .start,
