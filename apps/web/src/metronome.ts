@@ -53,6 +53,32 @@ export function addClicks(file: midi.MidiFile, channel: number) {
   }
 }
 
+/** One bar of clicks to play before the score starts `offset` ticks into a bar. */
+export function countInFile(
+  { timeSignatureNumerator, timeSignatureDenominator }: model.MasterBar,
+  offset: number,
+  tempo: number,
+  channel: number,
+): midi.MidiFile {
+  const file = new midi.MidiFile();
+  const ticks = (file.division * 4) / timeSignatureDenominator;
+  const click = (tick: number, count: number) =>
+    file.addEvent(new midi.AlphaTabMetronomeEvent(0, tick, count, ticks, 0));
+  file.addEvent(new midi.TempoChangeEvent(0, 60_000_000 / tempo));
+  for (let i = 0; i < timeSignatureNumerator; i++) click(i * ticks, i);
+  let end = timeSignatureNumerator * ticks;
+  // Between beats, click the current beat and wait out its start, so the pulse stays even.
+  // Playback positions are rounded, so a few ticks still count as on the beat.
+  const late = offset % ticks;
+  if (late > 10) {
+    click(end, Math.floor(offset / ticks));
+    end += late;
+  }
+  file.addEvent(new midi.EndOfTrackEvent(0, end));
+  addClicks(file, channel);
+  return file;
+}
+
 const words = (...values: number[]) =>
   new Uint8Array(Uint16Array.from(values).buffer);
 

@@ -125,6 +125,7 @@ export function App() {
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
   const [metronome, setMetronome] = useState(false);
+  const [countIn, setCountIn] = useState(false);
   const [tone, setTone] = useState<GuitarTone>("written");
   const [loop, setLoop] = useState(false);
   const [loopBars, setLoopBars] = useState({ start: 0, end: 0 });
@@ -713,6 +714,7 @@ export function App() {
                 trackIndex={trackIndex}
                 speed={speed}
                 metronome={metronome}
+                countIn={metronome && countIn}
                 tone={tone}
                 loopBars={loop ? loopBars : null}
                 key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? `${level}:${thinFast}:${easyChords}:${oneStrum}` : 3}`}
@@ -742,6 +744,18 @@ export function App() {
                   />
                   Metronome
                 </label>
+                {metronome && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={countIn}
+                      onChange={(event) =>
+                        setCountIn(event.currentTarget.checked)
+                      }
+                    />
+                    Count-in
+                  </label>
+                )}
                 <label>
                   Tone
                   <select

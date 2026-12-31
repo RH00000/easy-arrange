@@ -9,13 +9,19 @@ import {
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { applyGuitarTone, type GuitarTone } from "./guitar-tone";
-import { addClicks, clickChannel, clickSoundFont } from "./metronome";
+import {
+  addClicks,
+  clickChannel,
+  clickSoundFont,
+  countInFile,
+} from "./metronome";
 
 type Props = {
   score: model.Score;
   trackIndex: number;
   speed: number;
   metronome: boolean;
+  countIn: boolean;
   tone: GuitarTone;
   loopBars: { start: number; end: number } | null;
   children: ComponentChildren;
@@ -31,6 +37,7 @@ export function ScorePlayer({
   trackIndex,
   speed,
   metronome,
+  countIn,
   tone,
   loopBars,
   children,
@@ -42,11 +49,46 @@ export function ScorePlayer({
   const resume = useRef<{ tick: number; playing: boolean } | null>(null);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const counting = useRef(false);
+  const [countingIn, setCountingIn] = useState(false);
   const [rendered, setRendered] = useState(false);
   const [error, setError] = useState("");
   const [renderDelayed, setRenderDelayed] = useState(false);
   const [loopUnavailable, setLoopUnavailable] = useState(false);
   const [time, setTime] = useState({ current: 0, end: 0 });
+
+  function setCounting(value: boolean) {
+    counting.current = value;
+    setCountingIn(value);
+  }
+
+  function startCountIn() {
+    const api = apiRef.current!;
+    const { currentTick, originalTempo } = api.player!.currentPosition;
+    const bars = api.tickCache?.masterBars ?? [];
+    const bar = bars.find(({ end }) => currentTick < end) ?? bars[0];
+    if (!bar) return api.play();
+    setCounting(true);
+    api.scrollToCursor();
+    api.player!.playOneTimeMidiFile(
+      countInFile(
+        bar.masterBar,
+        currentTick - bar.start,
+        originalTempo,
+        clickChannel(score),
+      ),
+    );
+  }
+
+  function cancelCountIn() {
+    if (!counting.current) return;
+    setCounting(false);
+    // Only play() makes alphaTab drop the count-in. Until then, seeking misplaces the score.
+    const player = apiRef.current!.player!;
+    player.pause();
+    player.play();
+    player.pause();
+  }
 
   useEffect(() => {
     const base = import.meta.env.BASE_URL;
@@ -126,11 +168,14 @@ export function ScorePlayer({
     api.playerStateChanged.on((event) => {
       const started = event.state === synth.PlayerState.Playing;
       setPlaying(started);
+      if (started) setCounting(false);
       if (started) api.scrollToCursor();
     });
-    api.playerPositionChanged.on((event) =>
-      setTime({ current: event.currentTime, end: event.endTime }),
-    );
+    api.playerPositionChanged.on((event) => {
+      setTime({ current: event.currentTime, end: event.endTime });
+      // alphaTab reports no position during the count-in, only once it ends.
+      if (counting.current) api.play();
+    });
     api.renderScore(score, [trackIndex]);
 
     return () => {
@@ -139,6 +184,9 @@ export function ScorePlayer({
       api.destroy();
     };
   }, [score, trackIndex]);
+
+  // Runs before the effects below, which seek.
+  useEffect(cancelCountIn, [speed, metronome, countIn, tone, loopBars]);
 
   useEffect(() => {
     if (ready && apiRef.current) apiRef.current.playbackSpeed = speed;
@@ -203,16 +251,23 @@ export function ScorePlayer({
           class="button primary play-button"
           type="button"
           disabled={!ready}
-          onClick={() => apiRef.current?.playPause()}
+          onClick={() => {
+            if (counting.current) cancelCountIn();
+            else if (countIn && !playing) startCountIn();
+            else apiRef.current?.playPause();
+          }}
         >
-          <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>{" "}
-          {playing ? "Pause" : "Play"}
+          <span aria-hidden="true">{playing || countingIn ? "Ⅱ" : "▶"}</span>{" "}
+          {playing || countingIn ? "Pause" : "Play"}
         </button>
         <button
           class="button stop-button"
           type="button"
           disabled={!ready}
-          onClick={() => apiRef.current?.stop()}
+          onClick={() => {
+            cancelCountIn();
+            apiRef.current?.stop();
+          }}
         >
           Stop
         </button>
@@ -258,6 +313,7 @@ export function ScorePlayer({
         key="notation"
         class="notation"
         ref={surface}
+        onPointerDownCapture={cancelCountIn}
         aria-label="Guitar score"
         aria-busy={!rendered && !renderDelayed && !error}
       />
