@@ -9,6 +9,7 @@ import {
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { applyGuitarTone, type GuitarTone } from "./guitar-tone";
+import { addClicks, clickChannel, clickSoundFont } from "./metronome";
 
 type Props = {
   score: model.Score;
@@ -98,11 +99,20 @@ export function ScorePlayer({
       setRenderDelayed(false);
       setRendered(true);
     });
-    api.midiLoad.on((file) =>
-      applyGuitarTone(file, trackIndex, loadedTone.current),
-    );
+    api.midiLoad.on((file) => {
+      applyGuitarTone(file, trackIndex, loadedTone.current);
+      addClicks(file, clickChannel(score));
+    });
+    let clicksLoaded = false;
+    // Loading the main soundfont clears the others, so add the clicks after it.
+    api.soundFontLoaded.on(() => {
+      if (clicksLoaded) return;
+      clicksLoaded = true;
+      api.loadSoundFont(clickSoundFont(), true);
+    });
     api.playerReady.on(() => {
       api.changeTrackSolo([score.tracks[trackIndex]], true);
+      api.player!.setChannelSolo(clickChannel(score), true);
       setReady(true);
       if (!resume.current) return;
       const { tick, playing } = resume.current;
@@ -135,9 +145,12 @@ export function ScorePlayer({
   }, [speed, ready]);
 
   useEffect(() => {
-    if (ready && apiRef.current)
-      apiRef.current.metronomeVolume = metronome ? 1 : 0;
-  }, [metronome, ready]);
+    if (ready)
+      apiRef.current?.player?.setChannelVolume(
+        clickChannel(score),
+        metronome ? 0.7 : 0, // Louder clicks clip over a loud guitar.
+      );
+  }, [metronome, ready, score]);
 
   useEffect(() => {
     const api = apiRef.current;
