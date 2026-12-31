@@ -107,6 +107,9 @@ function barList(score: model.Score, indexes: number[]) {
     .join(", ");
 }
 
+// 40% to 250% in steps of 5.
+const speedPercents = Array.from({ length: 43 }, (_, step) => 40 + step * 5);
+
 export function App() {
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
@@ -121,6 +124,7 @@ export function App() {
   const [oneStrum, setOneStrum] = useState(false);
   const [view, setView] = useState<View>("original");
   const [speed, setSpeed] = useState(1);
+  const [metronome, setMetronome] = useState(false);
   const [tone, setTone] = useState<GuitarTone>("written");
   const [loop, setLoop] = useState(false);
   const [loopBars, setLoopBars] = useState({ start: 0, end: 0 });
@@ -708,6 +712,7 @@ export function App() {
                 score={visibleScore}
                 trackIndex={trackIndex}
                 speed={speed}
+                metronome={metronome}
                 tone={tone}
                 loopBars={loop ? loopBars : null}
                 key={`${loaded.id}:${view}:${trackIndex}:${view === "arrangement" ? `${level}:${thinFast}:${easyChords}:${oneStrum}` : 3}`}
@@ -720,11 +725,22 @@ export function App() {
                       setSpeed(Number(event.currentTarget.value))
                     }
                   >
-                    <option value={0.5}>50%</option>
-                    <option value={0.75}>75%</option>
-                    <option value={1}>100%</option>
-                    <option value={1.25}>125%</option>
+                    {speedPercents.map((percent) => (
+                      <option key={percent} value={percent / 100}>
+                        {percent}%
+                      </option>
+                    ))}
                   </select>
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={metronome}
+                    onChange={(event) =>
+                      setMetronome(event.currentTarget.checked)
+                    }
+                  />
+                  Metronome
                 </label>
                 <label>
                   Tone

@@ -14,6 +14,7 @@ type Props = {
   score: model.Score;
   trackIndex: number;
   speed: number;
+  metronome: boolean;
   tone: GuitarTone;
   loopBars: { start: number; end: number } | null;
   children: ComponentChildren;
@@ -28,6 +29,7 @@ export function ScorePlayer({
   score,
   trackIndex,
   speed,
+  metronome,
   tone,
   loopBars,
   children,
@@ -131,6 +133,11 @@ export function ScorePlayer({
   useEffect(() => {
     if (ready && apiRef.current) apiRef.current.playbackSpeed = speed;
   }, [speed, ready]);
+
+  useEffect(() => {
+    if (ready && apiRef.current)
+      apiRef.current.metronomeVolume = metronome ? 1 : 0;
+  }, [metronome, ready]);
 
   useEffect(() => {
     const api = apiRef.current;
